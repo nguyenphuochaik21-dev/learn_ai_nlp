@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>📝 Quiz Bài 03 – Mô hình đoán chữ đơn giản nhất: Bigram</title>
+  <style>
+    :root {
+      --primary: #6366f1; --primary-soft: #eef2ff; --success: #10b981; --success-soft: #ecfdf5;
+      --danger: #ef4444; --danger-soft: #fef2f2; --bg: #0f172a; --card: #ffffff; --text: #0f172a;
+    }
+    * { box-sizing: border-box; font-family: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif; }
+    body { margin: 0; background: #f1f5f9; color: var(--text); line-height: 1.6; }
+    header { background: linear-gradient(135deg, #0f172a, #1e1b4b); color: #fff; padding: 32px 20px; text-align: center; }
+    header h1 { margin: 8px 0; font-size: 1.8rem; }
+    header a { color: #a5b4fc; text-decoration: none; font-weight: 600; }
+    .wrap { max-width: 860px; margin: 28px auto 60px; padding: 0 18px; }
+    .q-card { background: var(--card); border-radius: 16px; padding: 22px 24px; margin-bottom: 18px; box-shadow: 0 4px 16px rgba(15,23,42,.06); border: 1px solid #e2e8f0; }
+    .q-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 14px; }
+    .q-badge { display: inline-block; background: var(--primary); color: #fff; padding: 3px 10px; border-radius: 99px; font-size: .85rem; margin-right: 6px; }
+    .q-badge.essay { background: #f59e0b; }
+    .q-opts { display: grid; gap: 10px; }
+    .q-opt { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 16px; border: 2px solid #e2e8f0; border-radius: 12px; background: #f8fafc; font-size: 1rem; cursor: pointer; transition: all .15s; }
+    .q-opt:hover { border-color: #a5b4fc; background: #fff; }
+    .opt-let { width: 32px; height: 32px; border-radius: 8px; background: var(--primary-soft); color: var(--primary); font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .q-opt.correct { background: var(--success-soft); border-color: var(--success); }
+    .q-opt.correct .opt-let { background: var(--success); color: #fff; }
+    .q-opt.wrong { background: var(--danger-soft); border-color: var(--danger); }
+    .q-opt.wrong .opt-let { background: var(--danger); color: #fff; }
+    .q-feedback { margin-top: 10px; font-weight: 600; font-size: .95rem; display: none; }
+    textarea { width: 100%; padding: 12px; border: 2px solid #cbd5e1; border-radius: 10px; font-size: 1rem; resize: vertical; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 24px 0; }
+    .btn { padding: 12px 22px; border-radius: 12px; border: none; font-weight: 700; font-size: 1rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-outline { background: #fff; color: #334155; border: 2px solid #cbd5e1; }
+    .exp-box { background: #fff; border: 2px solid #10b981; border-radius: 16px; padding: 24px; display: none; margin-top: 20px; }
+    .exp-box.show { display: block; }
+    .exp-item { padding: 12px 0; border-bottom: 1px dashed #e2e8f0; }
+    .exp-item:last-child { border-bottom: 0; }
+    code { background: #eef2ff; color: #4338ca; padding: 2px 6px; border-radius: 6px; font-family: Consolas, monospace; }
+  </style>
+</head>
+<body>
+  <header>
+    <div><a href="../index.html">← Quay lại Trang chủ khóa học</a></div>
+    <h1>📝 Quiz Bài 03 – Mô hình đoán chữ đơn giản nhất: Bigram</h1>
+    <p>Bấm chọn đáp án trực tiếp để kiểm tra kết quả ngay lập tức!</p>
+  </header>
+  <div class="wrap">
+    
+      <div class="q-card" data-q="1" data-correct="B">
+        <div class="q-title"><span class="q-badge">Câu 1</span> Đặc điểm cốt lõi của mô hình **Bigram** là gì?</div>
+        <div class="q-opts">
+          
+            <button type="button" class="q-opt" data-opt="A">
+              <span class="opt-let">A</span>
+              <span>Nhìn lại toàn bộ 100 câu thơ trước đó để đoán chữ tiếp theo.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="B">
+              <span class="opt-let">B</span>
+              <span>Giống như "người chỉ nhớ được đúng 1 chữ (ký tự) vừa nghe" – chỉ dựa vào ký tự ngay trước mặt để đoán ký tự kế tiếp.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="C">
+              <span class="opt-let">C</span>
+              <span>Luôn đoán chữ tiếp theo là chữ `'a'` trong mọi trường hợp.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="D">
+              <span class="opt-let">D</span>
+              <span>Chỉ đếm độ dài của câu thơ chứ không sinh được chữ mới.</span>
+            </button>
+          
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+      <div class="q-card" data-q="2" data-correct="B">
+        <div class="q-title"><span class="q-badge">Câu 2</span> Trong bảng đếm `N` có kích thước `vocab_size × vocab_size`, con số nằm ở ô `N[a, b]` cho ta biết điều gì?</div>
+        <div class="q-opts">
+          
+            <button type="button" class="q-opt" data-opt="A">
+              <span class="opt-let">A</span>
+              <span>Tổng số lần ký tự `a` và ký tự `b` xuất hiện ở bất kỳ đâu trong văn bản.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="B">
+              <span class="opt-let">B</span>
+              <span>Số lần ký tự có mã `b` xuất hiện **ngay liền sau** ký tự có mã `a` trong tập dữ liệu huấn luyện.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="C">
+              <span class="opt-let">C</span>
+              <span>Hiệu số giữa mã số `a` và mã số `b`.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="D">
+              <span class="opt-let">D</span>
+              <span>Độ dài của từ chứa ký tự `a`.</span>
+            </button>
+          
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+      <div class="q-card" data-q="3" data-correct="C">
+        <div class="q-title"><span class="q-badge">Câu 3</span> Làm thế nào để biến một hàng trong bảng đếm `N` thành một hàng trong **bảng xác suất `P`**?</div>
+        <div class="q-opts">
+          
+            <button type="button" class="q-opt" data-opt="A">
+              <span class="opt-let">A</span>
+              <span>Nhân tất cả các ô trong hàng đó với 100.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="B">
+              <span class="opt-let">B</span>
+              <span>Trừ mỗi ô cho giá trị lớn nhất trong hàng.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="C">
+              <span class="opt-let">C</span>
+              <span>Chia mỗi ô trong hàng cho **tổng của cả hàng đó** (sau khi đã cộng 1 làm mịn), để tổng xác suất các lựa chọn trên mỗi hàng bằng đúng `1.0` (100%).</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="D">
+              <span class="opt-let">D</span>
+              <span>Đảo ngược thứ tự các con số trong hàng.</span>
+            </button>
+          
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+      <div class="q-card" data-q="4" data-correct="A">
+        <div class="q-title"><span class="q-badge">Câu 4</span> Khi sinh văn bản mới bằng mô hình Bigram, nếu bạn chỉnh thanh trượt **Temperature (nhiệt độ)** xuống rất thấp (ví dụ `0.1` – `0.2`), điều gì sẽ xảy ra?</div>
+        <div class="q-opts">
+          
+            <button type="button" class="q-opt" data-opt="A">
+              <span class="opt-let">A</span>
+              <span>Máy trở nên cực kỳ "an toàn, bảo thủ", hầu như chỉ chọn lặp đi lặp lại những ký tự/từ có xác suất cao nhất.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="B">
+              <span class="opt-let">B</span>
+              <span>Máy trở nên "liều lĩnh", ghép các chữ cái rất hiếm tạo ra nhiều từ lạ và sai chính tả.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="C">
+              <span class="opt-let">C</span>
+              <span>Máy tính sẽ mát hơn và chạy nhanh hơn.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="D">
+              <span class="opt-let">D</span>
+              <span>Mô hình sẽ tự động nhớ được 10 chữ phía trước thay vì 1 chữ.</span>
+            </button>
+          
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+      <div class="q-card" data-q="5" data-correct="B">
+        <div class="q-title"><span class="q-badge">Câu 5</span> Tại sao người ta **không thể** dùng cách lập bảng đếm như Bigram để xây dựng một mô hình nhìn lại ngữ cảnh dài (ví dụ nhìn lại 10 hay 128 ký tự trước đó)?</div>
+        <div class="q-opts">
+          
+            <button type="button" class="q-opt" data-opt="A">
+              <span class="opt-let">A</span>
+              <span>Vì Python không cho phép tạo bảng có nhiều hơn 2 chiều.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="B">
+              <span class="opt-let">B</span>
+              <span>Vì số ô trong bảng đếm tăng lên theo **cấp số nhân** ($126^{\text{số ký tự}}$): chỉ cần nhìn lại 10 ký tự là số ô cần lưu trữ đã lớn hơn số nguyên tử trong vũ trụ!</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="C">
+              <span class="opt-let">C</span>
+              <span>Vì nhìn lại nhiều ký tự hơn sẽ làm thơ dở hơn.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="D">
+              <span class="opt-let">D</span>
+              <span>Vì bảng đếm không thể chạy trên CPU.</span>
+            </button>
+          
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+      <div class="q-card essay">
+        <div class="q-title"><span class="q-badge essay">Tự luận · Câu 6</span> Dù văn bản do mô hình **Bigram ký tự** sinh ra đọc lên chưa có ý nghĩa trọn vẹn, nhưng nếu nhìn kỹ bạn vẫn thấy nó đã "học" được những đặc điểm gì của tiếng Việt và thơ Truyện Kiều? Tại sao câu chữ của nó lại chưa có nghĩa?</div>
+        <textarea rows="3" placeholder="Gõ câu trả lời ngắn của bạn vào đây để tự suy ngẫm trước khi xem gợi ý..."></textarea>
+      </div>
+    <div class="actions">
+      <button class="btn btn-primary" id="btnShowAns">👁️ Xem toàn bộ Đáp án &amp; Giải thích chi tiết</button>
+      <button class="btn btn-outline" id="btnDownloadMd">⬇️ Tải file bài tập (.md)</button>
+      <a class="btn btn-outline" href="../index.html">🏠 Về Trang chủ</a>
+    </div>
+    <div class="exp-box" id="expBox">
+      <h3>✅ Đáp án &amp; Giải thích chi tiết</h3>
+      <div class="exp-item">1. <b>Đáp án đúng: B</b><br>• <i>Giải thích:</i> Bigram chỉ xét các cặp 2 phần tử liên tiếp <code>(hiện_tại, tiếp_theo)</code>. Khi dự đoán, nó chỉ phụ thuộc vào đúng 1 token cuối cùng vừa xuất hiện.
+</div><div class="exp-item">2. <b>Đáp án đúng: B</b><br>• <i>Giải thích:</i> Hàng <code>a</code> biểu diễn ký tự đứng trước, cột <code>b</code> biểu diễn ký tự đứng ngay sau. Ví dụ <code>N[stoi['q'], stoi['u']]</code> đếm số lần chữ <code>'u'</code> đi ngay sau chữ <code>'q'</code>.
+</div><div class="exp-item">3. <b>Đáp án đúng: C</b><br>• <i>Giải thích:</i> Để có phân bố xác suất hợp lệ (mọi lựa chọn cộng lại bằng 100%), ta lấy số lần xuất hiện của từng ký tự tiếp theo chia cho tổng số lần xuất hiện của cả hàng đó: <code>P = (N + 1).float() / (N + 1).sum(dim=1, keepdim=True)</code>.
+</div><div class="exp-item">4. <b>Đáp án đúng: A</b><br>• <i>Giải thích:</i> Temperature điều chỉnh độ nhọn của phân bố xác suất. Khi Temperature nhỏ hơn 1 (như <code>0.2</code>), các phương án vốn có xác suất cao sẽ càng vượt trội áp đảo, khiến máy gần như chỉ chọn đi chọn lại vài chữ quen thuộc nhất.
+</div><div class="exp-item">5. <b>Đáp án đúng: B</b><br>• <i>Giải thích:</i> Với bộ từ vựng 126 ký tự, nhìn lại $k$ ký tự đòi hỏi bảng kích thước $126^{k+1}$. Khi $k=10$, $126^{11} \approx 1.27 \times 10^{23}$ ô – hoàn toàn bất khả thi về bộ nhớ và hầu hết các ô trong bảng sẽ bằng 0 (vì các cụm 10 ký tự đó chưa từng lặp lại y hệt). Đó là lý do ta phải chuyển sang mạng nơ-ron.
+</div><div class="exp-item">6. <b>Gợi ý trả lời câu tự luận (Câu 6):</b><br>• <b>Những gì Bigram ký tự đã học được:</b> Nó nắm được quy tắc ghép vần/chính tả cơ bản của âm tiết tiếng Việt (như sau <code>'q'</code> là <code>'u'</code>, sau <code>'t'</code> hay là <code>'h'</code> hoặc <code>'r'</code>, sau phụ âm cuối là khoảng trắng <code>' '</code>), biết khoảng cách trung bình giữa các từ và biết tự xuống dòng <code>\n</code> giống dáng một bài thơ.<br>• <b>Lý do chưa có nghĩa:</b> Vì nó chỉ nhớ đúng <b>1 ký tự vừa viết</b>, nên khi viết xong dấu cách hoặc chữ cái đầu từ mới, nó hoàn toàn quên mất từ phía trước là gì, dẫn đến các âm tiết và từ ngữ ghép với nhau một cách ngẫu nhiên, rời rạc.</div>
+    </div>
+  </div>
+  <script>
+    document.querySelectorAll('.q-card[data-correct]').forEach(function(card) {
+      var corr = card.getAttribute('data-correct');
+      var fb = card.querySelector('.q-feedback');
+      card.querySelectorAll('.q-opt').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var pick = btn.getAttribute('data-opt');
+          card.querySelectorAll('.q-opt').forEach(function(b) {
+            if (b.getAttribute('data-opt') === corr) b.classList.add('correct');
+          });
+          fb.style.display = 'block';
+          if (pick === corr) {
+            btn.classList.add('correct');
+            fb.style.color = '#047857';
+            fb.textContent = '🎉 Chính xác! Đáp án đúng là ' + corr + '.';
+          } else {
+            btn.classList.add('wrong');
+            fb.style.color = '#b91c1c';
+            fb.textContent = '💡 Chưa đúng rồi! Đáp án đúng là ' + corr + ' (xem giải thích ở dưới).';
+          }
+        });
+      });
+    });
+    document.getElementById('btnShowAns').addEventListener('click', function() {
+      document.getElementById('expBox').classList.toggle('show');
+    });
+    var rawMd = "# 📝 Quiz Bài 03 – Mô hình đoán chữ đơn giản nhất: Bigram\n\nHãy chọn đáp án đúng nhất cho 5 câu trắc nghiệm dưới đây và trả lời câu hỏi tự luận ngắn ở cuối. Sau khi làm xong, hãy đối chiếu với phần **Đáp án & Giải thích** ở cuối trang nhé!\n\n---\n\n## Phần 1. Trắc nghiệm (5 câu)\n\n### Câu 1. Đặc điểm cốt lõi của mô hình **Bigram** là gì?\n- **A.** Nhìn lại toàn bộ 100 câu thơ trước đó để đoán chữ tiếp theo.\n- **B.** Giống như \"người chỉ nhớ được đúng 1 chữ (ký tự) vừa nghe\" – chỉ dựa vào ký tự ngay trước mặt để đoán ký tự kế tiếp.\n- **C.** Luôn đoán chữ tiếp theo là chữ `'a'` trong mọi trường hợp.\n- **D.** Chỉ đếm độ dài của câu thơ chứ không sinh được chữ mới.\n\n### Câu 2. Trong bảng đếm `N` có kích thước `vocab_size × vocab_size`, con số nằm ở ô `N[a, b]` cho ta biết điều gì?\n- **A.** Tổng số lần ký tự `a` và ký tự `b` xuất hiện ở bất kỳ đâu trong văn bản.\n- **B.** Số lần ký tự có mã `b` xuất hiện **ngay liền sau** ký tự có mã `a` trong tập dữ liệu huấn luyện.\n- **C.** Hiệu số giữa mã số `a` và mã số `b`.\n- **D.** Độ dài của từ chứa ký tự `a`.\n\n### Câu 3. Làm thế nào để biến một hàng trong bảng đếm `N` thành một hàng trong **bảng xác suất `P`**?\n- **A.** Nhân tất cả các ô trong hàng đó với 100.\n- **B.** Trừ mỗi ô cho giá trị lớn nhất trong hàng.\n- **C.** Chia mỗi ô trong hàng cho **tổng của cả hàng đó** (sau khi đã cộng 1 làm mịn), để tổng xác suất các lựa chọn trên mỗi hàng bằng đúng `1.0` (100%).\n- **D.** Đảo ngược thứ tự các con số trong hàng.\n\n### Câu 4. Khi sinh văn bản mới bằng mô hình Bigram, nếu bạn chỉnh thanh trượt **Temperature (nhiệt độ)** xuống rất thấp (ví dụ `0.1` – `0.2`), điều gì sẽ xảy ra?\n- **A.** Máy trở nên cực kỳ \"an toàn, bảo thủ\", hầu như chỉ chọn lặp đi lặp lại những ký tự/từ có xác suất cao nhất.\n- **B.** Máy trở nên \"liều lĩnh\", ghép các chữ cái rất hiếm tạo ra nhiều từ lạ và sai chính tả.\n- **C.** Máy tính sẽ mát hơn và chạy nhanh hơn.\n- **D.** Mô hình sẽ tự động nhớ được 10 chữ phía trước thay vì 1 chữ.\n\n### Câu 5. Tại sao người ta **không thể** dùng cách lập bảng đếm như Bigram để xây dựng một mô hình nhìn lại ngữ cảnh dài (ví dụ nhìn lại 10 hay 128 ký tự trước đó)?\n- **A.** Vì Python không cho phép tạo bảng có nhiều hơn 2 chiều.\n- **B.** Vì số ô trong bảng đếm tăng lên theo **cấp số nhân** ($126^{\\text{số ký tự}}$): chỉ cần nhìn lại 10 ký tự là số ô cần lưu trữ đã lớn hơn số nguyên tử trong vũ trụ!\n- **C.** Vì nhìn lại nhiều ký tự hơn sẽ làm thơ dở hơn.\n- **D.** Vì bảng đếm không thể chạy trên CPU.\n\n---\n\n## Phần 2. Tự luận ngắn (1 câu)\n\n### Câu 6. Dù văn bản do mô hình **Bigram ký tự** sinh ra đọc lên chưa có ý nghĩa trọn vẹn, nhưng nếu nhìn kỹ bạn vẫn thấy nó đã \"học\" được những đặc điểm gì của tiếng Việt và thơ Truyện Kiều? Tại sao câu chữ của nó lại chưa có nghĩa?\n\n---\n---\n\n## ✅ Đáp án & Giải thích chi tiết\n\n1. **Đáp án đúng: B**\n   - *Giải thích:* Bigram chỉ xét các cặp 2 phần tử liên tiếp `(hiện_tại, tiếp_theo)`. Khi dự đoán, nó chỉ phụ thuộc vào đúng 1 token cuối cùng vừa xuất hiện.\n\n2. **Đáp án đúng: B**\n   - *Giải thích:* Hàng `a` biểu diễn ký tự đứng trước, cột `b` biểu diễn ký tự đứng ngay sau. Ví dụ `N[stoi['q'], stoi['u']]` đếm số lần chữ `'u'` đi ngay sau chữ `'q'`.\n\n3. **Đáp án đúng: C**\n   - *Giải thích:* Để có phân bố xác suất hợp lệ (mọi lựa chọn cộng lại bằng 100%), ta lấy số lần xuất hiện của từng ký tự tiếp theo chia cho tổng số lần xuất hiện của cả hàng đó: `P = (N + 1).float() / (N + 1).sum(dim=1, keepdim=True)`.\n\n4. **Đáp án đúng: A**\n   - *Giải thích:* Temperature điều chỉnh độ nhọn của phân bố xác suất. Khi Temperature nhỏ hơn 1 (như `0.2`), các phương án vốn có xác suất cao sẽ càng vượt trội áp đảo, khiến máy gần như chỉ chọn đi chọn lại vài chữ quen thuộc nhất.\n\n5. **Đáp án đúng: B**\n   - *Giải thích:* Với bộ từ vựng 126 ký tự, nhìn lại $k$ ký tự đòi hỏi bảng kích thước $126^{k+1}$. Khi $k=10$, $126^{11} \\approx 1.27 \\times 10^{23}$ ô – hoàn toàn bất khả thi về bộ nhớ và hầu hết các ô trong bảng sẽ bằng 0 (vì các cụm 10 ký tự đó chưa từng lặp lại y hệt). Đó là lý do ta phải chuyển sang mạng nơ-ron.\n\n6. **Gợi ý trả lời câu tự luận (Câu 6):**\n   - **Những gì Bigram ký tự đã học được:** Nó nắm được quy tắc ghép vần/chính tả cơ bản của âm tiết tiếng Việt (như sau `'q'` là `'u'`, sau `'t'` hay là `'h'` hoặc `'r'`, sau phụ âm cuối là khoảng trắng `' '`), biết khoảng cách trung bình giữa các từ và biết tự xuống dòng `\\n` giống dáng một bài thơ.\n   - **Lý do chưa có nghĩa:** Vì nó chỉ nhớ đúng **1 ký tự vừa viết**, nên khi viết xong dấu cách hoặc chữ cái đầu từ mới, nó hoàn toàn quên mất từ phía trước là gì, dẫn đến các âm tiết và từ ngữ ghép với nhau một cách ngẫu nhiên, rời rạc.\n";
+    document.getElementById('btnDownloadMd').addEventListener('click', function() {
+      var blob = new Blob([rawMd], {type: 'text/markdown;charset=utf-8'});
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = "lesson03_quiz.md";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    });
+  </script>
+</body>
+</html>

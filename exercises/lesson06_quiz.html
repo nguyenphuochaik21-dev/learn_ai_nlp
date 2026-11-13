@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bài tập trắc nghiệm & tự luận – Bài 06: Attention – Trái tim của Transformer 🔦</title>
+  <style>
+    :root {
+      --primary: #6366f1; --primary-soft: #eef2ff; --success: #10b981; --success-soft: #ecfdf5;
+      --danger: #ef4444; --danger-soft: #fef2f2; --bg: #0f172a; --card: #ffffff; --text: #0f172a;
+    }
+    * { box-sizing: border-box; font-family: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif; }
+    body { margin: 0; background: #f1f5f9; color: var(--text); line-height: 1.6; }
+    header { background: linear-gradient(135deg, #0f172a, #1e1b4b); color: #fff; padding: 32px 20px; text-align: center; }
+    header h1 { margin: 8px 0; font-size: 1.8rem; }
+    header a { color: #a5b4fc; text-decoration: none; font-weight: 600; }
+    .wrap { max-width: 860px; margin: 28px auto 60px; padding: 0 18px; }
+    .q-card { background: var(--card); border-radius: 16px; padding: 22px 24px; margin-bottom: 18px; box-shadow: 0 4px 16px rgba(15,23,42,.06); border: 1px solid #e2e8f0; }
+    .q-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 14px; }
+    .q-badge { display: inline-block; background: var(--primary); color: #fff; padding: 3px 10px; border-radius: 99px; font-size: .85rem; margin-right: 6px; }
+    .q-badge.essay { background: #f59e0b; }
+    .q-opts { display: grid; gap: 10px; }
+    .q-opt { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 16px; border: 2px solid #e2e8f0; border-radius: 12px; background: #f8fafc; font-size: 1rem; cursor: pointer; transition: all .15s; }
+    .q-opt:hover { border-color: #a5b4fc; background: #fff; }
+    .opt-let { width: 32px; height: 32px; border-radius: 8px; background: var(--primary-soft); color: var(--primary); font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .q-opt.correct { background: var(--success-soft); border-color: var(--success); }
+    .q-opt.correct .opt-let { background: var(--success); color: #fff; }
+    .q-opt.wrong { background: var(--danger-soft); border-color: var(--danger); }
+    .q-opt.wrong .opt-let { background: var(--danger); color: #fff; }
+    .q-feedback { margin-top: 10px; font-weight: 600; font-size: .95rem; display: none; }
+    textarea { width: 100%; padding: 12px; border: 2px solid #cbd5e1; border-radius: 10px; font-size: 1rem; resize: vertical; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 24px 0; }
+    .btn { padding: 12px 22px; border-radius: 12px; border: none; font-weight: 700; font-size: 1rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-outline { background: #fff; color: #334155; border: 2px solid #cbd5e1; }
+    .exp-box { background: #fff; border: 2px solid #10b981; border-radius: 16px; padding: 24px; display: none; margin-top: 20px; }
+    .exp-box.show { display: block; }
+    .exp-item { padding: 12px 0; border-bottom: 1px dashed #e2e8f0; }
+    .exp-item:last-child { border-bottom: 0; }
+    code { background: #eef2ff; color: #4338ca; padding: 2px 6px; border-radius: 6px; font-family: Consolas, monospace; }
+  </style>
+</head>
+<body>
+  <header>
+    <div><a href="../index.html">← Quay lại Trang chủ khóa học</a></div>
+    <h1>Bài tập trắc nghiệm & tự luận – Bài 06: Attention – Trái tim của Transformer 🔦</h1>
+    <p>Bấm chọn đáp án trực tiếp để kiểm tra kết quả ngay lập tức!</p>
+  </header>
+  <div class="wrap">
+    
+      <div class="q-card" data-q="1" data-correct="B">
+        <div class="q-title"><span class="q-badge">Câu 1</span> Trong ẩn dụ "thư viện" của cơ chế Self-Attention, bộ ba Query (Q), Key (K), Value (V) tương ứng với những gì?</div>
+        <div class="q-opts">
+          
+            <button type="button" class="q-opt" data-opt="A">
+              <span class="opt-let">A</span>
+              <span>Query = Nội dung sách, Key = Câu hỏi tìm kiếm, Value = Nhãn dán trên gáy sách.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="B">
+              <span class="opt-let">B</span>
+              <span>Query = Câu hỏi mà chữ hiện tại đang tìm kiếm, Key = Nhãn dán trên gáy sách của các chữ phía trước, Value = Nội dung thông tin bên trong cuốn sách được mở ra.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="C">
+              <span class="opt-let">C</span>
+              <span>Query = Số thứ tự trang sách, Key = Tên tác giả, Value = Giá tiền cuốn sách.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="D">
+              <span class="opt-let">D</span>
+              <span>Query = Điểm phạt (loss), Key = Độ dài bước chân (learning rate), Value = Tọa độ chữ.</span>
+            </button>
+          
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+      <div class="q-card" data-q="2" data-correct="B">
+        <div class="q-title"><span class="q-badge">Câu 2</span> Tại sao trong mô hình GPT, chúng ta phải dùng "mặt nạ tam giác dưới" (`torch.tril` kết hợp gán `-inf` vào nửa trên bên phải trước khi qua `softmax`)?</div>
+        <div class="q-opts">
+          
+            <button type="button" class="q-opt" data-opt="A">
+              <span class="opt-let">A</span>
+              <span>Để xóa bớt một nửa dữ liệu giúp máy tính chạy nhanh gấp đôi.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="B">
+              <span class="opt-let">B</span>
+              <span>Để bắt mô hình chỉ được chú ý vào các chữ hoa.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="C">
+              <span class="opt-let">C</span>
+              <span>Để chữ ở vị trí hiện tại không được phép "nhìn trộm" các chữ ở tương lai (phần đáp án cần đoán phía sau).</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="D">
+              <span class="opt-let">D</span>
+              <span>Để biến mọi trọng số chú ý thành số âm.</span>
+            </button>
+          
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+      <div class="q-card" data-q="3" data-correct="B">
+        <div class="q-title"><span class="q-badge">Câu 3</span> Sau khi gán giá trị âm vô cùng (`-inf`) vào các vị trí tương lai rồi đưa qua hàm `softmax`, trọng số chú ý tại các vị trí tương lai đó sẽ bằng bao nhiêu?</div>
+        <div class="q-opts">
+          
+            <button type="button" class="q-opt" data-opt="A">
+              <span class="opt-let">A</span>
+              <span>Bằng `0.0` (0% – hoàn toàn không lấy thông tin nào từ tương lai).</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="B">
+              <span class="opt-let">B</span>
+              <span>Bằng `1.0` (100%).</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="C">
+              <span class="opt-let">C</span>
+              <span>Bằng `0.5` (50%).</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="D">
+              <span class="opt-let">D</span>
+              <span>Bằng `-1.0`.</span>
+            </button>
+          
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+      <div class="q-card" data-q="4" data-correct="B">
+        <div class="q-title"><span class="q-badge">Câu 4</span> Tại sao ngoài Token Embedding (tọa độ ý nghĩa của chữ), mô hình dùng Attention bắt buộc phải cộng thêm Positional Embedding (thẻ số thứ tự vị trí ghế ngồi)?</div>
+        <div class="q-opts">
+          
+            <button type="button" class="q-opt" data-opt="A">
+              <span class="opt-let">A</span>
+              <span>Vì Token Embedding chỉ chứa các số nguyên, còn Positional Embedding chứa số thập phân.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="B">
+              <span class="opt-let">B</span>
+              <span>Vì tự bản thân phép nhân so khớp Query – Key chỉ so sánh nội dung mà không phân biệt được thứ tự đứng trước hay đứng sau của các chữ (nếu không có thẻ vị trí, `"ăn cơm"` và `"cơm ăn"` sẽ bị nhìn như một túi chữ giống hệt nhau).</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="C">
+              <span class="opt-let">C</span>
+              <span>Để tăng gấp đôi kích thước từ điển (`vocab_size`).</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="D">
+              <span class="opt-let">D</span>
+              <span>Để thay thế hoàn toàn cho mặt nạ tam giác.</span>
+            </button>
+          
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+      <div class="q-card" data-q="5" data-correct="B">
+        <div class="q-title"><span class="q-badge">Câu 5</span> Lợi ích chính của `MultiHeadAttention` (nhiều thám tử `Head` hoạt động song song) so với việc chỉ dùng 1 `Head` duy nhất là gì?</div>
+        <div class="q-opts">
+          
+            <button type="button" class="q-opt" data-opt="A">
+              <span class="opt-let">A</span>
+              <span>Giúp mô hình không cần dùng hàm `softmax` nữa.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="B">
+              <span class="opt-let">B</span>
+              <span>Mỗi "thám tử" (`Head`) có thể tự chuyên môn hóa để chú ý vào một kiểu manh mối khác nhau (người nhìn chữ sát trước để ghép âm tiết, người nhìn khoảng trắng căn nhịp, người nhìn từ khóa ở câu trên), sau đó tổng hợp lại thành bức tranh đầy đủ.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="C">
+              <span class="opt-let">C</span>
+              <span>Giúp giảm số lượng tham số về 0.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="D">
+              <span class="opt-let">D</span>
+              <span>Cho phép mô hình nhìn trộm cả những chữ ở tương lai.</span>
+            </button>
+          
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+      <div class="q-card essay">
+        <div class="q-title"><span class="q-badge essay">Tự luận · Câu 6</span> Khi nhìn vào một Bản đồ nhiệt (Heatmap) Attention của câu thơ *"Trăm năm trong cõi người ta"* (trục dọc là chữ đang đọc tới – Query, trục ngang là chữ phía trước được nhìn lại – Key), làm sao bạn biết tại một bước đọc cụ thể, thám tử Attention đang dồn sự chú ý vào chữ nào nhất? Và tại sao tổng các con số trên cùng một hàng ngang luôn bằng `1.0` (100%)?</div>
+        <textarea rows="3" placeholder="Gõ câu trả lời ngắn của bạn vào đây để tự suy ngẫm trước khi xem gợi ý..."></textarea>
+      </div>
+    <div class="actions">
+      <button class="btn btn-primary" id="btnShowAns">👁️ Xem toàn bộ Đáp án &amp; Giải thích chi tiết</button>
+      <button class="btn btn-outline" id="btnDownloadMd">⬇️ Tải file bài tập (.md)</button>
+      <a class="btn btn-outline" href="../index.html">🏠 Về Trang chủ</a>
+    </div>
+    <div class="exp-box" id="expBox">
+      <h3>✅ Đáp án &amp; Giải thích chi tiết</h3>
+      <div class="exp-item"></div>
+    </div>
+  </div>
+  <script>
+    document.querySelectorAll('.q-card[data-correct]').forEach(function(card) {
+      var corr = card.getAttribute('data-correct');
+      var fb = card.querySelector('.q-feedback');
+      card.querySelectorAll('.q-opt').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var pick = btn.getAttribute('data-opt');
+          card.querySelectorAll('.q-opt').forEach(function(b) {
+            if (b.getAttribute('data-opt') === corr) b.classList.add('correct');
+          });
+          fb.style.display = 'block';
+          if (pick === corr) {
+            btn.classList.add('correct');
+            fb.style.color = '#047857';
+            fb.textContent = '🎉 Chính xác! Đáp án đúng là ' + corr + '.';
+          } else {
+            btn.classList.add('wrong');
+            fb.style.color = '#b91c1c';
+            fb.textContent = '💡 Chưa đúng rồi! Đáp án đúng là ' + corr + ' (xem giải thích ở dưới).';
+          }
+        });
+      });
+    });
+    document.getElementById('btnShowAns').addEventListener('click', function() {
+      document.getElementById('expBox').classList.toggle('show');
+    });
+    var rawMd = "# Bài tập trắc nghiệm & tự luận – Bài 06: Attention – Trái tim của Transformer 🔦\n\nHãy thử sức với 5 câu trắc nghiệm và 1 câu tự luận ngắn dưới đây để kiểm tra xem bạn đã nắm vững cơ chế **Attention** chưa nhé!\n\n---\n\n## Phần 1: Câu hỏi trắc nghiệm (5 câu)\n\n### Câu 1: Trong ẩn dụ \"thư viện\" của cơ chế Self-Attention, bộ ba Query (Q), Key (K), Value (V) tương ứng với những gì?\n- **A.** Query = Nội dung sách, Key = Câu hỏi tìm kiếm, Value = Nhãn dán trên gáy sách.\n- **B.** Query = Câu hỏi mà chữ hiện tại đang tìm kiếm, Key = Nhãn dán trên gáy sách của các chữ phía trước, Value = Nội dung thông tin bên trong cuốn sách được mở ra.\n- **C.** Query = Số thứ tự trang sách, Key = Tên tác giả, Value = Giá tiền cuốn sách.\n- **D.** Query = Điểm phạt (loss), Key = Độ dài bước chân (learning rate), Value = Tọa độ chữ.\n\n### Câu 2: Tại sao trong mô hình GPT, chúng ta phải dùng \"mặt nạ tam giác dưới\" (`torch.tril` kết hợp gán `-inf` vào nửa trên bên phải trước khi qua `softmax`)?\n- **A.** Để xóa bớt một nửa dữ liệu giúp máy tính chạy nhanh gấp đôi.\n- **B.** Để bắt mô hình chỉ được chú ý vào các chữ hoa.\n- **C.** Để chữ ở vị trí hiện tại không được phép \"nhìn trộm\" các chữ ở tương lai (phần đáp án cần đoán phía sau).\n- **D.** Để biến mọi trọng số chú ý thành số âm.\n\n### Câu 3: Sau khi gán giá trị âm vô cùng (`-inf`) vào các vị trí tương lai rồi đưa qua hàm `softmax`, trọng số chú ý tại các vị trí tương lai đó sẽ bằng bao nhiêu?\n- **A.** Bằng `0.0` (0% – hoàn toàn không lấy thông tin nào từ tương lai).\n- **B.** Bằng `1.0` (100%).\n- **C.** Bằng `0.5` (50%).\n- **D.** Bằng `-1.0`.\n\n### Câu 4: Tại sao ngoài Token Embedding (tọa độ ý nghĩa của chữ), mô hình dùng Attention bắt buộc phải cộng thêm Positional Embedding (thẻ số thứ tự vị trí ghế ngồi)?\n- **A.** Vì Token Embedding chỉ chứa các số nguyên, còn Positional Embedding chứa số thập phân.\n- **B.** Vì tự bản thân phép nhân so khớp Query – Key chỉ so sánh nội dung mà không phân biệt được thứ tự đứng trước hay đứng sau của các chữ (nếu không có thẻ vị trí, `\"ăn cơm\"` và `\"cơm ăn\"` sẽ bị nhìn như một túi chữ giống hệt nhau).\n- **C.** Để tăng gấp đôi kích thước từ điển (`vocab_size`).\n- **D.** Để thay thế hoàn toàn cho mặt nạ tam giác.\n\n### Câu 5: Lợi ích chính của `MultiHeadAttention` (nhiều thám tử `Head` hoạt động song song) so với việc chỉ dùng 1 `Head` duy nhất là gì?\n- **A.** Giúp mô hình không cần dùng hàm `softmax` nữa.\n- **B.** Mỗi \"thám tử\" (`Head`) có thể tự chuyên môn hóa để chú ý vào một kiểu manh mối khác nhau (người nhìn chữ sát trước để ghép âm tiết, người nhìn khoảng trắng căn nhịp, người nhìn từ khóa ở câu trên), sau đó tổng hợp lại thành bức tranh đầy đủ.\n- **C.** Giúp giảm số lượng tham số về 0.\n- **D.** Cho phép mô hình nhìn trộm cả những chữ ở tương lai.\n\n---\n\n## Phần 2: Câu hỏi tự luận ngắn (1 câu)\n\n### Câu 6: Khi nhìn vào một Bản đồ nhiệt (Heatmap) Attention của câu thơ *\"Trăm năm trong cõi người ta\"* (trục dọc là chữ đang đọc tới – Query, trục ngang là chữ phía trước được nhìn lại – Key), làm sao bạn biết tại một bước đọc cụ thể, thám tử Attention đang dồn sự chú ý vào chữ nào nhất? Và tại sao tổng các con số trên cùng một hàng ngang luôn bằng `1.0` (100%)?\n\n---\n---\n\n## 💡 Đáp án & Giải thích chi tiết\n\n| Câu | Đáp án đúng | Giải thích ngắn gọn |\n| :---: | :---: | :--- |\n| **1** | **B** | Chữ hiện tại phát ra **Query (Câu hỏi)**, đem so khớp với **Key (Nhãn gáy sách)** của từng chữ đứng trước. Chữ nào khớp nhiều sẽ có trọng số cao khi lấy **Value (Nội dung)** ra tổng hợp. |\n| **2** | **C** | Đó chính là **Causal Masking (Mặt nạ nhân quả)**: khi tập đoán chữ tiếp theo, vị trí thứ $t$ chỉ được nhìn các vị trí $\\le t$, giống như làm bài thi phải che phần đáp án phía dưới. |\n| **3** | **A** | Hàm `softmax` tính $e^x$ rồi chia cho tổng. Vì $e^{-\\infty} = 0$, mọi ô bị gán `-inf` sẽ biến thành **đúng bằng `0.0`** sau khi qua `softmax`. |\n| **4** | **B** | Attention tính điểm dựa trên tích vô hướng giữa các véc-tơ mà không phụ thuộc vị trí. Cộng thêm **Positional Embedding** giúp mỗi chữ mang theo \"số ghế ngồi\" (`0, 1, 2, ...`) để mô hình biết ai đứng gần, ai đứng xa. |\n| **5** | **B** | Giống như ban chuyên án có nhiều thám tử: mỗi `Head` có bộ kính lọc $Q, K, V$ riêng nên học được cách soi một mối quan hệ khác nhau trên câu thơ. |\n\n### Gợi ý trả lời Câu 6 (Tự luận ngắn):\n- Trên một hàng ngang (ứng với chữ đang đọc tới), **ô nào có màu đậm nhất (giá trị số gần `1.0` nhất)** thì chữ ở cột tương ứng phía dưới chính là nơi thám tử đang dồn sự chú ý nhiều nhất.\n- Tổng các con số trên cùng một hàng ngang luôn bằng `1.0` (tức 100%) vì điểm so khớp giữa Query và các Key đã được đi qua hàm **`softmax`** theo chiều ngang (`dim=-1`), biến điểm thô thành một phân phối tỷ lệ phần trăm (tổng 100% ngân sách chú ý chia cho các chữ từ đầu câu đến vị trí hiện tại).\n";
+    document.getElementById('btnDownloadMd').addEventListener('click', function() {
+      var blob = new Blob([rawMd], {type: 'text/markdown;charset=utf-8'});
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = "lesson06_quiz.md";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    });
+  </script>
+</body>
+</html>

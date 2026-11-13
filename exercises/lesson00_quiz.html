@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>📝 Quiz Bài 00 – Chào mừng! AI, ChatGPT & Google Colab</title>
+  <style>
+    :root {
+      --primary: #6366f1; --primary-soft: #eef2ff; --success: #10b981; --success-soft: #ecfdf5;
+      --danger: #ef4444; --danger-soft: #fef2f2; --bg: #0f172a; --card: #ffffff; --text: #0f172a;
+    }
+    * { box-sizing: border-box; font-family: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif; }
+    body { margin: 0; background: #f1f5f9; color: var(--text); line-height: 1.6; }
+    header { background: linear-gradient(135deg, #0f172a, #1e1b4b); color: #fff; padding: 32px 20px; text-align: center; }
+    header h1 { margin: 8px 0; font-size: 1.8rem; }
+    header a { color: #a5b4fc; text-decoration: none; font-weight: 600; }
+    .wrap { max-width: 860px; margin: 28px auto 60px; padding: 0 18px; }
+    .q-card { background: var(--card); border-radius: 16px; padding: 22px 24px; margin-bottom: 18px; box-shadow: 0 4px 16px rgba(15,23,42,.06); border: 1px solid #e2e8f0; }
+    .q-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 14px; }
+    .q-badge { display: inline-block; background: var(--primary); color: #fff; padding: 3px 10px; border-radius: 99px; font-size: .85rem; margin-right: 6px; }
+    .q-badge.essay { background: #f59e0b; }
+    .q-opts { display: grid; gap: 10px; }
+    .q-opt { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 16px; border: 2px solid #e2e8f0; border-radius: 12px; background: #f8fafc; font-size: 1rem; cursor: pointer; transition: all .15s; }
+    .q-opt:hover { border-color: #a5b4fc; background: #fff; }
+    .opt-let { width: 32px; height: 32px; border-radius: 8px; background: var(--primary-soft); color: var(--primary); font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .q-opt.correct { background: var(--success-soft); border-color: var(--success); }
+    .q-opt.correct .opt-let { background: var(--success); color: #fff; }
+    .q-opt.wrong { background: var(--danger-soft); border-color: var(--danger); }
+    .q-opt.wrong .opt-let { background: var(--danger); color: #fff; }
+    .q-feedback { margin-top: 10px; font-weight: 600; font-size: .95rem; display: none; }
+    textarea { width: 100%; padding: 12px; border: 2px solid #cbd5e1; border-radius: 10px; font-size: 1rem; resize: vertical; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 24px 0; }
+    .btn { padding: 12px 22px; border-radius: 12px; border: none; font-weight: 700; font-size: 1rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-outline { background: #fff; color: #334155; border: 2px solid #cbd5e1; }
+    .exp-box { background: #fff; border: 2px solid #10b981; border-radius: 16px; padding: 24px; display: none; margin-top: 20px; }
+    .exp-box.show { display: block; }
+    .exp-item { padding: 12px 0; border-bottom: 1px dashed #e2e8f0; }
+    .exp-item:last-child { border-bottom: 0; }
+    code { background: #eef2ff; color: #4338ca; padding: 2px 6px; border-radius: 6px; font-family: Consolas, monospace; }
+  </style>
+</head>
+<body>
+  <header>
+    <div><a href="../index.html">← Quay lại Trang chủ khóa học</a></div>
+    <h1>📝 Quiz Bài 00 – Chào mừng! AI, ChatGPT & Google Colab</h1>
+    <p>Bấm chọn đáp án trực tiếp để kiểm tra kết quả ngay lập tức!</p>
+  </header>
+  <div class="wrap">
+    
+      <div class="q-card" data-q="1" data-correct="B">
+        <div class="q-title"><span class="q-badge">Câu 1</span> Mối quan hệ giữa AI, Machine Learning (Học máy), NLP (Xử lý ngôn ngữ tự nhiên) và LLM (Mô hình ngôn ngữ lớn) giống hình ảnh nào nhất?</div>
+        <div class="q-opts">
+          
+            <button type="button" class="q-opt" data-opt="A">
+              <span class="opt-let">A</span>
+              <span>Bốn lĩnh vực hoàn toàn tách biệt, không liên quan đến nhau.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="B">
+              <span class="opt-let">B</span>
+              <span>Những con búp bê Nga Matryoshka lồng vào nhau: AI ⊃ Machine Learning ⊃ NLP ⊃ LLM.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="C">
+              <span class="opt-let">C</span>
+              <span>LLM là lĩnh vực rộng nhất, bên trong mới chứa AI và Machine Learning.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="D">
+              <span class="opt-let">D</span>
+              <span>AI chỉ dùng để chơi cờ, còn ChatGPT không phải là AI.</span>
+            </button>
+          
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+      <div class="q-card" data-q="2" data-correct="B">
+        <div class="q-title"><span class="q-badge">Câu 2</span> Về bản chất cốt lõi, ChatGPT tạo ra câu trả lời dài bằng cách nào?</div>
+        <div class="q-opts">
+          
+            <button type="button" class="q-opt" data-opt="A">
+              <span class="opt-let">A</span>
+              <span>Tìm kiếm nguyên văn câu trả lời có sẵn trên Google rồi chép nguyên xi ra màn hình.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="B">
+              <span class="opt-let">B</span>
+              <span>Chơi trò "đoán chữ (token) tiếp theo" dựa trên đoạn chữ phía trước, rồi lặp đi lặp lại quá trình đó.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="C">
+              <span class="opt-let">C</span>
+              <span>Có một nhân viên trực tổng đài gõ câu trả lời phía sau màn hình.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="D">
+              <span class="opt-let">D</span>
+              <span>Chỉ ghép ngẫu nhiên các từ trong từ điển mà không cần nhìn những chữ đứng trước.</span>
+            </button>
+          
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+      <div class="q-card" data-q="3" data-correct="B">
+        <div class="q-title"><span class="q-badge">Câu 3</span> Khi mở một notebook của khóa học trên Google Colab, vì sao bạn nên vào **File → Save a copy in Drive (Lưu một bản sao vào Drive)**?</div>
+        <div class="q-opts">
+          
+            <button type="button" class="q-opt" data-opt="A">
+              <span class="opt-let">A</span>
+              <span>Vì nếu không lưu bản sao, bạn không thể bấm nút ▶ để chạy code.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="B">
+              <span class="opt-let">B</span>
+              <span>Để lưu lại các chỉnh sửa và ghi chú của riêng bạn vào Google Drive cá nhân, tránh bị mất khi đóng trình duyệt.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="C">
+              <span class="opt-let">C</span>
+              <span>Để tự động dịch toàn bộ code Python sang tiếng Việt.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="D">
+              <span class="opt-let">D</span>
+              <span>Để tăng tốc độ mạng Internet gấp 10 lần.</span>
+            </button>
+          
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+      <div class="q-card" data-q="4" data-correct="B">
+        <div class="q-title"><span class="q-badge">Câu 4</span> Tại sao GPU (card đồ họa) lại giúp huấn luyện các mô hình AI nhanh hơn rất nhiều so với CPU?</div>
+        <div class="q-opts">
+          
+            <button type="button" class="q-opt" data-opt="A">
+              <span class="opt-let">A</span>
+              <span>Vì GPU có dung lượng ổ cứng lớn hơn CPU.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="B">
+              <span class="opt-let">B</span>
+              <span>Vì GPU giống như "cả nghìn học sinh" có thể thực hiện hàng nghìn phép tính nhân cộng đơn giản **cùng một lúc** (song song).</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="C">
+              <span class="opt-let">C</span>
+              <span>Vì GPU không cần dùng điện khi tính toán.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="D">
+              <span class="opt-let">D</span>
+              <span>Vì CPU không thể chạy được ngôn ngữ Python.</span>
+            </button>
+          
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+      <div class="q-card" data-q="5" data-correct="B">
+        <div class="q-title"><span class="q-badge">Câu 5</span> Trong trò chơi "đoán chữ tiếp theo" bằng sổ gợi ý (`dict`) ở cuối Bài 00, vì sao câu thơ máy sinh ra đôi khi bị lặp vòng kiểu *"chữ tài chữ tài chữ mệnh..."*?</div>
+        <div class="q-opts">
+          
+            <button type="button" class="q-opt" data-opt="A">
+              <span class="opt-let">A</span>
+              <span>Vì máy tính bị hỏng bộ nhớ.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="B">
+              <span class="opt-let">B</span>
+              <span>Vì tại mỗi bước, mô hình chỉ nhìn vào **đúng 1 từ vừa nói** để chọn ngẫu nhiên từ tiếp theo, chứ không nhớ cả đoạn câu trước đó.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="C">
+              <span class="opt-let">C</span>
+              <span>Vì trong Truyện Kiều của Nguyễn Du có câu viết lặp y hệt như vậy.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="D">
+              <span class="opt-let">D</span>
+              <span>Vì hàm `print()` tự động nhân đôi mọi chữ.</span>
+            </button>
+          
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+      <div class="q-card essay">
+        <div class="q-title"><span class="q-badge essay">Tự luận · Câu 6</span> Hãy dùng chính lời của bạn (khoảng 2–4 câu) để giải thích cho một người bạn chưa biết gì về công nghệ: *"Khác biệt lớn nhất giữa Lập trình truyền thống và Học máy (Machine Learning) là gì?"* (Gợi ý: nhớ lại ẩn dụ về việc nấu ăn).</div>
+        <textarea rows="3" placeholder="Gõ câu trả lời ngắn của bạn vào đây để tự suy ngẫm trước khi xem gợi ý..."></textarea>
+      </div>
+    <div class="actions">
+      <button class="btn btn-primary" id="btnShowAns">👁️ Xem toàn bộ Đáp án &amp; Giải thích chi tiết</button>
+      <button class="btn btn-outline" id="btnDownloadMd">⬇️ Tải file bài tập (.md)</button>
+      <a class="btn btn-outline" href="../index.html">🏠 Về Trang chủ</a>
+    </div>
+    <div class="exp-box" id="expBox">
+      <h3>✅ Đáp án &amp; Giải thích chi tiết</h3>
+      <div class="exp-item">1. <b>Đáp án đúng: B</b><br>• <i>Giải thích:</i> AI là khái niệm rộng nhất (máy móc thông minh) → bên trong có <b>Machine Learning</b> (máy tự học từ dữ liệu) → bên trong có <b>NLP</b> (học máy chuyên xử lý ngôn ngữ) → và <b>LLM</b> (như ChatGPT) là các mô hình NLP quy mô rất lớn.
+</div><div class="exp-item">2. <b>Đáp án đúng: B</b><br>• <i>Giải thích:</i> Giống như bàn phím gợi ý từ trên điện thoại phiên bản siêu cấp, ChatGPT nhìn đoạn văn bản hiện có, dự đoán mảnh chữ (token) hợp lý tiếp theo, nối mảnh đó vào câu rồi lại tiếp tục đoán mảnh kế tiếp.
+</div><div class="exp-item">3. <b>Đáp án đúng: B</b><br>• <i>Giải thích:</i> Bản gốc của khóa học là bản dùng chung ("chỉ đọc"). Khi bạn chọn <i>Save a copy in Drive</i>, Colab tạo một cuốn vở bài tập riêng trong Google Drive của bạn để bạn thoải mái sửa code và lưu lại lâu dài.
+</div><div class="exp-item">4. <b>Đáp án đúng: B</b><br>• <i>Giải thích:</i> Huấn luyện AI đòi hỏi hàng triệu phép nhân và cộng ma trận lặp đi lặp lại. GPU có hàng nghìn nhân tính toán nhỏ hoạt động song song cùng lúc nên xử lý khối lượng phép tính này nhanh gấp nhiều lần CPU.
+</div><div class="exp-item">5. <b>Đáp án đúng: B</b><br>• <i>Giải thích:</i> Trong sổ gợi ý của ta, sau <code>"chữ"</code> có thể là <code>"tài"</code> hoặc <code>"mệnh"</code>, và sau <code>"tài"</code> lại có <code>"chữ"</code>. Vì máy chỉ nhìn 1 từ ngay trước mặt và tung xúc xắc (<code>random.choice</code>), nó có thể nhảy qua lại <code>chữ → tài → chữ → tài</code> trước khi rẽ sang <code>"mệnh"</code>.
+</div><div class="exp-item">6. <b>Gợi ý trả lời câu tự luận (Câu 6):</b><br>• <b>Lập trình truyền thống</b> giống như đưa cho máy một <b>công thức nấu ăn chi tiết từng bước</b> (con người phải tự nghĩ ra mọi quy tắc: bỏ bao nhiêu muối, đun mấy phút).<br>• <b>Học máy (Machine Learning)</b> giống như <b>cho máy nếm thử hàng nghìn món ăn ngon (dữ liệu)</b> để máy tự tìm ra công thức và quy luật mà con người không cần viết sẵn từng luật một.</div>
+    </div>
+  </div>
+  <script>
+    document.querySelectorAll('.q-card[data-correct]').forEach(function(card) {
+      var corr = card.getAttribute('data-correct');
+      var fb = card.querySelector('.q-feedback');
+      card.querySelectorAll('.q-opt').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var pick = btn.getAttribute('data-opt');
+          card.querySelectorAll('.q-opt').forEach(function(b) {
+            if (b.getAttribute('data-opt') === corr) b.classList.add('correct');
+          });
+          fb.style.display = 'block';
+          if (pick === corr) {
+            btn.classList.add('correct');
+            fb.style.color = '#047857';
+            fb.textContent = '🎉 Chính xác! Đáp án đúng là ' + corr + '.';
+          } else {
+            btn.classList.add('wrong');
+            fb.style.color = '#b91c1c';
+            fb.textContent = '💡 Chưa đúng rồi! Đáp án đúng là ' + corr + ' (xem giải thích ở dưới).';
+          }
+        });
+      });
+    });
+    document.getElementById('btnShowAns').addEventListener('click', function() {
+      document.getElementById('expBox').classList.toggle('show');
+    });
+    var rawMd = "# 📝 Quiz Bài 00 – Chào mừng! AI, ChatGPT & Google Colab\n\nHãy chọn đáp án đúng nhất cho 5 câu trắc nghiệm dưới đây và trả lời câu hỏi tự luận ngắn ở cuối. Sau khi làm xong, bạn có thể đối chiếu với phần **Đáp án & Giải thích** ở cuối trang nhé!\n\n---\n\n## Phần 1. Trắc nghiệm (5 câu)\n\n### Câu 1. Mối quan hệ giữa AI, Machine Learning (Học máy), NLP (Xử lý ngôn ngữ tự nhiên) và LLM (Mô hình ngôn ngữ lớn) giống hình ảnh nào nhất?\n- **A.** Bốn lĩnh vực hoàn toàn tách biệt, không liên quan đến nhau.\n- **B.** Những con búp bê Nga Matryoshka lồng vào nhau: AI ⊃ Machine Learning ⊃ NLP ⊃ LLM.\n- **C.** LLM là lĩnh vực rộng nhất, bên trong mới chứa AI và Machine Learning.\n- **D.** AI chỉ dùng để chơi cờ, còn ChatGPT không phải là AI.\n\n### Câu 2. Về bản chất cốt lõi, ChatGPT tạo ra câu trả lời dài bằng cách nào?\n- **A.** Tìm kiếm nguyên văn câu trả lời có sẵn trên Google rồi chép nguyên xi ra màn hình.\n- **B.** Chơi trò \"đoán chữ (token) tiếp theo\" dựa trên đoạn chữ phía trước, rồi lặp đi lặp lại quá trình đó.\n- **C.** Có một nhân viên trực tổng đài gõ câu trả lời phía sau màn hình.\n- **D.** Chỉ ghép ngẫu nhiên các từ trong từ điển mà không cần nhìn những chữ đứng trước.\n\n### Câu 3. Khi mở một notebook của khóa học trên Google Colab, vì sao bạn nên vào **File → Save a copy in Drive (Lưu một bản sao vào Drive)**?\n- **A.** Vì nếu không lưu bản sao, bạn không thể bấm nút ▶ để chạy code.\n- **B.** Để lưu lại các chỉnh sửa và ghi chú của riêng bạn vào Google Drive cá nhân, tránh bị mất khi đóng trình duyệt.\n- **C.** Để tự động dịch toàn bộ code Python sang tiếng Việt.\n- **D.** Để tăng tốc độ mạng Internet gấp 10 lần.\n\n### Câu 4. Tại sao GPU (card đồ họa) lại giúp huấn luyện các mô hình AI nhanh hơn rất nhiều so với CPU?\n- **A.** Vì GPU có dung lượng ổ cứng lớn hơn CPU.\n- **B.** Vì GPU giống như \"cả nghìn học sinh\" có thể thực hiện hàng nghìn phép tính nhân cộng đơn giản **cùng một lúc** (song song).\n- **C.** Vì GPU không cần dùng điện khi tính toán.\n- **D.** Vì CPU không thể chạy được ngôn ngữ Python.\n\n### Câu 5. Trong trò chơi \"đoán chữ tiếp theo\" bằng sổ gợi ý (`dict`) ở cuối Bài 00, vì sao câu thơ máy sinh ra đôi khi bị lặp vòng kiểu *\"chữ tài chữ tài chữ mệnh...\"*?\n- **A.** Vì máy tính bị hỏng bộ nhớ.\n- **B.** Vì tại mỗi bước, mô hình chỉ nhìn vào **đúng 1 từ vừa nói** để chọn ngẫu nhiên từ tiếp theo, chứ không nhớ cả đoạn câu trước đó.\n- **C.** Vì trong Truyện Kiều của Nguyễn Du có câu viết lặp y hệt như vậy.\n- **D.** Vì hàm `print()` tự động nhân đôi mọi chữ.\n\n---\n\n## Phần 2. Tự luận ngắn (1 câu)\n\n### Câu 6. Hãy dùng chính lời của bạn (khoảng 2–4 câu) để giải thích cho một người bạn chưa biết gì về công nghệ: *\"Khác biệt lớn nhất giữa Lập trình truyền thống và Học máy (Machine Learning) là gì?\"* (Gợi ý: nhớ lại ẩn dụ về việc nấu ăn).\n\n---\n---\n\n## ✅ Đáp án & Giải thích chi tiết\n\n1. **Đáp án đúng: B**\n   - *Giải thích:* AI là khái niệm rộng nhất (máy móc thông minh) → bên trong có **Machine Learning** (máy tự học từ dữ liệu) → bên trong có **NLP** (học máy chuyên xử lý ngôn ngữ) → và **LLM** (như ChatGPT) là các mô hình NLP quy mô rất lớn.\n\n2. **Đáp án đúng: B**\n   - *Giải thích:* Giống như bàn phím gợi ý từ trên điện thoại phiên bản siêu cấp, ChatGPT nhìn đoạn văn bản hiện có, dự đoán mảnh chữ (token) hợp lý tiếp theo, nối mảnh đó vào câu rồi lại tiếp tục đoán mảnh kế tiếp.\n\n3. **Đáp án đúng: B**\n   - *Giải thích:* Bản gốc của khóa học là bản dùng chung (\"chỉ đọc\"). Khi bạn chọn *Save a copy in Drive*, Colab tạo một cuốn vở bài tập riêng trong Google Drive của bạn để bạn thoải mái sửa code và lưu lại lâu dài.\n\n4. **Đáp án đúng: B**\n   - *Giải thích:* Huấn luyện AI đòi hỏi hàng triệu phép nhân và cộng ma trận lặp đi lặp lại. GPU có hàng nghìn nhân tính toán nhỏ hoạt động song song cùng lúc nên xử lý khối lượng phép tính này nhanh gấp nhiều lần CPU.\n\n5. **Đáp án đúng: B**\n   - *Giải thích:* Trong sổ gợi ý của ta, sau `\"chữ\"` có thể là `\"tài\"` hoặc `\"mệnh\"`, và sau `\"tài\"` lại có `\"chữ\"`. Vì máy chỉ nhìn 1 từ ngay trước mặt và tung xúc xắc (`random.choice`), nó có thể nhảy qua lại `chữ → tài → chữ → tài` trước khi rẽ sang `\"mệnh\"`.\n\n6. **Gợi ý trả lời câu tự luận (Câu 6):**\n   - **Lập trình truyền thống** giống như đưa cho máy một **công thức nấu ăn chi tiết từng bước** (con người phải tự nghĩ ra mọi quy tắc: bỏ bao nhiêu muối, đun mấy phút).\n   - **Học máy (Machine Learning)** giống như **cho máy nếm thử hàng nghìn món ăn ngon (dữ liệu)** để máy tự tìm ra công thức và quy luật mà con người không cần viết sẵn từng luật một.\n";
+    document.getElementById('btnDownloadMd').addEventListener('click', function() {
+      var blob = new Blob([rawMd], {type: 'text/markdown;charset=utf-8'});
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = "lesson00_quiz.md";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    });
+  </script>
+</body>
+</html>

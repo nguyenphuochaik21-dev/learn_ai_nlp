@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bài 06 – Attention: Trái tim của Transformer</title>
+  <link rel="stylesheet" href="assets/engine.css?v=4">
+</head>
+<body>
+  <div class="deck" data-lesson="06">
+
+    <!-- 1. Bìa -->
+    <section class="slide title-slide">
+      <div class="badge">Bài 06 · Kiến trúc lõi Transformer</div>
+      <div class="big-emoji">🔦🧠</div>
+      <h1>Attention – Trái tim của Transformer</h1>
+      <p class="subtitle">Cơ chế giúp AI tự chiếu đèn pin chọn lọc thông tin quan trọng và tự tay code trọn vẹn <code>Head</code> &amp; <code>MultiHeadAttention</code></p>
+    </section>
+
+    <!-- 2. Vấn đề của MLP khi nhìn xa -->
+    <section class="slide">
+      <h2>Tại sao mạng MLP ở Bài 05 bị “kịch trần”?</h2>
+      <div class="two-col">
+        <div class="card">
+          <h3>📦 Mạng MLP (Bài 05): Ghép cứng nhắc</h3>
+          <p>• Nối đuôi 8 vector thành 1 hàng dài cố định (<code>8 × 24 = 192</code> số).</p>
+          <p>• Mọi vị trí bị đối xử cơ học như nhau, không biết chữ nào quan trọng hơn.</p>
+          <p>• Muốn nhìn xa 128 chữ → tầng đầu phình gấp 16 lần, rất dễ học vẹt!</p>
+        </div>
+        <div class="card">
+          <h3>🔦 Con người đọc sách: Chiếu đèn pin</h3>
+          <p>• Mắt lướt qua các từ phụ (<i>“những”, “của”, “đã”</i>).</p>
+          <p>• Chiếu <b>đèn pin tập trung 80% sự chú ý</b> vào đúng vài từ khóa và vần thơ ở phía trước dù cách rất xa!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Trực giác Attention qua Truyện Kiều -->
+    <section class="slide">
+      <h2>Attention = Chiếu đèn pin chọn lọc theo ngữ cảnh</h2>
+      <p class="center" style="font-size:30px;">“Bắt <span class="highlight">phong trần</span> phải <span class="highlight">phong trần</span>, Cho <span class="highlight">thanh cao</span> mới được phần <span class="token amber">?</span>”</p>
+      <div class="cards" style="margin-top:10px;">
+        <div class="card center">
+          <b>🔦 Tia đèn 1 (55% chú ý)</b><br>Chiếu thẳng vào cụm <b>“thanh cao”</b> ở đầu câu bát để tìm từ đối xứng.
+        </div>
+        <div class="card center">
+          <b>🔦 Tia đèn 2 (30% chú ý)</b><br>Chiếu lên cấu trúc lặp <b>“phong trần … phong trần”</b> ở câu lục phía trên.
+        </div>
+        <div class="card center">
+          <b>🔦 Tia đèn 3 (15% chú ý)</b><br>Chiếu vào chữ <b>“phần”</b> ngay sát trước để khớp ngữ pháp và thanh điệu.
+        </div>
+      </div>
+      <div class="analogy">Nhờ gom đúng 3 nguồn manh mối này, mô hình điền ngay được chữ <b>“thanh cao”</b> ở cuối câu!</div>
+    </section>
+
+    <!-- 4. Vị trí của chữ (Positional Embedding) -->
+    <section class="slide">
+      <h2>Bước chuẩn bị: Đánh số ghế ngồi (Positional Embedding) 💺</h2>
+      <div class="two-col">
+        <div class="card center">
+          <p style="font-size:28px;">“<b>Kiều</b> nhớ <b>Kim Trọng</b>”</p>
+          <p style="font-size:32px;color:#ef4444;font-weight:800;">≠</p>
+          <p style="font-size:28px;">“<b>Kim Trọng</b> nhớ <b>Kiều</b>”</p>
+          <p class="muted small" style="margin-top:8px;">Cùng tập hợp chữ nhưng đảo vị trí là đổi hẳn ý nghĩa!</p>
+        </div>
+        <div>
+          <p>Phép nhân ma trận của Attention tự nó <b>không biết thứ tự trước sau</b>.</p>
+          <p>→ Ta tạo thêm một bảng <b>Positional Embedding</b> để gắn “số ghế ngồi” (ghế 0, ghế 1, …, ghế 127) cộng trực tiếp vào vector của mỗi chữ!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Code-walk 1: Token Embedding + Positional Embedding -->
+    <section class="slide">
+      <h2>Giải phẫu code: Cộng tọa độ chữ &amp; tọa độ vị trí 💻</h2>
+      <div class="code-walk" data-analogy="Vì cơ chế Attention nhìn tất cả các chữ cùng một lúc nên nếu không đánh số thứ tự, nó sẽ không phân biệt được câu 'Trăm năm' với câu đảo lộn 'năm Trăm'. Giải pháp cực kỳ thông minh: phát cho mỗi chữ một tấm vé ghi tọa độ ghế ngồi (Positional Embedding) rồi cộng thẳng vào tọa độ của chữ đó!" data-intro="Chúng ta cùng bấm qua từng dòng trong hộp giải phẫu code Bài 06 để xem cách Transformer cộng 'tọa độ chữ cái' với 'tọa độ số ghế ngồi' như thế nào nhé!" data-intro-spoken="Chúng ta cùng bấm qua từng dòng trong hộp giải phẫu cốt Bài không sáu để xem cách Tran-pho-mơ cộng tọa độ chữ cái với tọa độ số ghế ngồi như thế nào nhé!">
+        <pre class="code"><span class="code-line" data-exp="Ở dòng số 1: Lệnh nn.Embedding(vocab_size, C) tạo bảng tra tọa độ ngữ nghĩa cho 126 ký tự trong từ điển, mỗi ký tự là một véc-tơ C chiều (ví dụ C = 32)." data-spoken="Ở dòng số một: Lệnh en-en chấm Em-bét-đinh tạo bảng tra tọa độ ngữ nghĩa cho một trăm hai mươi sáu ký tự trong từ điển, mỗi ký tự là một véc-tơ Xê chiều, ví dụ ba mươi hai chiều." data-sim-in="📥 vocab_size = 126, số chiều C = 32" data-sim-op="🔤 Tạo bảng tọa độ nội dung chữ cái (126 × 32)" data-sim-out="💾 token_embedding_table: (126, 32)" data-vars="token_embedding_table: (vocab_size=126, C=32)"><span class="ln-num">1</span>self.token_embedding_table = nn.Embedding(vocab_size, C)</span>
+<span class="code-line" data-exp="Ở dòng số 2: Lệnh nn.Embedding(block_size, C) tạo thêm bảng tra tọa độ ghế ngồi cho các vị trí từ ghế số 0 đến ghế số block_size - 1 (tối đa 128 ghế)." data-spoken="Ở dòng số hai: Lệnh en-en chấm Em-bét-đinh tạo thêm bảng tra tọa độ ghế ngồi cho các vị trí từ ghế số không đến ghế số bờ-lốc sai trừ một, tối đa một trăm hai mươi tám ghế." data-sim-in="📥 block_size = 128 ghế, số chiều C = 32" data-sim-op="💺 Tạo bảng tọa độ vị trí ghế ngồi (128 × 32)" data-sim-out="💾 position_embedding_table: (128, 32)" data-vars="position_embedding_table: (block_size=128, C=32)"><span class="ln-num">2</span>self.position_embedding_table = nn.Embedding(block_size, C)</span>
+<span class="code-line" data-exp="Ở dòng số 3: Khi đưa lô dữ liệu idx (B = 4 câu, mỗi câu T = 8 chữ) vào bảng thứ nhất, ta lấy ra được khối tọa độ nội dung chữ cái tok_emb kích thước (4, 8, 32)." data-spoken="Ở dòng số ba: Khi đưa lô dữ liệu ai-đi-ích gồm bốn câu, mỗi câu tám chữ, vào bảng thứ nhất, ta lấy ra được khối tọa độ nội dung chữ cái tốc em-bét kích thước bốn, tám, ba mươi hai." data-sim-in="📥 Lô đề bài idx kích thước (B=4, T=8)" data-sim-op="🔍 Tra bảng nội dung chữ cho từng vị trí trong 4 câu" data-sim-out="💾 tok_emb có kích thước (4, 8, 32)" data-vars="tok_emb có shape (B=4, T=8, C=32)"><span class="ln-num">3</span>tok_emb = self.token_embedding_table(idx)</span>
+<span class="code-line" data-exp="Ở dòng số 4: Hàm torch.arange(T, device=device) tạo dãy số ghế [0, 1, 2, ..., 7] rồi tra vào bảng thứ hai để lấy ra tọa độ của 8 chiếc ghế pos_emb kích thước (8, 32)." data-spoken="Ở dòng số bốn: Hàm tót chấm ơ-rên tạo dãy số ghế từ không đến bảy rồi tra vào bảng thứ hai để lấy ra tọa độ của tám chiếc ghế pốt em-bét kích thước tám nhân ba mươi hai." data-sim-in="📥 Dãy số thứ tự ghế [0, 1, 2, 3, 4, 5, 6, 7]" data-sim-op="🪑 Tra bảng vị trí lấy ra 8 véc-tơ tọa độ ghế ngồi" data-sim-out="💾 pos_emb có kích thước (8, 32)" data-vars="pos_emb có shape (T=8, C=32) cho 8 vị trí"><span class="ln-num">4</span>pos_emb = self.position_embedding_table(torch.arange(T, device=device))</span>
+<span class="code-line" data-exp="Cuối cùng ở dòng số 5: Phép cộng x = tok_emb + pos_emb cộng trực tiếp tọa độ chữ với tọa độ ghế ngồi — giúp mỗi ký tự vừa biết 'mình là chữ gì', vừa biết 'mình đang ngồi ở ghế số mấy'!" data-spoken="Cuối cùng ở dòng số năm: Phép cộng ích bằng tốc em-bét cộng pốt em-bét cộng trực tiếp tọa độ chữ với tọa độ ghế ngồi, giúp mỗi ký tự vừa biết mình là chữ gì, vừa biết mình đang ngồi ở ghế số mấy!" data-sim-in="📥 tok_emb (4, 8, 32) + pos_emb (8, 32)" data-sim-op="➕ Cộng từng con số tương ứng: Ý nghĩa chữ + Vị trí ghế" data-sim-out="💾 x kích thước (4, 8, 32) sẵn sàng đi vào Attention!" data-vars="x = tok_emb + pos_emb -&gt; shape (B=4, T=8, C=32)"><span class="ln-num">5</span>x = tok_emb + pos_emb</span></pre>
+        <div class="trace-panel">
+          <div class="trace-header"><span>🔍 Giải phẫu từng dòng code</span><button type="button" class="trace-step-btn">▶ Bước tiếp</button></div>
+          <div class="trace-explain">Bấm vào từng dòng code hoặc nút Bước tiếp...</div>
+          <div class="trace-vars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Ẩn dụ thư viện: Query, Key, Value -->
+    <section class="slide">
+      <h2>Ẩn dụ thư viện: Bộ ba Query – Key – Value 📚</h2>
+      <div class="cards">
+        <div class="card">
+          <div class="big-emoji">🙋</div>
+          <h3>Query (Q) – Câu hỏi</h3>
+          <p><code>q = self.query(x)</code><br>“Tôi đang đứng ở vị trí này, tôi cần tìm thông tin hay vần điệu gì ở phía trước?”</p>
+        </div>
+        <div class="card">
+          <div class="big-emoji">🏷️</div>
+          <h3>Key (K) – Nhãn gáy sách</h3>
+          <p><code>k = self.key(x)</code><br>“Chữ ở quá khứ tự giới thiệu: tôi là nguyên âm, dấu cách hay từ khóa gì?”</p>
+        </div>
+        <div class="card">
+          <div class="big-emoji">📖</div>
+          <h3>Value (V) – Nội dung</h3>
+          <p><code>v = self.value(x)</code><br>“Thông tin cốt lõi sẽ được rút trích và gửi đi nếu nhãn Key khớp với Query.”</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Cơ chế khớp Query và Key -->
+    <section class="slide">
+      <h2>Cơ chế hoạt động: Query khớp Key → Rút trích Value</h2>
+      <div class="diagram">
+        <svg viewBox="0 0 880 310" width="100%" height="295" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+          <rect x="30" y="110" width="175" height="80" rx="14" fill="#6366f1"/>
+          <text x="117" y="146" text-anchor="middle" font-size="22" font-weight="bold" fill="#ffffff">Query Q₃</text>
+          <text x="117" y="173" text-anchor="middle" font-size="16" fill="#e0e7ff">chữ thứ 3 đi hỏi</text>
+
+          <line x1="205" y1="150" x2="315" y2="65" stroke="#10b981" stroke-width="6"/>
+          <line x1="205" y1="150" x2="315" y2="150" stroke="#94a3b8" stroke-width="3"/>
+          <line x1="205" y1="150" x2="315" y2="235" stroke="#cbd5e1" stroke-width="2"/>
+
+          <rect x="315" y="35" width="215" height="60" rx="10" fill="#d1fae5" stroke="#10b981" stroke-width="3"/>
+          <text x="422" y="72" text-anchor="middle" font-size="19" font-weight="bold" fill="#065f46">Key K₁ → khớp 84%</text>
+
+          <rect x="315" y="120" width="215" height="60" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+          <text x="422" y="157" text-anchor="middle" font-size="19" fill="#0f172a">Key K₂ → khớp 14%</text>
+
+          <rect x="315" y="205" width="215" height="60" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+          <text x="422" y="242" text-anchor="middle" font-size="19" fill="#64748b">Key K₃ → khớp 2%</text>
+
+          <line x1="530" y1="65" x2="650" y2="150" stroke="#10b981" stroke-width="6"/>
+          <line x1="530" y1="150" x2="650" y2="150" stroke="#94a3b8" stroke-width="3"/>
+          <line x1="530" y1="235" x2="650" y2="150" stroke="#cbd5e1" stroke-width="2"/>
+
+          <rect x="650" y="100" width="205" height="100" rx="14" fill="#cffafe" stroke="#06b6d4" stroke-width="3"/>
+          <text x="752" y="142" text-anchor="middle" font-size="20" font-weight="bold" fill="#0f172a">Out₃ = Gom Value</text>
+          <text x="752" y="170" text-anchor="middle" font-size="16" fill="#0e7490">0.84·V₁ + 0.14·V₂ + 0.02·V₃</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 8. Hand-calc: Tính nhẩm bằng tay với con số thật -->
+    <section class="slide">
+      <h2>Thực hành tính tay 1 bước Attention với con số thật 🧮</h2>
+      <div class="hand-calc">
+        <h3>✍️ Bài toán: Chữ thứ 3 có <code>Q₃ = [1, 2]</code> nhìn lại 3 chữ có <code>K₁=[1, 2]</code>, <code>K₂=[0, 1]</code>, <code>K₃=[-1, 0]</code></h3>
+        <p><b>Bước 1 – Nhân vô hướng (Dot Product <code>Q₃ · Kᵢ</code>):</b><br>
+        • Điểm khớp chữ 1: <code>1×1 + 2×2 = <b>5</b></code> (cùng hướng hoàn toàn → điểm rất cao!)<br>
+        • Điểm khớp chữ 2: <code>1×0 + 2×1 = <b>2</b></code> &nbsp;|&nbsp; Điểm khớp chữ 3: <code>1×(-1) + 2×0 = <b>-1</b></code></p>
+        <p style="margin-top:8px;"><b>Bước 2 – Đổi điểm <code>[5, 2, -1]</code> sang tỷ lệ % qua hàm <code>Softmax</code>:</b><br>
+        • <code>e⁵ ≈ 148.4</code>, &nbsp;<code>e² ≈ 7.4</code>, &nbsp;<code>e⁻¹ ≈ 0.37</code> (Tổng = <code>156.17</code>) &nbsp;→&nbsp; Tỷ lệ chú ý: <code><b>[84%, 14%, 2%]</b></code></p>
+        <p style="margin-top:8px;"><b>Bước 3 – Nhân tỷ lệ % với nội dung <code>Value</code> (giả sử <code>V₁=[10, 0]</code>, <code>V₂=[0, 10]</code>, <code>V₃=[5, 5]</code>):</b><br>
+        • <code>Out₃ = 0.84×[10, 0] + 0.14×[0, 10] + 0.02×[5, 5] = <b>[8.5, 1.5]</b></code> (hút 84% tinh hoa của chữ số 1!)</p>
+      </div>
+    </section>
+
+    <!-- 9. Causal Mask: Không nhìn trộm tương lai -->
+    <section class="slide">
+      <h2>Causal Mask: Cấm nhìn trộm tương lai khi đang học! 🙈</h2>
+      <div class="two-col">
+        <div>
+          <p>Khi train trên GPU, cả câu 8 chữ được đưa vào cùng lúc. Khi đứng ở <b>chữ số 2</b> để đoán chữ số 3, mô hình <b>tuyệt đối không được nhìn thấy chữ 3, 4, 5…</b></p>
+          <p style="margin-top:10px;"><b>Giải pháp toán học:</b> Đắp mặt nạ tam giác dưới <code>tril</code> — gán mọi ô tương lai bằng <code>-inf</code> (âm vô cùng). Khi qua <code>Softmax</code>, $e^{-\infty} = 0$ tuyệt đối!</p>
+        </div>
+        <div class="diagram">
+          <svg viewBox="0 0 310 230" width="100%" height="215" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+            <g transform="translate(45,15)">
+              <rect x="0" y="0" width="50" height="45" fill="#6366f1"/><text x="25" y="28" text-anchor="middle" fill="#fff" font-size="16">1.0</text>
+              <rect x="55" y="0" width="50" height="45" fill="#fee2e2"/><text x="80" y="28" text-anchor="middle" fill="#dc2626" font-size="15">-inf</text>
+              <rect x="110" y="0" width="50" height="45" fill="#fee2e2"/><text x="135" y="28" text-anchor="middle" fill="#dc2626" font-size="15">-inf</text>
+              <rect x="165" y="0" width="50" height="45" fill="#fee2e2"/><text x="190" y="28" text-anchor="middle" fill="#dc2626" font-size="15">-inf</text>
+
+              <rect x="0" y="50" width="50" height="45" fill="#6366f1"/><text x="25" y="78" text-anchor="middle" fill="#fff" font-size="16">0.4</text>
+              <rect x="55" y="50" width="50" height="45" fill="#6366f1"/><text x="80" y="78" text-anchor="middle" fill="#fff" font-size="16">0.6</text>
+              <rect x="110" y="50" width="50" height="45" fill="#fee2e2"/><text x="135" y="78" text-anchor="middle" fill="#dc2626" font-size="15">-inf</text>
+              <rect x="165" y="50" width="50" height="45" fill="#fee2e2"/><text x="190" y="78" text-anchor="middle" fill="#dc2626" font-size="15">-inf</text>
+
+              <rect x="0" y="100" width="50" height="45" fill="#6366f1"/><text x="25" y="128" text-anchor="middle" fill="#fff" font-size="16">0.84</text>
+              <rect x="55" y="100" width="50" height="45" fill="#6366f1"/><text x="80" y="128" text-anchor="middle" fill="#fff" font-size="16">0.14</text>
+              <rect x="110" y="100" width="50" height="45" fill="#6366f1"/><text x="135" y="128" text-anchor="middle" fill="#fff" font-size="16">0.02</text>
+              <rect x="165" y="100" width="50" height="45" fill="#fee2e2"/><text x="190" y="128" text-anchor="middle" fill="#dc2626" font-size="15">-inf</text>
+
+              <rect x="0" y="150" width="50" height="45" fill="#6366f1"/><text x="25" y="178" text-anchor="middle" fill="#fff" font-size="16">0.2</text>
+              <rect x="55" y="150" width="50" height="45" fill="#6366f1"/><text x="80" y="178" text-anchor="middle" fill="#fff" font-size="16">0.3</text>
+              <rect x="110" y="150" width="50" height="45" fill="#6366f1"/><text x="135" y="178" text-anchor="middle" fill="#fff" font-size="16">0.4</text>
+              <rect x="165" y="150" width="50" height="45" fill="#6366f1"/><text x="190" y="178" text-anchor="middle" fill="#fff" font-size="16">0.1</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. Code-walk 2: Bước đệm trung bình cộng bằng mặt nạ tam giác -->
+    <section class="slide">
+      <h2>Bước đệm: Gom quá khứ bằng ma trận tam giác <code>tril</code> 💻</h2>
+      <div class="code-walk" data-analogy="Khi đang tập đoán chữ ở vị trí số 2, mô hình chỉ được phép nhìn các chữ ở vị trí 0, 1, 2 chứ tuyệt đối không được nhìn trộm chữ ở vị trí 3, 4 phía sau! Mặt nạ tam giác dưới tril giống như tấm bìa che kín toàn bộ các chữ tương lai bằng giá trị âm vô cùng (-inf) để khi đổi ra phần trăm Softmax, các ô tương lai đều biến thành 0%!" data-intro="Trước khi ghép vào công thức Attention hoàn chỉnh, hãy giải phẫu 5 dòng code dùng mặt nạ tam giác dưới tril để cấm mô hình nhìn trộm tương lai nhé!" data-intro-spoken="Trước khi ghép vào công thức Ờ-ten-sừn hoàn chỉnh, hãy giải phẫu năm dòng cốt dùng mặt nạ tam giác dưới triu để cấm mô hình nhìn trộm tương lai nhé!">
+        <pre class="code"><span class="code-line" data-exp="Ở dòng số 1: Hàm torch.tril(torch.ones(T, T)) tạo ra một bảng vuông có nửa tam giác bên dưới toàn số 1 (được phép nhìn) và nửa tam giác phía trên toàn số 0 (tương lai bị cấm nhìn)." data-spoken="Ở dòng số một: Hàm tót chấm triu tạo ra một bảng vuông có nửa tam giác bên dưới toàn số một, tức được phép nhìn, và nửa tam giác phía trên toàn số không, tức tương lai bị cấm nhìn." data-sim-in="📥 Bảng vuông toàn số 1 kích thước (T, T)" data-sim-op="📐 Giữ nguyên tam giác dưới = 1, xóa tam giác trên = 0" data-sim-out="💾 tril: Hàng 0=[1,0,0...], Hàng 1=[1,1,0...], Hàng 2=[1,1,1...]" data-vars="tril: shape (T, T) -&gt; hàng 0 có [1,0,0...], hàng 2 có [1,1,1,0...]"><span class="ln-num">1</span>tril = torch.tril(torch.ones(T, T))</span>
+<span class="code-line" data-exp="Ở dòng số 2: Ta khởi tạo bảng điểm chú ý ban đầu wei = torch.zeros((T, T)) chứa toàn số 0.0 cho mọi cặp vị trí." data-spoken="Ở dòng số hai: Ta khởi tạo bảng điểm chú ý ban đầu guây bằng tót chấm di-rô chứa toàn số không cho mọi cặp vị trí." data-sim-in="📥 Kích thước (T, T)" data-sim-op="🧱 Tạo bảng điểm nháp wei toàn số 0.0" data-sim-out="💾 wei: bảng (T, T) toàn số 0.0" data-vars="wei: shape (T, T) toàn số 0.0"><span class="ln-num">2</span>wei = torch.zeros((T, T))</span>
+<span class="code-line" data-exp="Ở dòng số 3: Đây là phép thuật quan trọng nhất! Lệnh wei.masked_fill(tril == 0, float('-inf')) kiểm tra ô nào trong mặt nạ tril bằng 0 thì đóng dấu âm vô cùng (-inf) đè lên ô đó trong bảng wei." data-spoken="Ở dòng số ba: Đây là phép thuật quan trọng nhất! Lệnh mát phiu kiểm tra ô nào trong mặt nạ triu bằng không thì đóng dấu âm vô cùng đè lên ô đó trong bảng guây." data-sim-in="📥 Bảng wei và điều kiện mặt nạ (tril == 0)" data-sim-op="🙈 Chỗ nào tril = 0 (tương lai) ➔ thay bằng -inf (âm vô cùng)" data-sim-out="💾 Hàng 1 của wei trở thành: [0.0, 0.0, -inf, -inf...]" data-vars="Nửa trên bên phải của wei trở thành -inf"><span class="ln-num">3</span>wei = wei.masked_fill(tril == 0, float('-inf'))</span>
+<span class="code-line" data-exp="Ở dòng số 4: Khi đưa bảng wei qua hàm F.softmax(wei, dim=-1), định luật toán học e mũ âm vô cùng bằng 0 sẽ biến toàn bộ các ô tương lai thành xác suất 0.0 tuyệt đối, chỉ chia đều % cho quá khứ!" data-spoken="Ở dòng số bốn: Khi đưa bảng guây qua hàm Sóp-mắc, định luật toán học e mũ âm vô cùng bằng không sẽ biến toàn bộ các ô tương lai thành xác suất không tuyệt đối, chỉ chia đều phần trăm cho quá khứ!" data-sim-in="📥 Hàng có số 0.0 (quá khứ) và -inf (tương lai)" data-sim-op="📊 Softmax đổi 0.0 ra % đều nhau, đổi -inf thành 0.00 (0%)" data-sim-out="💾 Hàng 2 của wei: [0.33, 0.33, 0.33, 0.00, 0.00...]" data-vars="Hàng 2 của wei: [0.33, 0.33, 0.33, 0.0, ...]"><span class="ln-num">4</span>wei = F.softmax(wei, dim=-1)</span>
+<span class="code-line" data-exp="Và ở dòng số 5: Phép nhân ma trận wei @ x dùng bảng tỷ lệ phần trăm vừa tính để gom trung bình có trọng số các chữ từ đầu câu đến vị trí hiện tại!" data-spoken="Và ở dòng số năm: Phép nhân ma trận guây nhân ích dùng bảng tỷ lệ phần trăm vừa tính để gom trung bình có trọng số các chữ từ đầu câu đến vị trí hiện tại!" data-sim-in="📥 Bảng tỷ lệ wei (T, T) và dữ liệu x (B, T, C)" data-sim-op="🧮 Nhân ma trận (@) để trộn thông tin các chữ quá khứ" data-sim-out="💾 out kích thước (B, T, C) đã gom xong ngữ cảnh quá khứ!" data-vars="out: shape (B, T, C) đã gom thông tin quá khứ"><span class="ln-num">5</span>out = wei @ x</span></pre>
+        <div class="trace-panel">
+          <div class="trace-header"><span>🔍 Giải phẫu từng dòng code</span><button type="button" class="trace-step-btn">▶ Bước tiếp</button></div>
+          <div class="trace-explain">Bấm vào từng dòng code hoặc nút Bước tiếp...</div>
+          <div class="trace-vars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. Code-walk 3: 4 dòng code làm nên lịch sử (Scaled Dot-Product Attention) -->
+    <section class="slide">
+      <h2>Bốn dòng code làm nên lịch sử: Scaled Dot-Product Attention ⚡</h2>
+      <div class="code-walk" data-analogy="Hãy hình dung mỗi chữ cái cầm một tờ phiếu Câu hỏi tìm kiếm (Query - q), một tấm biển Nhãn dán (Key - k) và một cuốn sổ Nội dung (Value - v). Dòng 1 lấy Câu hỏi q đem so khớp với Nhãn k của các chữ trước để chấm điểm hợp nhau; Dòng 2 che tương lai; Dòng 3 đổi điểm thành tỷ lệ phần trăm chú ý; Dòng 4 rút trích Nội dung v theo đúng tỷ lệ phần trăm đó!" data-intro="Và đây chính là 4 dòng code làm nên lịch sử của bài báo Attention Is All You Need — trái tim thực sự của ChatGPT, Gemini và Claude hiện nay!" data-intro-spoken="Và đây chính là bốn dòng cốt làm nên lịch sử của bài báo Ờ-ten-sừn I-giờ Ôn Diu Nít, trái tim thực sự của Chát Gờ-Pê-Tê, Gie-mi-nai và Cờ-lốt hiện nay!">
+        <pre class="code"><span class="code-line" data-exp="Ở dòng số 1: Nhân ma trận Câu hỏi q với Nhãn k xoay ngang (k.transpose(-2, -1)) để chấm điểm độ ăn ý giữa mọi cặp chữ, rồi chia cho căn bậc hai của head_size (nhân lũy thừa -0.5) để điểm số không bị phình quá to làm đơ hàm Softmax!" data-spoken="Ở dòng số một: Nhân ma trận Câu hỏi que-ri với Nhãn ki xoay ngang để chấm điểm độ ăn ý giữa mọi cặp chữ, rồi chia cho căn bậc hai của hét sai, tức nhân lũy thừa âm không phẩy năm, để điểm số không bị phình quá to làm đơ hàm Sóp-mắc!" data-sim-in="📥 Query q (B,T,hs) và Key k (B,T,hs)" data-sim-op="🔦 Nhân q @ k^T chấm điểm tương đồng ➔ chia √head_size làm dịu điểm số" data-sim-out="💾 wei: bảng điểm thô giữa mọi cặp chữ (B, T, T)" data-vars="q: (B,T,hs), k.T: (B,hs,T) -&gt; wei: (B, T, T)"><span class="ln-num">1</span>wei = (q @ k.transpose(-2, -1)) * (head_size ** -0.5)</span>
+<span class="code-line" data-exp="Ở dòng số 2: Lệnh wei.masked_fill(tril == 0, float('-inf')) đắp mặt nạ Causal Mask, khóa chặt toàn bộ các ô nhìn về tương lai bằng giá trị âm vô cùng (-inf)." data-spoken="Ở dòng số hai: Lệnh mát phiu đắp mặt nạ Co-dồ Mát, khóa chặt toàn bộ các ô nhìn về tương lai bằng giá trị âm vô cùng." data-sim-in="📥 Bảng điểm thô wei và mặt nạ tam giác tril" data-sim-op="🙈 Ép mọi ô tương lai (tril == 0) về âm vô cùng (-inf)" data-sim-out="💾 Mọi con đường nhìn trộm chữ phía sau bị chặn đứng" data-vars="wei[tương_lai] = -inf (chặn đứng gian lận)"><span class="ln-num">2</span>wei = wei.masked_fill(tril == 0, float('-inf'))</span>
+<span class="code-line" data-exp="Ở dòng số 3: Đưa bảng điểm qua F.softmax(wei, dim=-1) để quy đổi thành tỷ lệ phần trăm đèn pin chú ý — chữ nào ở quá khứ càng hợp cạ thì càng nhận được nhiều phần trăm ánh sáng!" data-spoken="Ở dòng số ba: Đưa bảng điểm qua hàm Sóp-mắc để quy đổi thành tỷ lệ phần trăm đèn pin chú ý: chữ nào ở quá khứ càng hợp cạ thì càng nhận được nhiều phần trăm ánh sáng!" data-sim-in="📥 Bảng điểm đã đắp mặt nạ" data-sim-op="📊 Đổi điểm số trên từng hàng thành tỷ lệ % (tổng mỗi hàng = 100%)" data-sim-out="💾 wei chứa % chú ý chọn lọc (ví dụ chú ý 65% vào chữ hiệp vần)" data-vars="Mỗi hàng của wei cộng lại đúng bằng 1.0 (100%)"><span class="ln-num">3</span>wei = F.softmax(wei, dim=-1)</span>
+<span class="code-line" data-exp="Và ở dòng số 4: Phép nhân wei @ v lấy bảng tỷ lệ phần trăm vừa tính nhân với ma trận Nội dung Value (v) để gom rút thông tin tinh túy nhất từ các chữ liên quan!" data-spoken="Và ở dòng số bốn: Phép nhân guây nhân va-liu lấy bảng tỷ lệ phần trăm vừa tính nhân với ma trận Nội dung Va-liu để gom rút thông tin tinh túy nhất từ các chữ liên quan!" data-sim-in="📥 Tỷ lệ chú ý wei (B,T,T) và Nội dung v (B,T,hs)" data-sim-op="🧲 Nhân ma trận (@) thu hoạch nội dung v theo tỷ lệ phần trăm wei" data-sim-out="📤 out kích thước (B, T, head_size) giàu ngữ cảnh chọn lọc!" data-vars="out: shape (B, T, head_size) giàu ngữ cảnh"><span class="ln-num">4</span>out = wei @ v</span></pre>
+        <div class="trace-panel">
+          <div class="trace-header"><span>🔍 Giải phẫu từng dòng code</span><button type="button" class="trace-step-btn">▶ Bước tiếp</button></div>
+          <div class="trace-explain">Bấm vào từng dòng code hoặc nút Bước tiếp...</div>
+          <div class="trace-vars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12. Code-walk 4: Giải phẫu trọn vẹn class Head(nn.Module) -->
+    <section class="slide">
+      <h2>Tự tay đóng gói 1 thám tử: <code>class Head(nn.Module)</code> 🕵️</h2>
+      <div class="code-walk" data-analogy="Mỗi đối tượng Head giống như một vị thám tử chuyên trách một khía cạnh (ví dụ chuyên soi luật hiệp vần): vị thám tử này được trang bị 3 cặp kính chiếu (key, query, value) để nhìn câu thơ, 1 tấm bìa che tương lai (tril), và cuốn sổ tay thực hiện đúng 4 bước Attention!" data-intro="Bây giờ chúng ta đóng gói trọn vẹn một 'vị thám tử' Self-Attention thành lớp Head(nn.Module) hoàn chỉnh trong PyTorch chỉ với 5 cụm lệnh!" data-intro-spoken="Bây giờ chúng ta đóng gói trọn vẹn một vị thám tử Seo Ờ-ten-sừn thành lớp Hét hoàn chỉnh trong Pai-tót chỉ với năm cụm lệnh!">
+        <pre class="code"><span class="code-line" data-exp="Ở dòng số 1: Khai báo bản thiết kế lớp thám tử Head kế thừa từ khuôn mẫu nn.Module của PyTorch." data-spoken="Ở dòng số một: Khai báo bản thiết kế lớp thám tử Hét kế thừa từ khuôn mẫu en-en chấm Mô-đun của Pai-tót." data-sim-in="📥 Khuôn mẫu nn.Module" data-sim-op="🕵️ Mở bản thiết kế cho 1 đầu chú ý (Single Attention Head)" data-sim-out="✅ Khởi tạo lớp Head" data-vars="Mỗi Head phụ trách không gian head_size chiều (ví dụ 32)"><span class="ln-num">1</span>class Head(nn.Module):</span>
+<span class="code-line" data-exp="Ở dòng số 2: Hàm khởi tạo __init__ nhận vào head_size (số chiều không gian làm việc riêng của vị thám tử này, ví dụ 32 chiều)." data-spoken="Ở dòng số hai: Hàm khởi tạo i-nít nhận vào hét sai, tức số chiều không gian làm việc riêng của vị thám tử này, ví dụ ba mươi hai chiều." data-sim-in="📥 Tham số head_size = 32 (với n_embd = 192)" data-sim-op="📐 Thiết lập kích thước sổ tay báo cáo của thám tử = 32 số" data-sim-out="💾 head_size = 32" data-vars="n_embd = 192, head_size = 32"><span class="ln-num">2</span>    def __init__(self, head_size):</span>
+<span class="code-line" data-exp="Ở dòng số 3: Khởi tạo 3 tầng chiếu tuyến tính key, query, value bằng nn.Linear(n_embd, head_size, bias=False) để rút gọn véc-tơ 192 chiều của mỗi chữ thành 3 véc-tơ K, Q, V dài 32 chiều." data-spoken="Ở dòng số ba: Khởi tạo ba tầng chiếu tuyến tính ki, que-ri, va-liu bằng en-en chấm Li-ni-ơ không dùng hệ số cộng bai-ớt để rút gọn véc-tơ một trăm chín mươi hai chiều của mỗi chữ thành ba véc-tơ K, Q, V dài ba mươi hai chiều." data-sim-in="📥 Véc-tơ gốc n_embd = 192 chiều" data-sim-op="👓 Lắp 3 ống kính chiếu Linear(192 ➔ 32) cho Key, Query, Value" data-sim-out="💾 self.key, self.query, self.value sẵn sàng" data-vars="key, query, value: Linear(192 -&gt; 32, bias=False)"><span class="ln-num">3</span>        super().__init__()
+        self.key = nn.Linear(n_embd, head_size, bias=False)
+        self.query = nn.Linear(n_embd, head_size, bias=False)
+        self.value = nn.Linear(n_embd, head_size, bias=False)</span>
+<span class="code-line" data-exp="Ở dòng số 4: Dùng self.register_buffer('tril', ...) để gắn cố định tấm mặt nạ tam giác dưới vào mô hình trên GPU — dùng buffer vì mặt nạ là luật cố định, không phải núm vặn cần tính đạo hàm!" data-spoken="Ở dòng số bốn: Dùng lệnh rề-gít-tơ bắp-phơ để gắn cố định tấm mặt nạ tam giác dưới triu vào mô hình trên Gờ-Pê-U; dùng bắp-phơ vì mặt nạ là luật cố định, không phải núm vặn cần tính đạo hàm!" data-sim-in="📥 Ma trận tam giác dưới torch.tril(128, 128)" data-sim-op="📌 Ghim cố định mặt nạ tril vào bộ nhớ đệm của mô hình" data-sim-out="💾 self.tril kích thước (128, 128) nằm sẵn trên GPU" data-vars="self.tril: (block_size=128, 128) lưu cố định trên GPU"><span class="ln-num">4</span>        self.register_buffer('tril', torch.tril(torch.ones(block_size, block_size)))</span>
+<span class="code-line" data-exp="Và ở dòng số 5: Trong hàm forward(self, x), vị thám tử chiếu x ra k, q, v rồi chạy đúng 4 bước vàng: chấm điểm chia căn bậc hai ➔ đắp mặt nạ tril ➔ chạy Softmax ➔ nhân với v và trả về báo cáo 32 chiều!" data-spoken="Và ở dòng số năm: Trong hàm pho-guốt, vị thám tử chiếu ích ra ki, que-ri, va-liu rồi chạy đúng bốn bước vàng: chấm điểm chia căn bậc hai, đắp mặt nạ triu, chạy Sóp-mắc, rồi nhân với va-liu và trả về báo cáo ba mươi hai chiều!" data-sim-in="📥 Đầu vào x kích thước (B, T, 192)" data-sim-op="⚡ Tính q, k, v ➔ điểm wei ➔ che tương lai ➔ Softmax ➔ nhân v" data-sim-out="📤 Trả về bản báo cáo ngữ cảnh kích thước (B, T, 32)" data-vars="Đầu vào x: (B, T, 192) -&gt; Đầu ra out: (B, T, 32)"><span class="ln-num">5</span>    def forward(self, x):
+        B, T, C = x.shape
+        k, q, v = self.key(x), self.query(x), self.value(x)
+        wei = q @ k.transpose(-2, -1) * (k.shape[-1] ** -0.5)
+        wei = wei.masked_fill(self.tril[:T, :T] == 0, float('-inf'))
+        return F.softmax(wei, dim=-1) @ v</span></pre>
+        <div class="trace-panel">
+          <div class="trace-header"><span>🔍 Giải phẫu từng dòng code</span><button type="button" class="trace-step-btn">▶ Bước tiếp</button></div>
+          <div class="trace-explain">Bấm vào từng dòng code hoặc nút Bước tiếp...</div>
+          <div class="trace-vars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 13. Multi-Head Attention = Đội thám tử -->
+    <section class="slide">
+      <h2>Multi-Head Attention = Cử cả đội 6 thám tử cùng đọc! 🕵️‍♀️🕵️‍♂️</h2>
+      <div class="analogy">Thơ lục bát vừa có luật bằng – trắc, vừa hiệp vần chữ thứ 6, vừa đối ý. Một thám tử nhìn không xuể → Ta cử <b>6 thám tử (<code>n_head = 6</code>)</b> chạy song song!</div>
+      <div class="cards" style="margin-top:12px;">
+        <div class="card center">🕵️ <b>Thám tử 1 &amp; 2</b><br>Soi chữ đứng sát trước để ghép nguyên âm, phụ âm chuẩn chính tả</div>
+        <div class="card center">🕵️‍♀️ <b>Thám tử 3 &amp; 4</b><br>Đếm khoảng trắng và dấu xuống dòng để giữ nhịp lục bát 6–8</div>
+        <div class="card center">🕵️‍♂️ <b>Thám tử 5 &amp; 6</b><br>Chiếu đèn xa về câu trên để bắt vần lưng và từ khóa cảm xúc</div>
+      </div>
+    </section>
+
+    <!-- 14. Code-walk 5: Giải phẫu class MultiHeadAttention -->
+    <section class="slide">
+      <h2>Giải phẫu code: <code>class MultiHeadAttention(nn.Module)</code> 💻</h2>
+      <div class="code-walk" data-analogy="Một vị thám tử (1 Head) chỉ giỏi nhìn 1 khía cạnh. Vì vậy MultiHeadAttention cử hẳn một đội 6 thám tử (6 Heads, mỗi người phụ trách 32 chiều): người soi vần lưng, người soi thanh bằng trắc, người soi ngữ nghĩa... Sau khi cả 6 người viết xong báo cáo 32 chiều, lệnh torch.cat dán 6 tờ báo cáo cạnh nhau thành 6 × 32 = 192 chiều!" data-intro="Hãy giải phẫu từng dòng code của lớp MultiHeadAttention để xem cách chúng ta cử cả một đội gồm 6 vị thám tử Head cùng đọc thơ song song và gộp báo cáo lại nhé!" data-intro-spoken="Hãy giải phẫu từng dòng cốt của lớp Măn-ti Hét Ờ-ten-sừn để xem cách chúng ta cử cả một đội gồm sáu vị thám tử Hét cùng đọc thơ song song và gộp báo cáo lại nhé!">
+        <pre class="code"><span class="code-line" data-exp="Ở dòng số 1: Khai báo lớp MultiHeadAttention kế thừa từ nn.Module để điều phối toàn bộ đội ngũ thám tử hoạt động song song." data-spoken="Ở dòng số một: Khai báo lớp Măn-ti Hét Ờ-ten-sừn kế thừa từ en-en chấm Mô-đun để điều phối toàn bộ đội ngũ thám tử hoạt động song song." data-sim-in="📥 Khuôn mẫu nn.Module" data-sim-op="🕵️‍♀️🕵️‍♂️ Mở bản thiết kế Đội thám tử đa góc nhìn" data-sim-out="✅ Khởi tạo lớp MultiHeadAttention" data-vars="num_heads = 6, head_size = 192 // 6 = 32"><span class="ln-num">1</span>class MultiHeadAttention(nn.Module):</span>
+<span class="code-line" data-exp="Ở dòng số 2: Trong hàm __init__, lệnh nn.ModuleList([Head(head_size) for _ in range(num_heads)]) tuyển dụng đúng num_heads (6) vị thám tử Head độc lập, mỗi người phụ trách 32 chiều." data-spoken="Ở dòng số hai: Trong hàm i-nít, lệnh en-en chấm Mô-đun Lít tuyển dụng đúng sáu vị thám tử Hét độc lập, mỗi người phụ trách ba mươi hai chiều." data-sim-in="📥 num_heads = 6, head_size = 32" data-sim-op="👥 Tạo danh sách 6 đối tượng Head(32) có bộ trọng số riêng biệt" data-sim-out="💾 self.heads chứa 6 vị thám tử độc lập" data-vars="self.heads chứa 6 đối tượng Head(32) riêng biệt"><span class="ln-num">2</span>    def __init__(self, num_heads, head_size):
+        super().__init__()
+        self.heads = nn.ModuleList([Head(head_size) for _ in range(num_heads)])</span>
+<span class="code-line" data-exp="Ở dòng số 3: Ta lắp thêm bàn họp tổng hợp self.proj = nn.Linear(192, 192) để các thám tử trao đổi thông tin với nhau sau khi ghép báo cáo, kèm lớp Dropout chống học vẹt." data-spoken="Ở dòng số ba: Ta lắp thêm bàn họp tổng hợp seo chấm pờ-rô-giéc bằng en-en chấm Li-ni-ơ một trăm chín mươi hai chiều để các thám tử trao đổi thông tin với nhau sau khi ghép báo cáo, kèm lớp Đờ-róp ao chống học vẹt." data-sim-in="📥 Tổng số chiều 6 × 32 = 192" data-sim-op="🤝 Lắp tầng trộn Linear(192 ➔ 192) và lớp chống học vẹt Dropout" data-sim-out="💾 self.proj và self.dropout sẵn sàng" data-vars="self.proj: Linear(192 -&gt; 192) + Dropout chống học vẹt"><span class="ln-num">3</span>        self.proj = nn.Linear(num_heads * head_size, n_embd)
+        self.dropout = nn.Dropout(dropout)</span>
+<span class="code-line" data-exp="Ở dòng số 4: Trong hàm forward, cả 6 thám tử cùng đọc x: [h(x) for h in self.heads], rồi hàm torch.cat(..., dim=-1) dán nối đuôi 6 bản báo cáo 32 chiều lại thành véc-tơ 192 chiều!" data-spoken="Ở dòng số bốn: Trong hàm pho-guốt, cả sáu thám tử cùng đọc ích, rồi hàm tót chấm cát dán nối đuôi sáu bản báo cáo ba mươi hai chiều lại theo chiều cuối cùng thành véc-tơ một trăm chín mươi hai chiều!" data-sim-in="📥 6 bản báo cáo, mỗi bản kích thước (B, T, 32)" data-sim-op="🔗 Ghép nối ngang (torch.cat): 32 + 32 + 32 + 32 + 32 + 32 = 192" data-sim-out="💾 out có kích thước (B, T, 192)" data-vars="6 × (B, T, 32) nối lại -&gt; out có shape (B, T, 192)"><span class="ln-num">4</span>    def forward(self, x):
+        out = torch.cat([h(x) for h in self.heads], dim=-1)</span>
+<span class="code-line" data-exp="Và ở dòng số 5: Đưa bản báo cáo ghép nối qua tầng tổng hợp self.proj(out) và lớp self.dropout trước khi trả về kết quả cuối cùng của cả đội!" data-spoken="Và ở dòng số năm: Đưa bản báo cáo ghép nối qua tầng tổng hợp pờ-rô-giéc và lớp đờ-róp ao trước khi trả về kết quả cuối cùng của cả đội!" data-sim-in="📥 Bản báo cáo ghép out (B, T, 192)" data-sim-op="✨ Chiếu qua self.proj để hòa trộn 6 góc nhìn ➔ qua Dropout" data-sim-out="📤 Trả về Tensor (B, T, 192) hội tụ đủ 6 góc nhìn!" data-vars="Trả về tensor (B, T, 192) đã hội tụ đủ 6 góc nhìn!"><span class="ln-num">5</span>        return self.dropout(self.proj(out))</span></pre>
+        <div class="trace-panel">
+          <div class="trace-header"><span>🔍 Giải phẫu từng dòng code</span><button type="button" class="trace-step-btn">▶ Bước tiếp</button></div>
+          <div class="trace-explain">Bấm vào từng dòng code hoặc nút Bước tiếp...</div>
+          <div class="trace-vars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 15. Heatmap Attention thực tế trên câu thơ Kiều -->
+    <section class="slide">
+      <h2>Bản đồ nhiệt (Heatmap) Attention thực tế trên câu thơ Kiều 🔥</h2>
+      <div class="two-col">
+        <div>
+          <table>
+            <thead>
+              <tr><th>Đang ở \ Nhìn về</th><th>Bắt</th><th>phong</th><th>trần</th><th>phải</th><th>phong</th></tr>
+            </thead>
+            <tbody>
+              <tr><th>Bắt</th><td class="hot">100%</td><td>0%</td><td>0%</td><td>0%</td><td>0%</td></tr>
+              <tr><th>phong</th><td>35%</td><td class="hot">65%</td><td>0%</td><td>0%</td><td>0%</td></tr>
+              <tr><th>trần</th><td>10%</td><td class="hot">70%</td><td>20%</td><td>0%</td><td>0%</td></tr>
+              <tr><th>phải</th><td>15%</td><td>25%</td><td>40%</td><td>20%</td><td>0%</td></tr>
+              <tr><th>phong (lặp)</th><td>5%</td><td class="hot">60%</td><td class="hot">25%</td><td>5%</td><td>5%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>🔎 Đọc gì từ Heatmap?</h3>
+          <p>• <b>Nửa trên bằng 0%</b>: Nhờ mặt nạ Causal Mask chặn nhìn tương lai.</p>
+          <p>• Khi đọc đến chữ <b>“phong” thứ hai</b>, mô hình chiếu tới <b>60% sự chú ý</b> về chữ “phong” đầu tiên và <b>25%</b> về chữ “trần” đi kèm → Đoán ngay chữ tiếp theo là <b>“trần”</b>!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 16. So sánh MLP Bài 05 vs. Attention Bài 06 -->
+    <section class="slide">
+      <h2>Đặt lên bàn cân: MLP (Bài 05) vs. Self-Attention (Bài 06) ⚖️</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Tiêu chí so sánh</th>
+            <th>Mạng MLP ghép nối (Bài 05)</th>
+            <th>Multi-Head Attention (Bài 06)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>Cách gom ngữ cảnh</b></td>
+            <td>Nối cứng mọi vị trí vào 1 vector</td>
+            <td class="hot">Chấm điểm <code>Q · K</code> để lọc từ quan trọng</td>
+          </tr>
+          <tr>
+            <td><b>Khả năng nhìn xa</b></td>
+            <td>Ngắn (8 ký tự), tăng lên dễ nổ tham số</td>
+            <td class="hot">Nhìn xa 128 – hàng trăm nghìn token dễ dàng</td>
+          </tr>
+          <tr>
+            <td><b>Độ linh hoạt</b></td>
+            <td>Trọng số gắn chết theo vị trí đứng</td>
+            <td class="hot">Trọng số chú ý thay đổi linh hoạt theo từng câu</td>
+          </tr>
+          <tr>
+            <td><b>Giải thích trực quan</b></td>
+            <td>Hộp đen khó biết máy nhìn chữ nào</td>
+            <td class="hot">Vẽ được Heatmap rõ ràng từng % sự chú ý</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 17. Quiz -->
+    <section class="slide">
+      <h2>Câu hỏi nhanh 🧠</h2>
+      <div class="quiz">
+        <p class="q">Trong công thức <code>wei = (q @ k.transpose(-2, -1)) * (C ** -0.5)</code>, tại sao phải nhân với <code>C ** -0.5</code> (tức chia cho $\sqrt{d_k}$) trước khi đưa vào <code>Softmax</code>?</p>
+        <ol>
+          <li>Để xóa các chữ viết sai chính tả trong câu thơ</li>
+          <li data-correct>Để kìm hãm độ lớn của tích vô hướng, tránh làm hàm Softmax bị bão hòa (dồn 100% vào 1 chữ khiến đạo hàm bằng 0)</li>
+          <li>Để giảm dung lượng lưu trữ của file Truyện Kiều trên ổ cứng</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 18. Tóm tắt -->
+    <section class="slide summary">
+      <h2>✅ Tóm tắt Bài 06 – Trái tim của Transformer</h2>
+      <ul class="bullets">
+        <li><b>Positional Embedding</b>: Cộng tọa độ số ghế ngồi vào tọa độ ngữ nghĩa của chữ (<code>tok_emb + pos_emb</code>).</li>
+        <li><b>Query – Key – Value</b>: Nhân <code>Q @ K.T</code> để chấm điểm khớp, chia $\sqrt{d_k}$, che tương lai bằng <b>Causal Mask</b> (<code>-inf</code>), qua <code>Softmax</code> rồi nhân với <code>V</code>.</li>
+        <li><b>Multi-Head Attention</b>: Chạy song song nhiều thám tử <code>Head</code> rồi nối kết quả bằng <code>torch.cat</code> và chiếu qua <code>self.proj</code>.</li>
+      </ul>
+      <div class="tip">📓 Mở <code>notebooks/lesson06_attention.ipynb</code> trên Colab để tự chạy lớp <code>Head</code>, <code>MultiHeadAttention</code> và vẽ Heatmap!</div>
+    </section>
+
+  </div>
+  <script src="../narration/lesson06.js?v=4"></script>
+  <script src="assets/engine.js?v=4"></script>
+</body>
+</html>

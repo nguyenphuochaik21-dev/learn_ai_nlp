@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bài 03 – Mô hình đoán chữ đơn giản nhất: Bigram</title>
+  <link rel="stylesheet" href="assets/engine.css?v=4">
+</head>
+<body>
+  <div class="deck" data-lesson="03">
+
+    <!-- 1. Bìa -->
+    <section class="slide title-slide">
+      <div class="badge">Bài 03 · Mô hình Ngôn ngữ Đầu tiên</div>
+      <div class="big-emoji">🎲📊</div>
+      <h1>Mô hình đoán chữ đơn giản nhất: Bigram</h1>
+      <p class="subtitle">Tự tay đếm cặp chữ, chuẩn hóa xác suất, gieo xúc xắc sinh thơ &amp; giải phẫu từng dòng code PyTorch</p>
+    </section>
+
+    <!-- 2. Bigram là gì? -->
+    <section class="slide">
+      <h2>Bigram = Người chỉ nhớ đúng 1 chữ vừa nghe</h2>
+      <div class="flow">
+        <div class="step"><span class="muted"><s>Trăm năm trong cõi ngư</s></span><br><small>Quên sạch các chữ ở xa</small></div>
+        <div class="step">Chỉ nhìn 1 chữ cuối<br><span class="token">ờ</span></div>
+        <div class="step">Đoán chữ kế tiếp<br><span class="token green">i</span></div>
+      </div>
+      <div class="analogy"><b>Bigram</b> (cặp 2 ký tự liền kề) là mô hình ngôn ngữ tối giản nhất: bất kể câu văn dài bao nhiêu, nó chỉ nhìn đúng <b>1 ký tự ngay trước mặt</b> để đoán ký tự tiếp theo: <code>P(chữ_sau | 1_chữ_trước)</code>.</div>
+    </section>
+
+    <!-- 3. Ý tưởng: Đếm tần suất cặp chữ -->
+    <section class="slide">
+      <h2>Làm sao biết sau chữ <code>"t"</code> là chữ gì?</h2>
+      <p class="center">Cách trực quan nhất: <b>Quét qua toàn bộ Truyện Kiều và đếm từng cặp chữ liền nhau!</b></p>
+      <div class="cards">
+        <div class="card center">
+          <h3>Cặp <code>"th"</code></h3>
+          <p>Xuất hiện <b>2.150 lần</b><br><span class="muted">(thương, thân, thế, thuở…)</span></p>
+        </div>
+        <div class="card center">
+          <h3>Cặp <code>"tr"</code></h3>
+          <p>Xuất hiện <b>1.480 lần</b><br><span class="muted">(trăm, trong, trời, trước…)</span></p>
+        </div>
+        <div class="card center">
+          <h3>Cặp <code>"tz"</code></h3>
+          <p>Xuất hiện <b>0 lần</b><br><span class="muted">(không tồn tại trong tiếng Việt)</span></p>
+        </div>
+      </div>
+      <div class="tip">Cặp nào xuất hiện càng nhiều trong văn bản gốc thì xác suất đi liền nhau ngoài đời càng cao!</div>
+    </section>
+
+    <!-- 4. Hand-calc: Tự tay đếm bảng 4x4 -->
+    <section class="slide">
+      <h2>✍️ Tính nhẩm bằng tay: Tự lập bảng đếm 4 × 4</h2>
+      <div class="two-col">
+        <div class="hand-calc">
+          <h3>✍️ Ví dụ từ điển tí hon 4 chữ: <code>['t', 'r', 'ă', 'm']</code></h3>
+          <p>Giả sử văn bản chỉ có từ <code>"trăm"</code> lặp lại: <b>t → r → ă → m</b>.</p>
+          <p>• Gặp cặp <code>(t, r)</code>: tăng ô <b>hàng t, cột r</b> lên <code>1</code></p>
+          <p>• Gặp cặp <code>(r, ă)</code>: tăng ô <b>hàng r, cột ă</b> lên <code>1</code></p>
+          <p>• Gặp cặp <code>(ă, m)</code>: tăng ô <b>hàng ă, cột m</b> lên <code>1</code></p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Trước \ Sau</th><th><code>t</code> (0)</th><th><code>r</code> (1)</th><th><code>ă</code> (2)</th><th><code>m</code> (3)</th></tr>
+          </thead>
+          <tbody>
+            <tr><th><code>t</code> (0)</th><td>0</td><td class="hot">15</td><td>0</td><td>0</td></tr>
+            <tr><th><code>r</code> (1)</th><td>0</td><td>0</td><td class="hot">15</td><td>0</td></tr>
+            <tr><th><code>ă</code> (2)</th><td>0</td><td>0</td><td>0</td><td class="hot">15</td></tr>
+            <tr><th><code>m</code> (3)</th><td class="hot">14</td><td>0</td><td>0</td><td>0</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="center muted">Trong Truyện Kiều thật với 126 ký tự, bảng đếm có kích thước <b>126 hàng × 126 cột = 15.876 ô</b>.</p>
+    </section>
+
+    <!-- 5. Code-walk 1: Tạo bảng đếm N -->
+    <section class="slide">
+      <h2>💻 Giải phẫu Code: Đếm mọi cặp chữ trong Truyện Kiều</h2>
+      <div class="code-walk" data-analogy="Hãy tưởng tượng bảng N là một tờ giấy kẻ ô vuông khổng lồ gồm 126 hàng (chữ đứng trước) và 126 cột (chữ đứng ngay sau). Ban đầu mọi ô đều ghi số 0. Máy đọc dọc Truyện Kiều: cứ thấy chữ 't' đi liền với chữ 'h' là máy tìm đến hàng 't', cột 'h' rồi gạch thêm 1 gạch (+1)!" data-intro="Bây giờ chúng ta cùng giải phẫu 4 dòng lệnh PyTorch tạo ra bảng đếm Bigram N kích thước 126 nhân 126 và tự động kiểm phiếu mọi cặp chữ liền nhau trong Truyện Kiều nhé!" data-intro-spoken="Bây giờ chúng ta cùng giải phẫu bốn dòng lệnh Pai-tót tạo ra bảng đếm Bai-gờ-ram Nờ kích thước một trăm hai mươi sáu nhân một trăm hai mươi sáu và tự động kiểm phiếu mọi cặp chữ liền nhau trong Truyện Kiều nhé!">
+        <pre class="code"><span class="code-line" data-exp="Ở dòng số 1: Hàm torch.zeros((vocab_size, vocab_size), dtype=torch.int32) tạo ra một bảng vuông 126 hàng nhân 126 cột (tổng cộng 15.876 ô) chứa toàn số 0 nguyên để làm bảng kiểm phiếu." data-spoken="Ở dòng số một: Hàm tót chấm di-rô tạo ra một bảng vuông một trăm hai mươi sáu hàng nhân một trăm hai mươi sáu cột, tổng cộng mười lăm nghìn tám trăm bảy mươi sáu ô, chứa toàn số không nguyên để làm bảng kiểm phiếu." data-sim-in="📥 Kích thước (126, 126), kiểu số nguyên int32" data-sim-op="🧱 Khởi tạo bảng vuông 126×126 với mọi ô ban đầu đều bằng 0" data-sim-out="💾 Bảng N kích thước (126, 126) toàn số 0" data-vars="N.shape = (126, 126) | Toàn bộ 15.876 ô đều bằng 0"><span class="ln-num">1</span>N = torch.zeros((vocab_size, vocab_size), dtype=torch.int32)</span>
+<span class="code-line" data-exp="Ở dòng số 2: Ta ghép dãy chữ đứng trước train_data[:-1] với dãy chữ đứng ngay sau train_data[1:] bằng hàm zip(...), rồi dùng vòng lặp for lấy ra lần lượt từng cặp chữ liền kề (a, b)." data-spoken="Ở dòng số hai: Ta ghép dãy chữ đứng trước với dãy chữ đứng ngay sau bằng hàm díp, rồi dùng vòng lặp pho lấy ra lần lượt từng cặp chữ liền kề a và bê." data-sim-in="📥 Dãy trước 'Trăm...' và dãy sau 'răm ...'" data-sim-op="🤐 Hàm zip ghép từng đôi: Lượt 1 ('T','r') ➔ Lượt 2 ('r','ă') ➔ Lượt 3 ('ă','m')..." data-sim-out="⚡ Duyệt qua toàn bộ 93.915 cặp chữ liền kề (a, b)" data-vars="Lượt 1: a = stoi['T'], b = stoi['r']&#10;Lượt 2: a = stoi['r'], b = stoi['ă']"><span class="ln-num">2</span>for a, b in zip(train_data[:-1], train_data[1:]):</span>
+<span class="code-line" data-exp="Ở dòng số 3: Với mỗi cặp (a, b) bắt gặp, lệnh N[a, b] += 1 tìm đúng ô giao giữa hàng thứ a và cột thứ b trong bảng N rồi cộng thêm 1 phiếu bầu vào ô đó!" data-spoken="Ở dòng số ba: Với mỗi cặp a và bê bắt gặp, lệnh Nờ hàng a cột bê cộng bằng một tìm đúng ô giao giữa hàng thứ a và cột thứ bê trong bảng Nờ rồi cộng thêm một phiếu bầu vào ô đó!" data-sim-in="📥 Cặp mã số (a, b) ở mỗi bước lặp" data-sim-op="➕ Tìm ô N[hàng a, cột b] ➔ lấy giá trị hiện tại + 1" data-sim-out="💾 Bảng N tích lũy toàn bộ số lần xuất hiện của mọi cặp chữ" data-vars="N[a, b] tăng từ 0 -&gt; 1 -&gt; 2 ... -&gt; 2150 (với cặp 't','h')"><span class="ln-num">3</span>    N[a, b] += 1</span>
+<span class="code-line" data-exp="Cuối cùng ở dòng số 4: Ta tra thử ô giao giữa hàng chữ 't' thường và cột chữ 'h' thường bằng N[stoi['t'], stoi['h']].item() — máy báo cặp 'th' xuất hiện tới 2150 lần!" data-spoken="Cuối cùng ở dòng số bốn: Ta tra thử ô giao giữa hàng chữ tờ thường và cột chữ hờ thường, máy báo cặp thờ xuất hiện tới hai nghìn một trăm năm mươi lần!" data-sim-in="📥 Hàng a = stoi['t'], Cột b = stoi['h']" data-sim-op="🔍 Mở ô giao giữa hàng 't' và cột 'h' trong bảng N lấy con số ra" data-sim-out="🖥️ Kết quả in ra: 2150 (cặp 'th' xuất hiện 2.150 lần)" data-vars="Kết quả in ra: Số lần cặp ('t', 'h') = 2150"><span class="ln-num">4</span>print(N[stoi['t'], stoi['h']].item())</span></pre>
+        <div class="trace-panel">
+          <div class="trace-header"><span>🔍 Giải phẫu từng dòng code</span><button type="button" class="trace-step-btn">▶ Bước tiếp</button></div>
+          <div class="trace-explain">Bấm vào từng dòng code hoặc nút Bước tiếp...</div>
+          <div class="trace-vars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Làm mịn Laplace (Tại sao cộng 1?) -->
+    <section class="slide">
+      <h2>Bẫy xác suất 0% và Mẹo làm mịn Laplace (+1)</h2>
+      <div class="two-col">
+        <div class="warning">
+          <b>Chuyện gì xảy ra nếu một cặp chữ có số đếm = 0?</b><br>
+          Khi đó xác suất <code>p = 0</code>. Lúc chấm điểm phạt bằng hàm <code>-log(0)</code>, máy tính sẽ báo lỗi <b>vô cùng (<code>inf</code>)</b> làm sập chương trình!
+        </div>
+        <div class="tip">
+          <b>Giải pháp Laplace Smoothing:</b><br>
+          Cộng thêm <code>1</code> phiếu ảo vào tất cả mọi ô trong bảng trước khi chia xác suất: <code>N + 1</code>. Không cặp chữ nào bị điểm liệt <code>0%</code> tuyệt đối!
+        </div>
+      </div>
+      <div class="flow">
+        <div class="step">Ô đếm gốc<br><code>N[a, b] = 0</code></div>
+        <div class="step">Cộng 1 làm mịn<br><code>N + 1 = 1</code></div>
+        <div class="step">Xác suất nhỏ nhưng <b>&gt; 0</b><br><code>log(p)</code> hoàn toàn an toàn!</div>
+      </div>
+    </section>
+
+    <!-- 7. Hand-calc: Từ số đếm sang Xác suất % -->
+    <section class="slide">
+      <h2>✍️ Tính nhẩm bằng tay: Quy đổi sang Xác suất (%)</h2>
+      <div class="hand-calc">
+        <h3>✍️ Xét hàng của chữ <code>'t'</code> trong từ điển 4 chữ <code>['t', 'r', 'ă', 'm']</code></h3>
+        <p>1. <b>Số đếm gốc ở hàng <code>'t'</code>:</b> <code>[0, 15, 0, 0]</code> (chỉ có <code>'r'</code> từng đứng sau <code>'t'</code> 15 lần).</p>
+        <p>2. <b>Cộng 1 làm mịn Laplace:</b> <code>[0+1, 15+1, 0+1, 0+1] = [1, 16, 1, 1]</code>.</p>
+        <p>3. <b>Tính tổng cả hàng:</b> <code>Tổng = 1 + 16 + 1 + 1 = 19</code>.</p>
+        <p>4. <b>Chia từng ô cho tổng hàng (19):</b></p>
+        <p style="margin-top:6px;">
+          👉 <code>P('t'|'t') = 1/19 ≈ 5.3%</code> &nbsp;|&nbsp;
+          <span class="highlight"><code>P('r'|'t') = 16/19 ≈ 84.2%</code></span> &nbsp;|&nbsp;
+          <code>P('ă'|'t') = 1/19 ≈ 5.3%</code> &nbsp;|&nbsp;
+          <code>P('m'|'t') = 1/19 ≈ 5.3%</code>
+        </p>
+      </div>
+      <p class="center muted">Kiểm tra: <code>5.3% + 84.2% + 5.3% + 5.3% = 100% (1.0)</code> tròn trịa!</p>
+    </section>
+
+    <!-- 8. Code-walk 2: Chuẩn hóa bảng xác suất P -->
+    <section class="slide">
+      <h2>💻 Giải phẫu Code: Chuẩn hóa bảng Xác suất <code>P</code></h2>
+      <div class="code-walk" data-analogy="Để đổi từ 'số phiếu đếm được' sang 'tỷ lệ phần trăm', ở mỗi hàng ngang ta chỉ cần lấy số phiếu của từng ô chia cho tổng số phiếu của cả hàng đó. Trước khi chia, ta cộng thêm 1 phiếu bảo hiểm (Làm mịn Laplace) vào mọi ô để không có cặp chữ nào bị 0% tuyệt đối!" data-intro="Trong PyTorch, việc quy đổi toàn bộ 126 hàng của bảng đếm N sang bảng tỷ lệ xác suất P được thực hiện gọn gàng chỉ trong 4 dòng code cực kỳ thanh lịch!" data-intro-spoken="Trong Pai-tót, việc quy đổi toàn bộ một trăm hai mươi sáu hàng của bảng đếm Nờ sang bảng tỷ lệ xác suất Pê được thực hiện gọn gàng chỉ trong bốn dòng cốt cực kỳ thanh lịch!">
+        <pre class="code"><span class="code-line" data-exp="Ở dòng số 1: Ta lấy toàn bộ bảng đếm N cộng thêm 1 (làm mịn Laplace để tránh xác suất 0%), đồng thời gọi .float() để đổi từ số nguyên sang số thập phân thì mới chia lấy phần lẻ được." data-spoken="Ở dòng số một: Ta lấy toàn bộ bảng đếm Nờ cộng thêm một, làm mịn La-pờ-lát để tránh xác suất không phần trăm, đồng thời gọi chấm phờ-lốt để đổi từ số nguyên sang số thập phân thì mới chia lấy phần lẻ được." data-sim-in="📥 Bảng số nguyên N kích thước (126, 126)" data-sim-op="➕ Cộng 1 vào mọi ô ➔ Đổi kiểu dữ liệu sang số thực float32" data-sim-out="💾 P: bảng (126, 126) kiểu số thực, mọi ô &gt;= 1.0" data-vars="P.shape = (126, 126), dtype = float32"><span class="ln-num">1</span>P = (N + 1).float()</span>
+<span class="code-line" data-exp="Ở dòng số 2: Lệnh P.sum(dim=1, keepdim=True) cộng tổng từng hàng ngang (dim=1). Tham số keepdim=True cực kỳ quan trọng: nó giữ kết quả ở dáng cột dọc (126 hàng, 1 cột) để lát nữa chia đúng theo hàng!" data-spoken="Ở dòng số hai: Lệnh Pê chấm xăm với đim bằng một và kíp-đim bằng Tru cộng tổng từng hàng ngang. Tham số kíp-đim bằng Tru cực kỳ quan trọng: nó giữ kết quả ở dáng cột dọc một trăm hai mươi sáu hàng một cột để lát nữa chia đúng theo hàng!" data-sim-in="📥 Bảng P (126 hàng, 126 cột)" data-sim-op="🧮 Cộng ngang từng hàng (dim=1) và giữ dáng cột dọc (keepdim=True)" data-sim-out="💾 row_sums có kích thước (126, 1) — mỗi hàng 1 tổng riêng" data-vars="row_sums.shape = (126, 1) -&gt; Mỗi hàng 1 tổng riêng"><span class="ln-num">2</span>row_sums = P.sum(dim=1, keepdim=True)</span>
+<span class="code-line" data-exp="Ở dòng số 3: Phép chia P / row_sums tự động lấy 126 ô trên mỗi hàng chia đúng cho con số tổng của chính hàng ngang đó, biến mọi ô thành xác suất nằm từ 0 đến 1." data-spoken="Ở dòng số ba: Phép chia Pê chia cho râu xăm tự động lấy một trăm hai mươi sáu ô trên mỗi hàng chia đúng cho con số tổng của chính hàng ngang đó, biến mọi ô thành xác suất nằm từ không đến một." data-sim-in="📥 Bảng P (126, 126) và cột tổng row_sums (126, 1)" data-sim-op="➗ Cơ chế Broadcasting tự chia từng ô ở hàng i cho tổng của hàng i" data-sim-out="💾 Bảng xác suất P hoàn chỉnh (126, 126)" data-vars="P.shape = (126, 126) | Mọi phần tử nằm trong khoảng (0, 1)"><span class="ln-num">3</span>P = P / row_sums</span>
+<span class="code-line" data-exp="Và ở dòng số 4: Ta kiểm tra lại bằng cách cộng tổng hàng đầu tiên P[0].sum().item() — kết quả ra đúng bằng 1.0 (tức tổng xác suất của cả hàng bằng đúng 100%)!" data-spoken="Và ở dòng số bốn: Ta kiểm tra lại bằng cách cộng tổng hàng đầu tiên Pê không chấm xăm, kết quả ra đúng bằng một chấm không, tức tổng xác suất của cả hàng bằng đúng một trăm phần trăm!" data-sim-in="📥 Hàng đầu tiên P[0] gồm 126 con số xác suất" data-sim-op="➕ Cộng tổng cả 126 xác suất trên hàng 0 để kiểm tra" data-sim-out="🖥️ Kết quả in ra: 1.0 (Đúng 100% chuẩn xác!)" data-vars="Output: 1.0"><span class="ln-num">4</span>print(P[0].sum().item())</span></pre>
+        <div class="trace-panel">
+          <div class="trace-header"><span>🔍 Giải phẫu từng dòng code</span><button type="button" class="trace-step-btn">▶ Bước tiếp</button></div>
+          <div class="trace-explain">Bấm vào từng dòng code hoặc nút Bước tiếp...</div>
+          <div class="trace-vars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Gieo xúc xắc có trọng số (Sampling) -->
+    <section class="slide">
+      <h2>Sinh chữ mới: Quay vòng quay may mắn 🎲</h2>
+      <div class="diagram">
+        <svg viewBox="0 0 860 220" width="100%" height="210" xmlns="http://www.w3.org/2000/svg">
+          <rect x="40" y="65" width="300" height="80" rx="12" fill="#6366f1"/>
+          <text x="190" y="112" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">'h' (36%)</text>
+          <rect x="346" y="65" width="210" height="80" rx="12" fill="#06b6d4"/>
+          <text x="451" y="112" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">'r' (25%)</text>
+          <rect x="562" y="65" width="120" height="80" rx="12" fill="#f59e0b"/>
+          <text x="622" y="112" text-anchor="middle" font-size="22" font-weight="800" fill="#1f1300">'a' (14%)</text>
+          <rect x="688" y="65" width="132" height="80" rx="12" fill="#94a3b8"/>
+          <text x="754" y="112" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">khác (25%)</text>
+          <text x="430" y="38" text-anchor="middle" font-size="22" font-weight="700" fill="#334155">Thanh xác suất sau chữ 't' – ô nào rộng hơn thì kim quay dễ dừng trúng hơn!</text>
+          <text x="430" y="192" text-anchor="middle" font-size="22" fill="#4338ca">🎯 torch.multinomial(P[ix], num_samples=1)</text>
+        </svg>
+      </div>
+      <div class="analogy">Nếu lúc nào cũng cứng nhắc chọn chữ cao điểm nhất, máy sẽ lặp đi lặp lại đúng 1 câu. <b>Bốc thăm theo tỷ lệ xác suất</b> giúp máy viết được vô số câu mới!</div>
+    </section>
+
+    <!-- 10. Code-walk 3: Vòng lặp sinh thơ -->
+    <section class="slide">
+      <h2>💻 Giải phẫu Code: Vòng lặp tự động sinh thơ</h2>
+      <div class="code-walk" data-analogy="Hãy tưởng tượng trên bàn có 126 chiếc bánh xe quay số may mắn (mỗi chữ cái có 1 bánh xe riêng chia sẵn tỷ lệ % trên hàng P[ix]). Máy bắt đầu từ ký tự xuống dòng (số 0): quay bánh xe số 0 trúng chữ 'T', bước sau máy chuyển sang quay bánh xe của chữ 'T' trúng chữ 'h'... cứ thế 100 lần!" data-intro="Hãy theo dõi từng dòng trong vòng lặp sinh thơ tự động để xem mô hình Bigram dùng vòng quay may mắn bốc từng chữ cái và nối thành bài thơ như thế nào nhé!" data-intro-spoken="Hãy theo dõi từng dòng trong vòng lặp sinh thơ tự động để xem mô hình Bai-gờ-ram dùng vòng quay may mắn bốc từng chữ cái và nối thành bài thơ như thế nào nhé!">
+        <pre class="code"><span class="code-line" data-exp="Ở dòng số 1: Ta đặt mã số chữ hiện tại ix = 0 (tương ứng với ký tự xuống dòng '\n' bắt đầu câu mới) và tạo chiếc khay danh sách rỗng out = [] để hứng các chữ sắp sinh ra." data-spoken="Ở dòng số một: Ta đặt mã số chữ hiện tại i-ích bằng không, tương ứng với ký tự xuống dòng bắt đầu câu mới, và tạo chiếc khay danh sách rỗng ao bằng cặp ngoặc vuông trống để hứng các chữ sắp sinh ra." data-sim-in="📥 Điểm khởi đầu ix = 0 ('\n')" data-sim-op="📦 Đặt chữ mồi ix = 0 và mở khay kết quả out = []" data-sim-out="💾 ix = 0 | out = []" data-vars="ix = 0 ('\n') | out = []"><span class="ln-num">1</span>ix = 0; out = []</span>
+<span class="code-line" data-exp="Ở dòng số 2: Lệnh for _ in range(100): mở vòng lặp chạy tự động 100 bước liên tiếp, mỗi bước máy sẽ bốc thăm để viết thêm đúng 1 ký tự mới." data-spoken="Ở dòng số hai: Lệnh pho gạch dưới in rên một trăm mở vòng lặp chạy tự động một trăm bước liên tiếp, mỗi bước máy sẽ bốc thăm để viết thêm đúng một ký tự mới." data-sim-in="📥 range(100)" data-sim-op="🔁 Bật vòng lặp tự động chạy các Dòng 3, 4, 5 đúng 100 lần" data-sim-out="⚡ Bắt đầu sinh lần lượt 100 ký tự..." data-vars="Bước lặp chạy từ 0 đến 99"><span class="ln-num">2</span>for _ in range(100):</span>
+<span class="code-line" data-exp="Ở dòng số 3: Trong mỗi bước, máy mở bảng xác suất P lấy ra đúng hàng ngang thứ ix (p = P[ix]) chứa 126 tỷ lệ phần trăm của các chữ cái có thể đứng sau chữ ix." data-spoken="Ở dòng số ba: Trong mỗi bước, máy mở bảng xác suất Pê lấy ra đúng hàng ngang thứ i-ích, chứa một trăm hai mươi sáu tỷ lệ phần trăm của các chữ cái có thể đứng sau chữ i-ích." data-sim-in="📥 Mã số chữ hiện tại ix (ví dụ ix = stoi['t'])" data-sim-op="📊 Rút hàng ngang P[ix] chứa 126 con số xác suất (tổng = 100%)" data-sim-out="💾 p = dãy 126 xác suất (trong đó chữ 'h' chiếm 36%...)" data-vars="p = P[ix] -&gt; Vector 126 con số xác suất cộng lại bằng 1.0"><span class="ln-num">3</span>    p = P[ix]</span>
+<span class="code-line" data-exp="Ở dòng số 4: Hàm torch.multinomial(p, num_samples=1).item() chính là vòng quay may mắn: nó quay xổ số dựa trên tỷ lệ p để rút ra 1 mã số ký tự mới và cập nhật luôn vào biến ix!" data-spoken="Ở dòng số bốn: Hàm tót chấm măn-ti-nô-mi-ồ chính là vòng quay may mắn: nó quay xổ số dựa trên tỷ lệ pê để rút ra một mã số ký tự mới và cập nhật luôn vào biến i-ích!" data-sim-in="📥 Dãy xác suất p của 126 ứng viên" data-sim-op="🎲 Quay vòng quay may mắn theo trọng số p ➔ rút trúng 1 mã số mới" data-sim-out="💾 ix được cập nhật sang mã số vừa quay trúng (ví dụ stoi['h'])" data-vars="Ví dụ từ 't' bốc trúng ix = stoi['h'] (xác suất 36%)"><span class="ln-num">4</span>    ix = torch.multinomial(p, num_samples=1).item()</span>
+<span class="code-line" data-exp="Ở dòng số 5: Máy tra sổ itos[ix] để đổi mã số ix vừa quay trúng sang chữ cái tiếng Việt rồi dùng .append(...) nhét chữ đó vào cuối khay kết quả out." data-spoken="Ở dòng số năm: Máy tra sổ ai-ti-ô-ét của i-ích để đổi mã số vừa quay trúng sang chữ cái tiếng Việt rồi dùng lệnh ơ-pen nhét chữ đó vào cuối khay kết quả ao." data-sim-in="📥 Mã số mới ix vừa bốc trúng" data-sim-op="🔤 Tra sổ itos[ix] lấy chữ cái ➔ nối vào danh sách out" data-sim-out="💾 out = ['T', 'h', 'ư', 'ơ', 'n', 'g', ' ', ...]" data-vars="out = ['T', 'h', 'ư', 'ơ', 'n', 'g', ' ', ...]"><span class="ln-num">5</span>    out.append(itos[ix])</span>
+<span class="code-line" data-exp="Kết thúc ở dòng số 6: Sau khi quay đủ 100 chữ cái, lệnh &quot;&quot;.join(out) dán liền cả 100 ký tự trong khay out lại và in đoạn thơ do Bigram sáng tác lên màn hình!" data-spoken="Kết thúc ở dòng số sáu: Sau khi quay đủ một trăm chữ cái, lệnh chấm gioin dán liền cả một trăm ký tự trong khay ao lại và in đoạn thơ do Bai-gờ-ram sáng tác lên màn hình!" data-sim-in="📥 Danh sách 100 ký tự rời trong out" data-sim-op="🖨️ Dán liền các ký tự thành văn bản và in ra màn hình" data-sim-out="🖥️ In ra đoạn thơ 100 ký tự của mô hình Bigram!" data-vars="In ra: 'Thương nàng chẳng biết làm sao...'"><span class="ln-num">6</span>print("".join(out))</span></pre>
+        <div class="trace-panel">
+          <div class="trace-header"><span>🔍 Giải phẫu từng dòng code</span><button type="button" class="trace-step-btn">▶ Bước tiếp</button></div>
+          <div class="trace-explain">Bấm vào từng dòng code hoặc nút Bước tiếp...</div>
+          <div class="trace-vars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. Kết quả sinh thơ của Bigram -->
+    <section class="slide">
+      <h2>Bigram làm thơ nghe như thế nào?</h2>
+      <div class="two-col">
+        <div class="card">
+          <h3>😵 Trước khi đếm (Đoán bừa 1/126)</h3>
+          <pre class="code">x9!qư ờ?đk ă2p lự
+ê;v ẫt 9m ỷg b!ô...</pre>
+          <p class="muted" style="margin-top:10px;">Hoàn toàn hỗn độn như mèo chạy ngang bàn phím.</p>
+        </div>
+        <div class="card">
+          <h3>😮 Sau khi đếm Bigram</h3>
+          <pre class="code">Thương nàng chẳng biết
+Lòng chàng những trăng...</pre>
+          <p class="muted" style="margin-top:10px;">Đã ghép ra đúng âm tiết tiếng Việt, dù cả câu chưa trọn nghĩa!</p>
+        </div>
+      </div>
+      <div class="curious">Chỉ nhìn 1 chữ trước mà máy đã biết sau <code>"ng"</code> là nguyên âm, sau <code>"ch"</code> là <code>"ă/a"</code>!</div>
+    </section>
+
+    <!-- 12. Đo độ giỏi của mô hình: Loss = Điểm phạt -->
+    <section class="slide">
+      <h2>Làm sao chấm điểm mô hình? → Loss (Điểm phạt)</h2>
+      <div class="cards">
+        <div class="card center">
+          <h3>Đoán chữ đúng với 90%</h3>
+          <p>Mô hình rất tự tin:<br><span class="highlight">Loss = 0.105</span> (Phạt cực nhẹ)</p>
+        </div>
+        <div class="card center">
+          <h3>Đoán chữ đúng với 10%</h3>
+          <p>Mô hình phân vân:<br><span class="highlight">Loss = 2.303</span> (Phạt vừa)</p>
+        </div>
+        <div class="card center">
+          <h3>Đoán chữ đúng với 1%</h3>
+          <p>Mô hình bất ngờ:<br><span class="highlight">Loss = 4.605</span> (Phạt rất nặng)</p>
+        </div>
+      </div>
+      <div class="analogy"><b>Loss = Điểm phạt (Negative Log-Likelihood)</b>: đo mức độ "bất ngờ" của mô hình trước đáp án thật. Mục tiêu tối thượng: <b>Loss càng nhỏ càng giỏi!</b></div>
+    </section>
+
+    <!-- 13. Hand-calc: Tính điểm phạt Loss = -ln(p) -->
+    <section class="slide">
+      <h2>✍️ Tính nhẩm bằng tay: Công thức <code>Loss = -ln(p)</code></h2>
+      <div class="two-col">
+        <div class="hand-calc">
+          <h3>✍️ Chấm điểm trên từ thật <code>"trăm"</code></h3>
+          <p>• Cặp <code>(t → r)</code>: mô hình đoán <code>p = 0.84</code><br>
+             👉 Điểm phạt: <code>-ln(0.84) = 0.174</code> (Rất tốt!)</p>
+          <p>• Cặp <code>(r → ă)</code>: mô hình đoán <code>p = 0.10</code><br>
+             👉 Điểm phạt: <code>-ln(0.10) = 2.303</code> (Tạm được)</p>
+          <p>• Đoán bừa giữa 126 chữ: <code>p = 1/126 ≈ 0.0079</code><br>
+             👉 Điểm phạt: <code>-ln(1/126) = 4.836</code> (Rất tệ)</p>
+        </div>
+        <div class="diagram">
+          <svg viewBox="0 0 420 250" width="100%" height="230" xmlns="http://www.w3.org/2000/svg">
+            <line x1="55" y1="210" x2="380" y2="210" stroke="#0f172a" stroke-width="2"/>
+            <line x1="55" y1="20" x2="55" y2="210" stroke="#0f172a" stroke-width="2"/>
+            <path d="M68,25 Q110,165 365,208" fill="none" stroke="#ef4444" stroke-width="5"/>
+            <circle cx="365" cy="208" r="7" fill="#10b981"/>
+            <text x="310" y="190" font-size="18" font-weight="700" fill="#047857">p = 1.0 → phạt = 0</text>
+            <circle cx="72" cy="40" r="7" fill="#ef4444"/>
+            <text x="85" y="46" font-size="18" font-weight="700" fill="#b91c1c">p → 0 → phạt vọt lên ∞</text>
+            <text x="220" y="242" text-anchor="middle" font-size="18" fill="#334155">Xác suất dành cho chữ đúng (p) →</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 14. Code-walk 4: Tính Loss trên tập dữ liệu -->
+    <section class="slide">
+      <h2>💻 Giải phẫu Code: Tính điểm phạt Loss toàn văn bản</h2>
+      <div class="code-walk" data-analogy="Hãy hình dung hàm chấm điểm Loss giống như giám khảo chấm thi: Giám khảo cầm tập đề thi thật (val_data), hỏi mô hình từng cặp chữ một. Nếu chữ thật là 'h' mà mô hình trao xác suất cao (ví dụ 80%), giám khảo phạt rất nhẹ (-ln(0.8) = 0.22 điểm). Ngược lại nếu mô hình trao xác suất thấp (1%), giám khảo phạt cực nặng (-ln(0.01) = 4.60 điểm)!" data-intro="Chúng ta cùng giải phẫu 5 dòng code tính điểm phạt trung bình (Negative Log-Likelihood Loss) để chấm điểm khách quan xem mô hình Bigram đoán chữ giỏi đến đâu nhé!" data-intro-spoken="Chúng ta cùng giải phẫu năm dòng cốt tính điểm phạt trung bình để chấm điểm khách quan xem mô hình Bai-gờ-ram đoán chữ giỏi đến đâu nhé!">
+        <pre class="code"><span class="code-line" data-exp="Ở dòng số 1: Ta khởi tạo hộp cộng dồn log_likelihood = 0.0 để chứa tổng logarit xác suất, và hộp đếm n = 0 để đếm tổng số cặp chữ đã chấm." data-spoken="Ở dòng số một: Ta khởi tạo hộp cộng dồn lốc lai-li-hút bằng không chấm không để chứa tổng lô-ga-rít xác suất, và hộp đếm nờ bằng không để đếm tổng số cặp chữ đã chấm." data-sim-in="📥 Bắt đầu ca chấm thi" data-sim-op="📦 Đặt tổng điểm log_likelihood = 0.0 và bộ đếm số câu n = 0" data-sim-out="💾 log_likelihood = 0.0 | n = 0" data-vars="log_likelihood = 0.0 | n = 0"><span class="ln-num">1</span>log_likelihood = 0.0; n = 0</span>
+<span class="code-line" data-exp="Ở dòng số 2: Vòng lặp for a, b in zip(val_data[:-1], val_data[1:]): lấy lần lượt từng cặp chữ thật (a, b) đứng liền nhau trong tập đề thi thử val_data." data-spoken="Ở dòng số hai: Vòng lặp pho a phẩy bê in díp của van đa-ta lấy lần lượt từng cặp chữ thật a và bê đứng liền nhau trong tập đề thi thử van đa-ta." data-sim-in="📥 Tập đề thi thử val_data (10.436 ký tự)" data-sim-op="🔁 Ghép từng cặp chữ thật liền kề (a, b) để đưa vào chấm điểm" data-sim-out="⚡ Ví dụ cặp thật: a = 't', b = 'r'" data-vars="Ví dụ cặp thật: a = stoi['t'], b = stoi['r']"><span class="ln-num">2</span>for a, b in zip(val_data[:-1], val_data[1:]):</span>
+<span class="code-line" data-exp="Ở dòng số 3: Lệnh prob = P[a, b] tra vào bảng xác suất P ở hàng a, cột b để xem mô hình dự đoán bao nhiêu phần trăm cho đáp án đúng b." data-spoken="Ở dòng số ba: Lệnh pờ-róp bằng Pê hàng a cột bê tra vào bảng xác suất Pê ở hàng a cột bê để xem mô hình dự đoán bao nhiêu phần trăm cho đáp án đúng bê." data-sim-in="📥 Cặp đáp án thật (a, b)" data-sim-op="🔍 Tra bảng P[a, b] xem mô hình đặt cược bao nhiêu % cho chữ đúng" data-sim-out="💾 prob = 0.246 (mô hình đoán 24.6%)" data-vars="prob = P[a, b] = 0.246 (tức 24.6%)"><span class="ln-num">3</span>    prob = P[a, b]</span>
+<span class="code-line" data-exp="Ở dòng số 4: Máy tính logarit tự nhiên torch.log(prob) (luôn là số âm) cộng dồn vào log_likelihood, đồng thời tăng biến đếm số cặp chữ n thêm 1." data-spoken="Ở dòng số bốn: Máy tính lô-ga-rít tự nhiên tót chấm lốc của pờ-róp, luôn là số âm, cộng dồn vào lốc lai-li-hút, đồng thời tăng biến đếm số cặp chữ nờ thêm một." data-sim-in="📥 Xác suất prob = 0.246" data-sim-op="🧮 Tính ln(0.246) = -1.402 ➔ cộng dồn vào tổng và tăng n += 1" data-sim-out="💾 log_likelihood cộng thêm -1.402 | n tăng thêm 1" data-vars="torch.log(0.246) = -1.402 | n tăng thêm 1"><span class="ln-num">4</span>    log_likelihood += torch.log(prob); n += 1</span>
+<span class="code-line" data-exp="Cuối cùng ở dòng số 5: Ta thêm dấu trừ (-) phía trước để đổi tổng âm thành điểm phạt dương rồi chia trung bình cho n, thu được điểm phạt Loss = 2.45 (thấp hơn hẳn mức đoán mò 4.84)!" data-spoken="Cuối cùng ở dòng số năm: Ta thêm dấu trừ phía trước để đổi tổng âm thành điểm phạt dương rồi chia trung bình cho nờ, thu được điểm phạt Lót bằng hai phẩy bốn mươi lăm, thấp hơn hẳn mức đoán mò bốn phẩy tám mươi tư!" data-sim-in="📥 Tổng log_likelihood và tổng số cặp n" data-sim-op="➗ Đổi dấu dương và chia trung bình: -log_likelihood / n" data-sim-out="🖥️ nll_loss = 2.45 (Càng nhỏ tức mô hình càng thông minh!)" data-vars="nll_loss = 2.45 (Giảm mạnh so với mức đoán bừa 4.84!)"><span class="ln-num">5</span>nll_loss = -log_likelihood / n</span></pre>
+        <div class="trace-panel">
+          <div class="trace-header"><span>🔍 Giải phẫu từng dòng code</span><button type="button" class="trace-step-btn">▶ Bước tiếp</button></div>
+          <div class="trace-explain">Bấm vào từng dòng code hoặc nút Bước tiếp...</div>
+          <div class="trace-vars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 15. Vì sao Bigram không thể tiến lên thành GPT? -->
+    <section class="slide">
+      <h2>Giới hạn chí mạng của Bảng đếm: Lời nguyền số chiều 🧱</h2>
+      <p>Nếu muốn nhìn lại <b>nhiều chữ phía trước</b> để hiểu ngữ cảnh thì bảng đếm phình to cỡ nào?</p>
+      <div class="cards">
+        <div class="card center">
+          <h3>Nhìn 1 chữ trước</h3>
+          <p><code>126 × 126</code><br><b>15.876 ô</b><br><span class="muted">(Cực nhẹ!)</span></p>
+        </div>
+        <div class="card center">
+          <h3>Nhìn 3 chữ trước</h3>
+          <p><code>126³ × 126 = 126⁴</code><br><b>~252 triệu ô</b><br><span class="muted">(Tốn ~1 GB RAM)</span></p>
+        </div>
+        <div class="card center">
+          <h3>Nhìn 10 chữ trước</h3>
+          <p><code>126¹⁰ × 126 = 126¹¹</code><br><b>~1,27 × 10²³ ô</b><br><span class="muted">(Hơn số hạt cát Trái Đất!)</span></p>
+        </div>
+      </div>
+      <div class="warning">Không một siêu máy tính nào chứa nổi bảng đếm khi nhìn xa quá 5–10 chữ! Cách đếm bảng bế tắc hoàn toàn.</div>
+    </section>
+
+    <!-- 16. Cầu nối sang Bài 04: Từ Đếm sang Học -->
+    <section class="slide">
+      <h2>Giải pháp đột phá: Thay Bảng đếm bằng Mạng Nơ-ron 🧠</h2>
+      <div class="flow">
+        <div class="step">Bài 03: <b>Đếm bảng</b><br><small>Loss ≈ 2.45 · Nổ bộ nhớ khi nhìn xa</small></div>
+        <div class="step">Bài 04: <b>Mạng nơ-ron</b><br><small>Vặn núm tự học quy luật</small></div>
+        <div class="step">Bài 05–07: <b>MLP &amp; Transformer</b><br><small>Nén ngữ cảnh hàng trăm chữ!</small></div>
+      </div>
+      <div class="analogy">Thay vì ghi nhớ máy móc mọi tổ hợp vào bảng khổng lồ, <b>Mạng Nơ-ron</b> học cách nén quy luật ngôn ngữ vào các "núm vặn" tham số!</div>
+    </section>
+
+    <!-- 17. Quiz -->
+    <section class="slide">
+      <h2>Câu hỏi nhanh 🧠</h2>
+      <div class="quiz">
+        <p class="q">Khi chuẩn hóa bảng đếm <code>P = P / P.sum(dim=1, keepdim=True)</code>, tại sao tham số <code>keepdim=True</code> lại bắt buộc phải có?</p>
+        <ol>
+          <li>Để xóa bỏ các chữ cái xuất hiện ít hơn 5 lần trong Truyện Kiều</li>
+          <li data-correct>Để giữ cột tổng có kích thước (126, 1), giúp PyTorch chia đúng từng ô cho tổng của chính hàng ngang đó</li>
+          <li>Để tăng tốc độ đọc file văn bản từ ổ cứng lên gấp đôi</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 18. Tóm tắt -->
+    <section class="slide summary">
+      <h2>✅ Tóm tắt Bài 03</h2>
+      <ul class="bullets">
+        <li><b>Bigram</b> là mô hình chỉ nhìn đúng 1 chữ liền trước để đoán chữ liền sau.</li>
+        <li>Lập bảng đếm <code>126 × 126</code>, cộng <code>1</code> làm mịn Laplace rồi chia tổng hàng (<code>keepdim=True</code>) để ra <b>bảng xác suất</b>.</li>
+        <li>Dùng <code>torch.multinomial</code> quay vòng quay may mắn để sinh thơ đa dạng.</li>
+        <li><b>Loss = -ln(p)</b> đo điểm phạt: giảm từ <code>4.84</code> (đoán bừa) xuống <code>2.45</code>, nhưng bảng đếm bế tắc khi nhìn xa (<code>126¹⁰</code> ô).</li>
+      </ul>
+      <div class="notebook-link">
+        <span class="nb-icon">📓</span>
+        <span>Mở <code>notebooks/lesson03_bigram_counting.ipynb</code> trên Colab để tự tay code mô hình Bigram làm thơ!</span>
+      </div>
+    </section>
+
+  </div>
+  <script src="../narration/lesson03.js?v=4"></script>
+  <script src="assets/engine.js?v=4"></script>
+</body>
+</html>

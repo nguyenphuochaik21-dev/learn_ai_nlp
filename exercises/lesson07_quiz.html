@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bài tập trắc nghiệm & tự luận – Bài 07: Lắp ráp & Train GPT mini 🏗️✨</title>
+  <style>
+    :root {
+      --primary: #6366f1; --primary-soft: #eef2ff; --success: #10b981; --success-soft: #ecfdf5;
+      --danger: #ef4444; --danger-soft: #fef2f2; --bg: #0f172a; --card: #ffffff; --text: #0f172a;
+    }
+    * { box-sizing: border-box; font-family: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif; }
+    body { margin: 0; background: #f1f5f9; color: var(--text); line-height: 1.6; }
+    header { background: linear-gradient(135deg, #0f172a, #1e1b4b); color: #fff; padding: 32px 20px; text-align: center; }
+    header h1 { margin: 8px 0; font-size: 1.8rem; }
+    header a { color: #a5b4fc; text-decoration: none; font-weight: 600; }
+    .wrap { max-width: 860px; margin: 28px auto 60px; padding: 0 18px; }
+    .q-card { background: var(--card); border-radius: 16px; padding: 22px 24px; margin-bottom: 18px; box-shadow: 0 4px 16px rgba(15,23,42,.06); border: 1px solid #e2e8f0; }
+    .q-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 14px; }
+    .q-badge { display: inline-block; background: var(--primary); color: #fff; padding: 3px 10px; border-radius: 99px; font-size: .85rem; margin-right: 6px; }
+    .q-badge.essay { background: #f59e0b; }
+    .q-opts { display: grid; gap: 10px; }
+    .q-opt { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 16px; border: 2px solid #e2e8f0; border-radius: 12px; background: #f8fafc; font-size: 1rem; cursor: pointer; transition: all .15s; }
+    .q-opt:hover { border-color: #a5b4fc; background: #fff; }
+    .opt-let { width: 32px; height: 32px; border-radius: 8px; background: var(--primary-soft); color: var(--primary); font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .q-opt.correct { background: var(--success-soft); border-color: var(--success); }
+    .q-opt.correct .opt-let { background: var(--success); color: #fff; }
+    .q-opt.wrong { background: var(--danger-soft); border-color: var(--danger); }
+    .q-opt.wrong .opt-let { background: var(--danger); color: #fff; }
+    .q-feedback { margin-top: 10px; font-weight: 600; font-size: .95rem; display: none; }
+    textarea { width: 100%; padding: 12px; border: 2px solid #cbd5e1; border-radius: 10px; font-size: 1rem; resize: vertical; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 24px 0; }
+    .btn { padding: 12px 22px; border-radius: 12px; border: none; font-weight: 700; font-size: 1rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-outline { background: #fff; color: #334155; border: 2px solid #cbd5e1; }
+    .exp-box { background: #fff; border: 2px solid #10b981; border-radius: 16px; padding: 24px; display: none; margin-top: 20px; }
+    .exp-box.show { display: block; }
+    .exp-item { padding: 12px 0; border-bottom: 1px dashed #e2e8f0; }
+    .exp-item:last-child { border-bottom: 0; }
+    code { background: #eef2ff; color: #4338ca; padding: 2px 6px; border-radius: 6px; font-family: Consolas, monospace; }
+  </style>
+</head>
+<body>
+  <header>
+    <div><a href="../index.html">← Quay lại Trang chủ khóa học</a></div>
+    <h1>Bài tập trắc nghiệm & tự luận – Bài 07: Lắp ráp & Train GPT mini 🏗️✨</h1>
+    <p>Bấm chọn đáp án trực tiếp để kiểm tra kết quả ngay lập tức!</p>
+  </header>
+  <div class="wrap">
+    
+      <div class="q-card" data-q="1" data-correct="B">
+        <div class="q-title"><span class="q-badge">Câu 1</span> Một tầng `Block` tiêu chuẩn trong tòa nhà Transformer (`GPTMini`) gồm hai bộ phận xử lý chính nào nối tiếp nhau?</div>
+        <div class="q-opts">
+          
+            <button type="button" class="q-opt" data-opt="A">
+              <span class="opt-let">A</span>
+              <span>`MultiHeadAttention` (họp bàn trao đổi thông tin giữa các chữ) rồi đến `FeedForward` (mỗi vị trí tự suy ngẫm riêng).</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="B">
+              <span class="opt-let">B</span>
+              <span>Hai lớp `Embedding` nối tiếp nhau.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="C">
+              <span class="opt-let">C</span>
+              <span>Hai hàm `softmax` nối tiếp nhau.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="D">
+              <span class="opt-let">D</span>
+              <span>Bộ cắt chữ (`encode`) rồi đến bộ ghép chữ (`decode`).</span>
+            </button>
+          
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+      <div class="q-card" data-q="2" data-correct="B">
+        <div class="q-title"><span class="q-badge">Câu 2</span> Kỹ thuật viết code `x = x + self.sa(self.ln1(x))` (cộng kết quả xử lý vào lại chính tín hiệu gốc `x`) được gọi là gì và có tác dụng gì?</div>
+        <div class="q-opts">
+          
+            <button type="button" class="q-opt" data-opt="A">
+              <span class="opt-let">A</span>
+              <span>Gọi là **Dropout**, dùng để xóa bớt thông tin gốc.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="B">
+              <span class="opt-let">B</span>
+              <span>Gọi là **Residual connection (Đường cao tốc tắt)**, giúp thông tin và đạo hàm (gradient) truyền qua nhiều tầng mà không bị thất lạc hay biến mất.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="C">
+              <span class="opt-let">C</span>
+              <span>Gọi là **Causal Mask**, dùng để che các chữ tương lai.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="D">
+              <span class="opt-let">D</span>
+              <span>Gọi là **Tokenization**, dùng để đổi chữ thành số.</span>
+            </button>
+          
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+      <div class="q-card" data-q="3" data-correct="B">
+        <div class="q-title"><span class="q-badge">Câu 3</span> Trong quá trình huấn luyện `GPTMini`, nếu bạn thấy điểm phạt trên tập học (`loss train`) giảm xuống rất thấp (ví dụ `0.5`), nhưng điểm phạt trên tập kiểm tra (`loss val`) lại tăng ngược lên cao (ví dụ `2.3`), đó là hiện tượng gì và thông số nào giúp hạn chế nó?</div>
+        <div class="q-opts">
+          
+            <button type="button" class="q-opt" data-opt="A">
+              <span class="opt-let">A</span>
+              <span>Hiện tượng **Overfitting (Học vẹt thuộc lòng thay vì hiểu)**; có thể hạn chế bằng **Dropout** (ví dụ `dropout = 0.2` – ngẫu nhiên tắt một phần kết nối khi học).</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="B">
+              <span class="opt-let">B</span>
+              <span>Hiện tượng mô hình chưa học gì; cần đặt `learning_rate = 0`.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="C">
+              <span class="opt-let">C</span>
+              <span>Hiện tượng thiếu chữ trong từ điển; cần xóa bớt Truyện Kiều.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="D">
+              <span class="opt-let">D</span>
+              <span>Hiện tượng GPU chạy quá nhanh; cần chuyển sang CPU.</span>
+            </button>
+          
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+      <div class="q-card" data-q="4" data-correct="B">
+        <div class="q-title"><span class="q-badge">Câu 4</span> Lớp cuối cùng `self.lm_head = nn.Linear(n_embd, vocab_size)` ở "sân thượng" của tòa nhà `GPTMini` trả ra kết quả gì cho mỗi vị trí chữ?</div>
+        <div class="q-opts">
+          
+            <button type="button" class="q-opt" data-opt="A">
+              <span class="opt-let">A</span>
+              <span>Trả ra ngay một chữ cái duy nhất bằng tiếng Việt.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="B">
+              <span class="opt-let">B</span>
+              <span>Trả ra một dãy gồm `vocab_size` con số (gọi là `logits` – điểm số dành cho từng ký tự trong cuốn từ điển 126 chữ để chuẩn bị đổi sang xác suất đoán chữ tiếp theo).</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="C">
+              <span class="opt-let">C</span>
+              <span>Trả ra điểm phạt `loss` của cả mô hình.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="D">
+              <span class="opt-let">D</span>
+              <span>Trả ra bản đồ nhiệt Attention.</span>
+            </button>
+          
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+      <div class="q-card" data-q="5" data-correct="B">
+        <div class="q-title"><span class="q-badge">Câu 5</span> Khi lưu mô hình vào file `gpt_mini_kieu.pt` bằng lệnh `torch.save(...)`, thành phần `"model": model.state_dict()` chứa thứ gì bên trong?</div>
+        <div class="q-opts">
+          
+            <button type="button" class="q-opt" data-opt="A">
+              <span class="opt-let">A</span>
+              <span>Toàn bộ văn bản Truyện Kiều gốc.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="B">
+              <span class="opt-let">B</span>
+              <span>Toàn bộ các con số "núm vặn" (trọng số / tham số) mà mô hình đã vất vả học được sau hàng nghìn bước huấn luyện.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="C">
+              <span class="opt-let">C</span>
+              <span>Lịch sử các câu thơ mà người dùng đã gõ vào.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="D">
+              <span class="opt-let">D</span>
+              <span>Trình duyệt Google Chrome và tài khoản Colab.</span>
+            </button>
+          
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+      <div class="q-card essay">
+        <div class="q-title"><span class="q-badge essay">Tự luận · Câu 6</span> Trong toàn bộ quá trình huấn luyện `GPTMini` ở Bài 07, chúng ta không hề viết một dòng quy tắc nào dạy máy *"câu 6 chữ phải đi kèm câu 8 chữ"* hay *"đầu câu thơ phải viết hoa"*. Hãy giải thích bằng lời của bạn: tại sao sau khi train xong, `GPTMini` lại tự động sáng tác ra các câu thơ lục bát xuống dòng đúng nhịp 6–8 và viết hoa đầu dòng?</div>
+        <textarea rows="3" placeholder="Gõ câu trả lời ngắn của bạn vào đây để tự suy ngẫm trước khi xem gợi ý..."></textarea>
+      </div>
+    <div class="actions">
+      <button class="btn btn-primary" id="btnShowAns">👁️ Xem toàn bộ Đáp án &amp; Giải thích chi tiết</button>
+      <button class="btn btn-outline" id="btnDownloadMd">⬇️ Tải file bài tập (.md)</button>
+      <a class="btn btn-outline" href="../index.html">🏠 Về Trang chủ</a>
+    </div>
+    <div class="exp-box" id="expBox">
+      <h3>✅ Đáp án &amp; Giải thích chi tiết</h3>
+      <div class="exp-item"></div>
+    </div>
+  </div>
+  <script>
+    document.querySelectorAll('.q-card[data-correct]').forEach(function(card) {
+      var corr = card.getAttribute('data-correct');
+      var fb = card.querySelector('.q-feedback');
+      card.querySelectorAll('.q-opt').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var pick = btn.getAttribute('data-opt');
+          card.querySelectorAll('.q-opt').forEach(function(b) {
+            if (b.getAttribute('data-opt') === corr) b.classList.add('correct');
+          });
+          fb.style.display = 'block';
+          if (pick === corr) {
+            btn.classList.add('correct');
+            fb.style.color = '#047857';
+            fb.textContent = '🎉 Chính xác! Đáp án đúng là ' + corr + '.';
+          } else {
+            btn.classList.add('wrong');
+            fb.style.color = '#b91c1c';
+            fb.textContent = '💡 Chưa đúng rồi! Đáp án đúng là ' + corr + ' (xem giải thích ở dưới).';
+          }
+        });
+      });
+    });
+    document.getElementById('btnShowAns').addEventListener('click', function() {
+      document.getElementById('expBox').classList.toggle('show');
+    });
+    var rawMd = "# Bài tập trắc nghiệm & tự luận – Bài 07: Lắp ráp & Train GPT mini 🏗️✨\n\nHãy kiểm tra kiến thức của bạn về cấu trúc bên trong của **`GPTMini`** (và các mô hình Transformer nói chung) qua các câu hỏi dưới đây!\n\n---\n\n## Phần 1: Câu hỏi trắc nghiệm (5 câu)\n\n### Câu 1: Một tầng `Block` tiêu chuẩn trong tòa nhà Transformer (`GPTMini`) gồm hai bộ phận xử lý chính nào nối tiếp nhau?\n- **A.** `MultiHeadAttention` (họp bàn trao đổi thông tin giữa các chữ) rồi đến `FeedForward` (mỗi vị trí tự suy ngẫm riêng).\n- **B.** Hai lớp `Embedding` nối tiếp nhau.\n- **C.** Hai hàm `softmax` nối tiếp nhau.\n- **D.** Bộ cắt chữ (`encode`) rồi đến bộ ghép chữ (`decode`).\n\n### Câu 2: Kỹ thuật viết code `x = x + self.sa(self.ln1(x))` (cộng kết quả xử lý vào lại chính tín hiệu gốc `x`) được gọi là gì và có tác dụng gì?\n- **A.** Gọi là **Dropout**, dùng để xóa bớt thông tin gốc.\n- **B.** Gọi là **Residual connection (Đường cao tốc tắt)**, giúp thông tin và đạo hàm (gradient) truyền qua nhiều tầng mà không bị thất lạc hay biến mất.\n- **C.** Gọi là **Causal Mask**, dùng để che các chữ tương lai.\n- **D.** Gọi là **Tokenization**, dùng để đổi chữ thành số.\n\n### Câu 3: Trong quá trình huấn luyện `GPTMini`, nếu bạn thấy điểm phạt trên tập học (`loss train`) giảm xuống rất thấp (ví dụ `0.5`), nhưng điểm phạt trên tập kiểm tra (`loss val`) lại tăng ngược lên cao (ví dụ `2.3`), đó là hiện tượng gì và thông số nào giúp hạn chế nó?\n- **A.** Hiện tượng **Overfitting (Học vẹt thuộc lòng thay vì hiểu)**; có thể hạn chế bằng **Dropout** (ví dụ `dropout = 0.2` – ngẫu nhiên tắt một phần kết nối khi học).\n- **B.** Hiện tượng mô hình chưa học gì; cần đặt `learning_rate = 0`.\n- **C.** Hiện tượng thiếu chữ trong từ điển; cần xóa bớt Truyện Kiều.\n- **D.** Hiện tượng GPU chạy quá nhanh; cần chuyển sang CPU.\n\n### Câu 4: Lớp cuối cùng `self.lm_head = nn.Linear(n_embd, vocab_size)` ở \"sân thượng\" của tòa nhà `GPTMini` trả ra kết quả gì cho mỗi vị trí chữ?\n- **A.** Trả ra ngay một chữ cái duy nhất bằng tiếng Việt.\n- **B.** Trả ra một dãy gồm `vocab_size` con số (gọi là `logits` – điểm số dành cho từng ký tự trong cuốn từ điển 126 chữ để chuẩn bị đổi sang xác suất đoán chữ tiếp theo).\n- **C.** Trả ra điểm phạt `loss` của cả mô hình.\n- **D.** Trả ra bản đồ nhiệt Attention.\n\n### Câu 5: Khi lưu mô hình vào file `gpt_mini_kieu.pt` bằng lệnh `torch.save(...)`, thành phần `\"model\": model.state_dict()` chứa thứ gì bên trong?\n- **A.** Toàn bộ văn bản Truyện Kiều gốc.\n- **B.** Toàn bộ các con số \"núm vặn\" (trọng số / tham số) mà mô hình đã vất vả học được sau hàng nghìn bước huấn luyện.\n- **C.** Lịch sử các câu thơ mà người dùng đã gõ vào.\n- **D.** Trình duyệt Google Chrome và tài khoản Colab.\n\n---\n\n## Phần 2: Câu hỏi tự luận ngắn (1 câu)\n\n### Câu 6: Trong toàn bộ quá trình huấn luyện `GPTMini` ở Bài 07, chúng ta không hề viết một dòng quy tắc nào dạy máy *\"câu 6 chữ phải đi kèm câu 8 chữ\"* hay *\"đầu câu thơ phải viết hoa\"*. Hãy giải thích bằng lời của bạn: tại sao sau khi train xong, `GPTMini` lại tự động sáng tác ra các câu thơ lục bát xuống dòng đúng nhịp 6–8 và viết hoa đầu dòng?\n\n---\n---\n\n## 💡 Đáp án & Giải thích chi tiết\n\n| Câu | Đáp án đúng | Giải thích ngắn gọn |\n| :---: | :---: | :--- |\n| **1** | **A** | Mỗi tầng `Block` gồm 2 nhịp: **Họp bàn (`MultiHeadAttention`)** để gom thông tin từ các chữ đứng trước, rồi **Suy ngẫm riêng (`FeedForward`)** để chế biến thông tin đó. |\n| **2** | **B** | Phép cộng `x = x + ...` chính là **Residual connection (Đường cao tốc tắt)**, giữ cho tín hiệu gốc chảy xuyên suốt các tầng mà không bị nghẽn khi xếp chồng nhiều tầng. |\n| **3** | **A** | Khi `loss train` thấp mà `loss val` cao, mô hình đã **học thuộc lòng (overfitting)** dữ liệu train. Kỹ thuật **Dropout** buộc mô hình không được ỷ lại vào một vài \"núm vặn\" cố định nên giúp hiểu quy luật chung tốt hơn. |\n| **4** | **B** | `lm_head` chuyển véc-tơ `n_embd` chiều ở tầng cuối thành `vocab_size` điểm số (`logits`), mỗi điểm ứng với một ký tự trong từ điển. |\n| **5** | **B** | `model.state_dict()` lưu giá trị của tất cả gần 1,8 triệu \"núm vặn\" (parameters) đã chỉnh xong. Khi nạp lại cùng với `config` và `chars`, mô hình làm thơ được ngay mà không cần học lại. |\n\n### Gợi ý trả lời Câu 6 (Tự luận ngắn):\nVì nhiệm vụ duy nhất của `GPTMini` là **giảm điểm phạt (loss) khi đoán ký tự tiếp theo** với tầm nhìn `block_size = 128` ký tự (khoảng 4 câu thơ). Trong Truyện Kiều, cứ sau một dòng 6 tiếng (`\\n` + 6 từ) thì dòng tiếp theo luôn có 8 tiếng rồi mới đến ký tự xuống dòng `\\n`, và ngay sau ký tự `\\n` luôn là một chữ cái viết hoa. Nhờ các \"thám tử Attention\" nhìn lại được vị trí của các dấu `\\n` và dấu cách phía trước, mô hình tự phát hiện ra quy luật thống kê này: nếu đã đi qua dòng 6 chữ và đang ở chữ thứ 8 của dòng kế tiếp thì đặt cược cao vào ký tự `\\n`; còn nếu ký tự vừa xong là `\\n` thì đặt cược cao vào nhóm chữ hoa!\n";
+    document.getElementById('btnDownloadMd').addEventListener('click', function() {
+      var blob = new Blob([rawMd], {type: 'text/markdown;charset=utf-8'});
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = "lesson07_quiz.md";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    });
+  </script>
+</body>
+</html>

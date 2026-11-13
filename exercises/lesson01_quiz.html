@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>📝 Quiz Bài 01 – Python vừa đủ dùng</title>
+  <style>
+    :root {
+      --primary: #6366f1; --primary-soft: #eef2ff; --success: #10b981; --success-soft: #ecfdf5;
+      --danger: #ef4444; --danger-soft: #fef2f2; --bg: #0f172a; --card: #ffffff; --text: #0f172a;
+    }
+    * { box-sizing: border-box; font-family: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif; }
+    body { margin: 0; background: #f1f5f9; color: var(--text); line-height: 1.6; }
+    header { background: linear-gradient(135deg, #0f172a, #1e1b4b); color: #fff; padding: 32px 20px; text-align: center; }
+    header h1 { margin: 8px 0; font-size: 1.8rem; }
+    header a { color: #a5b4fc; text-decoration: none; font-weight: 600; }
+    .wrap { max-width: 860px; margin: 28px auto 60px; padding: 0 18px; }
+    .q-card { background: var(--card); border-radius: 16px; padding: 22px 24px; margin-bottom: 18px; box-shadow: 0 4px 16px rgba(15,23,42,.06); border: 1px solid #e2e8f0; }
+    .q-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 14px; }
+    .q-badge { display: inline-block; background: var(--primary); color: #fff; padding: 3px 10px; border-radius: 99px; font-size: .85rem; margin-right: 6px; }
+    .q-badge.essay { background: #f59e0b; }
+    .q-opts { display: grid; gap: 10px; }
+    .q-opt { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 16px; border: 2px solid #e2e8f0; border-radius: 12px; background: #f8fafc; font-size: 1rem; cursor: pointer; transition: all .15s; }
+    .q-opt:hover { border-color: #a5b4fc; background: #fff; }
+    .opt-let { width: 32px; height: 32px; border-radius: 8px; background: var(--primary-soft); color: var(--primary); font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .q-opt.correct { background: var(--success-soft); border-color: var(--success); }
+    .q-opt.correct .opt-let { background: var(--success); color: #fff; }
+    .q-opt.wrong { background: var(--danger-soft); border-color: var(--danger); }
+    .q-opt.wrong .opt-let { background: var(--danger); color: #fff; }
+    .q-feedback { margin-top: 10px; font-weight: 600; font-size: .95rem; display: none; }
+    textarea { width: 100%; padding: 12px; border: 2px solid #cbd5e1; border-radius: 10px; font-size: 1rem; resize: vertical; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 24px 0; }
+    .btn { padding: 12px 22px; border-radius: 12px; border: none; font-weight: 700; font-size: 1rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-outline { background: #fff; color: #334155; border: 2px solid #cbd5e1; }
+    .exp-box { background: #fff; border: 2px solid #10b981; border-radius: 16px; padding: 24px; display: none; margin-top: 20px; }
+    .exp-box.show { display: block; }
+    .exp-item { padding: 12px 0; border-bottom: 1px dashed #e2e8f0; }
+    .exp-item:last-child { border-bottom: 0; }
+    code { background: #eef2ff; color: #4338ca; padding: 2px 6px; border-radius: 6px; font-family: Consolas, monospace; }
+  </style>
+</head>
+<body>
+  <header>
+    <div><a href="../index.html">← Quay lại Trang chủ khóa học</a></div>
+    <h1>📝 Quiz Bài 01 – Python vừa đủ dùng</h1>
+    <p>Bấm chọn đáp án trực tiếp để kiểm tra kết quả ngay lập tức!</p>
+  </header>
+  <div class="wrap">
+    
+      <div class="q-card" data-q="1" data-correct="A">
+        <div class="q-title"><span class="q-badge">Câu 1</span> Cho biến `cau = "Trăm năm trong cõi người ta"`. Kết quả của `cau[0]` và `cau[:4]` trong Python lần lượt là gì?</div>
+        <div class="q-opts">
+          
+            <button type="button" class="q-opt" data-opt="A">
+              <span class="opt-let">A</span>
+              <span>`'T'` và `'Trăm'`</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="B">
+              <span class="opt-let">B</span>
+              <span>`'r'` và `'Trăm '`</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="C">
+              <span class="opt-let">C</span>
+              <span>`'Trăm'` và `'năm'`</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="D">
+              <span class="opt-let">D</span>
+              <span>Báo lỗi vì không thể dùng dấu ngoặc vuông `[]` với chuỗi chữ.</span>
+            </button>
+          
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+      <div class="q-card" data-q="2" data-correct="B">
+        <div class="q-title"><span class="q-badge">Câu 2</span> Khi bạn chạy lệnh `"Chữ tài chữ mệnh".lower().split()`, kết quả trả về là gì?</div>
+        <div class="q-opts">
+          
+            <button type="button" class="q-opt" data-opt="A">
+              <span class="opt-let">A</span>
+              <span>`"chữ tài chữ mệnh"` (một chuỗi chữ thường).</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="B">
+              <span class="opt-let">B</span>
+              <span>`['chữ', 'tài', 'chữ', 'mệnh']` (một danh sách `list` gồm 4 từ viết thường).</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="C">
+              <span class="opt-let">C</span>
+              <span>`{'chữ': 2, 'tài': 1, 'mệnh': 1}` (một từ điển đếm số lần xuất hiện).</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="D">
+              <span class="opt-let">D</span>
+              <span>`16` (tổng số ký tự của chuỗi).</span>
+            </button>
+          
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+      <div class="q-card" data-q="3" data-correct="B">
+        <div class="q-title"><span class="q-badge">Câu 3</span> Khi nào ta nên dùng kiểu dữ liệu `dict` (từ điển `{khóa: giá_trị}`) thay vì `list` (danh sách `[...]`)?</div>
+        <div class="q-opts">
+          
+            <button type="button" class="q-opt" data-opt="A">
+              <span class="opt-let">A</span>
+              <span>Khi chỉ muốn lưu các con số nguyên từ 1 đến 10 theo thứ tự.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="B">
+              <span class="opt-let">B</span>
+              <span>Khi cần tra cứu nhanh một thông tin thông qua "tên/nhãn" (ví dụ: tra từ `"người"` xem xuất hiện bao nhiêu lần, hoặc tra ký tự `'a'` xem ứng với mã số mấy).</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="C">
+              <span class="opt-let">C</span>
+              <span>Khi muốn vẽ biểu đồ bằng `matplotlib`.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="D">
+              <span class="opt-let">D</span>
+              <span>`dict` và `list` hoàn toàn giống hệt nhau, không có gì khác biệt.</span>
+            </button>
+          
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+      <div class="q-card" data-q="4" data-correct="C">
+        <div class="q-title"><span class="q-badge">Câu 4</span> Trong đoạn code đếm từ, dòng lệnh `dem[tu] = dem.get(tu, 0) + 1` có ý nghĩa là gì?</div>
+        <div class="q-opts">
+          
+            <button type="button" class="q-opt" data-opt="A">
+              <span class="opt-let">A</span>
+              <span>Xóa từ `tu` khỏi từ điển `dem`.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="B">
+              <span class="opt-let">B</span>
+              <span>Đặt số lần xuất hiện của mọi từ trong từ điển bằng `0`.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="C">
+              <span class="opt-let">C</span>
+              <span>Lấy số lần xuất hiện hiện tại của `tu` trong sổ `dem` (nếu từ đó chưa có trong sổ thì coi là `0`), sau đó cộng thêm `1` và lưu lại.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="D">
+              <span class="opt-let">D</span>
+              <span>Chỉ đếm những từ có độ dài lớn hơn `1`.</span>
+            </button>
+          
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+      <div class="q-card" data-q="5" data-correct="B">
+        <div class="q-title"><span class="q-badge">Câu 5</span> Tại sao các dòng lệnh nằm bên trong vòng lặp `for` hoặc câu điều kiện `if` trong Python lại phải **thụt lề vào 4 dấu cách**?</div>
+        <div class="q-opts">
+          
+            <button type="button" class="q-opt" data-opt="A">
+              <span class="opt-let">A</span>
+              <span>Chỉ để trang trí cho đẹp mắt, không thụt lề code vẫn chạy bình thường.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="B">
+              <span class="opt-let">B</span>
+              <span>Vì Python dùng chính độ thụt lề để nhận biết những dòng lệnh nào thuộc về bên trong khối `for` hoặc `if` đó.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="C">
+              <span class="opt-let">C</span>
+              <span>Để máy tính chạy nhanh hơn.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="D">
+              <span class="opt-let">D</span>
+              <span>Để biến các dòng đó thành dòng ghi chú (comment).</span>
+            </button>
+          
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+      <div class="q-card essay">
+        <div class="q-title"><span class="q-badge essay">Tự luận · Câu 6</span> Giả sử bạn có danh sách `cac_tu = ["trăm", "năm", "trong", "cõi", "người", "ta"]`. Hãy viết một dòng **list comprehension** (hoặc vòng lặp `for`) để tạo ra danh sách `do_dai` chứa số ký tự của từng từ trong `cac_tu`, và cho biết kết quả của danh sách `do_dai` là gì.</div>
+        <textarea rows="3" placeholder="Gõ câu trả lời ngắn của bạn vào đây để tự suy ngẫm trước khi xem gợi ý..."></textarea>
+      </div>
+    <div class="actions">
+      <button class="btn btn-primary" id="btnShowAns">👁️ Xem toàn bộ Đáp án &amp; Giải thích chi tiết</button>
+      <button class="btn btn-outline" id="btnDownloadMd">⬇️ Tải file bài tập (.md)</button>
+      <a class="btn btn-outline" href="../index.html">🏠 Về Trang chủ</a>
+    </div>
+    <div class="exp-box" id="expBox">
+      <h3>✅ Đáp án &amp; Giải thích chi tiết</h3>
+      <div class="exp-item">1. <b>Đáp án đúng: A</b><br>• <i>Giải thích:</i> Python đánh số vị trí bắt đầu từ <code>0</code>. Do đó <code>cau[0]</code> là ký tự đầu tiên <code>'T'</code>, và phép cắt lát <code>cau[:4]</code> lấy 4 ký tự đầu tiên (vị trí 0, 1, 2, 3) tức là <code>'Trăm'</code>.
+</div><div class="exp-item">2. <b>Đáp án đúng: B</b><br>• <i>Giải thích:</i> <code>.lower()</code> đổi toàn bộ chuỗi thành chữ thường (<code>"chữ tài chữ mệnh"</code>), sau đó <code>.split()</code> cắt chuỗi theo khoảng trắng thành một danh sách (<code>list</code>) gồm 4 từ: <code>['chữ', 'tài', 'chữ', 'mệnh']</code>.
+</div><div class="exp-item">3. <b>Đáp án đúng: B</b><br>• <i>Giải thích:</i> <code>dict</code> hoạt động như cuốn từ điển hoặc danh bạ: cho phép tra cứu trực tiếp bằng khóa (<code>key</code>) như <code>dem_tu["người"]</code> hoặc <code>stoi["a"]</code> ngay lập tức mà không cần duyệt qua từng ngăn như <code>list</code>.
+</div><div class="exp-item">4. <b>Đáp án đúng: C</b><br>• <i>Giải thích:</i> Phương thức <code>dem.get(tu, 0)</code> kiểm tra xem khóa <code>tu</code> đã có trong <code>dem</code> chưa: nếu có thì trả về giá trị cũ, nếu chưa có thì trả về giá trị mặc định là <code>0</code>. Cộng thêm <code>1</code> giúp ta tăng bộ đếm lên 1 một cách ngắn gọn mà không sợ lỗi từ chưa tồn tại.
+</div><div class="exp-item">5. <b>Đáp án đúng: B</b><br>• <i>Giải thích:</i> Khác với nhiều ngôn ngữ dùng dấu ngoặc nhọn <code>{...}</code>, Python bắt buộc dùng <b>thụt lề (indentation)</b> để xác định phạm vi của khối lệnh thuộc <code>for</code>, <code>if</code>, hay <code>def</code>. Nếu thụt lề sai, Python sẽ báo lỗi <code>IndentationError</code>.
+</div><div class="exp-item">6. <b>Gợi ý trả lời câu tự luận (Câu 6):</b><br>• Code viết bằng list comprehension:
+     ``<code>python
+     do_dai = [len(tu) for tu in cac_tu]
+     </code>`<code><br>• Kết quả của </code>do_dai<code> sẽ là: </code>[4, 3, 5, 3, 5, 2]<code> (tương ứng độ dài của </code>"trăm"<code> là 4, </code>"năm"<code> là 3, </code>"trong"<code> là 5, </code>"cõi"<code> là 3, </code>"người"<code> là 5, </code>"ta"` là 2).</div>
+    </div>
+  </div>
+  <script>
+    document.querySelectorAll('.q-card[data-correct]').forEach(function(card) {
+      var corr = card.getAttribute('data-correct');
+      var fb = card.querySelector('.q-feedback');
+      card.querySelectorAll('.q-opt').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var pick = btn.getAttribute('data-opt');
+          card.querySelectorAll('.q-opt').forEach(function(b) {
+            if (b.getAttribute('data-opt') === corr) b.classList.add('correct');
+          });
+          fb.style.display = 'block';
+          if (pick === corr) {
+            btn.classList.add('correct');
+            fb.style.color = '#047857';
+            fb.textContent = '🎉 Chính xác! Đáp án đúng là ' + corr + '.';
+          } else {
+            btn.classList.add('wrong');
+            fb.style.color = '#b91c1c';
+            fb.textContent = '💡 Chưa đúng rồi! Đáp án đúng là ' + corr + ' (xem giải thích ở dưới).';
+          }
+        });
+      });
+    });
+    document.getElementById('btnShowAns').addEventListener('click', function() {
+      document.getElementById('expBox').classList.toggle('show');
+    });
+    var rawMd = "# 📝 Quiz Bài 01 – Python vừa đủ dùng\n\nHãy chọn đáp án đúng nhất cho 5 câu trắc nghiệm dưới đây và trả lời câu hỏi tự luận ngắn ở cuối. Sau khi làm xong, hãy xem phần **Đáp án & Giải thích** ở cuối trang nhé!\n\n---\n\n## Phần 1. Trắc nghiệm (5 câu)\n\n### Câu 1. Cho biến `cau = \"Trăm năm trong cõi người ta\"`. Kết quả của `cau[0]` và `cau[:4]` trong Python lần lượt là gì?\n- **A.** `'T'` và `'Trăm'`\n- **B.** `'r'` và `'Trăm '`\n- **C.** `'Trăm'` và `'năm'`\n- **D.** Báo lỗi vì không thể dùng dấu ngoặc vuông `[]` với chuỗi chữ.\n\n### Câu 2. Khi bạn chạy lệnh `\"Chữ tài chữ mệnh\".lower().split()`, kết quả trả về là gì?\n- **A.** `\"chữ tài chữ mệnh\"` (một chuỗi chữ thường).\n- **B.** `['chữ', 'tài', 'chữ', 'mệnh']` (một danh sách `list` gồm 4 từ viết thường).\n- **C.** `{'chữ': 2, 'tài': 1, 'mệnh': 1}` (một từ điển đếm số lần xuất hiện).\n- **D.** `16` (tổng số ký tự của chuỗi).\n\n### Câu 3. Khi nào ta nên dùng kiểu dữ liệu `dict` (từ điển `{khóa: giá_trị}`) thay vì `list` (danh sách `[...]`)?\n- **A.** Khi chỉ muốn lưu các con số nguyên từ 1 đến 10 theo thứ tự.\n- **B.** Khi cần tra cứu nhanh một thông tin thông qua \"tên/nhãn\" (ví dụ: tra từ `\"người\"` xem xuất hiện bao nhiêu lần, hoặc tra ký tự `'a'` xem ứng với mã số mấy).\n- **C.** Khi muốn vẽ biểu đồ bằng `matplotlib`.\n- **D.** `dict` và `list` hoàn toàn giống hệt nhau, không có gì khác biệt.\n\n### Câu 4. Trong đoạn code đếm từ, dòng lệnh `dem[tu] = dem.get(tu, 0) + 1` có ý nghĩa là gì?\n- **A.** Xóa từ `tu` khỏi từ điển `dem`.\n- **B.** Đặt số lần xuất hiện của mọi từ trong từ điển bằng `0`.\n- **C.** Lấy số lần xuất hiện hiện tại của `tu` trong sổ `dem` (nếu từ đó chưa có trong sổ thì coi là `0`), sau đó cộng thêm `1` và lưu lại.\n- **D.** Chỉ đếm những từ có độ dài lớn hơn `1`.\n\n### Câu 5. Tại sao các dòng lệnh nằm bên trong vòng lặp `for` hoặc câu điều kiện `if` trong Python lại phải **thụt lề vào 4 dấu cách**?\n- **A.** Chỉ để trang trí cho đẹp mắt, không thụt lề code vẫn chạy bình thường.\n- **B.** Vì Python dùng chính độ thụt lề để nhận biết những dòng lệnh nào thuộc về bên trong khối `for` hoặc `if` đó.\n- **C.** Để máy tính chạy nhanh hơn.\n- **D.** Để biến các dòng đó thành dòng ghi chú (comment).\n\n---\n\n## Phần 2. Tự luận ngắn (1 câu)\n\n### Câu 6. Giả sử bạn có danh sách `cac_tu = [\"trăm\", \"năm\", \"trong\", \"cõi\", \"người\", \"ta\"]`. Hãy viết một dòng **list comprehension** (hoặc vòng lặp `for`) để tạo ra danh sách `do_dai` chứa số ký tự của từng từ trong `cac_tu`, và cho biết kết quả của danh sách `do_dai` là gì.\n\n---\n---\n\n## ✅ Đáp án & Giải thích chi tiết\n\n1. **Đáp án đúng: A**\n   - *Giải thích:* Python đánh số vị trí bắt đầu từ `0`. Do đó `cau[0]` là ký tự đầu tiên `'T'`, và phép cắt lát `cau[:4]` lấy 4 ký tự đầu tiên (vị trí 0, 1, 2, 3) tức là `'Trăm'`.\n\n2. **Đáp án đúng: B**\n   - *Giải thích:* `.lower()` đổi toàn bộ chuỗi thành chữ thường (`\"chữ tài chữ mệnh\"`), sau đó `.split()` cắt chuỗi theo khoảng trắng thành một danh sách (`list`) gồm 4 từ: `['chữ', 'tài', 'chữ', 'mệnh']`.\n\n3. **Đáp án đúng: B**\n   - *Giải thích:* `dict` hoạt động như cuốn từ điển hoặc danh bạ: cho phép tra cứu trực tiếp bằng khóa (`key`) như `dem_tu[\"người\"]` hoặc `stoi[\"a\"]` ngay lập tức mà không cần duyệt qua từng ngăn như `list`.\n\n4. **Đáp án đúng: C**\n   - *Giải thích:* Phương thức `dem.get(tu, 0)` kiểm tra xem khóa `tu` đã có trong `dem` chưa: nếu có thì trả về giá trị cũ, nếu chưa có thì trả về giá trị mặc định là `0`. Cộng thêm `1` giúp ta tăng bộ đếm lên 1 một cách ngắn gọn mà không sợ lỗi từ chưa tồn tại.\n\n5. **Đáp án đúng: B**\n   - *Giải thích:* Khác với nhiều ngôn ngữ dùng dấu ngoặc nhọn `{...}`, Python bắt buộc dùng **thụt lề (indentation)** để xác định phạm vi của khối lệnh thuộc `for`, `if`, hay `def`. Nếu thụt lề sai, Python sẽ báo lỗi `IndentationError`.\n\n6. **Gợi ý trả lời câu tự luận (Câu 6):**\n   - Code viết bằng list comprehension:\n     ```python\n     do_dai = [len(tu) for tu in cac_tu]\n     ```\n   - Kết quả của `do_dai` sẽ là: `[4, 3, 5, 3, 5, 2]` (tương ứng độ dài của `\"trăm\"` là 4, `\"năm\"` là 3, `\"trong\"` là 5, `\"cõi\"` là 3, `\"người\"` là 5, `\"ta\"` là 2).\n";
+    document.getElementById('btnDownloadMd').addEventListener('click', function() {
+      var blob = new Blob([rawMd], {type: 'text/markdown;charset=utf-8'});
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = "lesson01_quiz.md";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    });
+  </script>
+</body>
+</html>

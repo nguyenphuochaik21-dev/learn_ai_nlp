@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bài 01 – Python vừa đủ dùng</title>
+  <link rel="stylesheet" href="assets/engine.css?v=4">
+</head>
+<body>
+  <div class="deck" data-lesson="01">
+
+    <!-- Slide 1: Bìa -->
+    <section class="slide title-slide">
+      <div class="badge">Bài 01 · Ngôn ngữ lập trình</div>
+      <div class="big-emoji">🐍🧰</div>
+      <h1>Python vừa đủ dùng</h1>
+      <p class="subtitle">Nắm vững 6 viên gạch cốt lõi để tự đọc hiểu và tự tay viết code GPT mini</p>
+    </section>
+
+    <!-- Slide 2: Không học lan man -->
+    <section class="slide">
+      <h2>Không học lan man – Chỉ học đúng 6 viên gạch!</h2>
+      <div class="cards">
+        <div class="card"><b>1. Biến (Variable)</b><br><span class="muted">Chiếc hộp dán nhãn cất dữ liệu</span></div>
+        <div class="card"><b>2. Chuỗi (String)</b><br><span class="muted">Đoàn tàu chở từng chữ cái</span></div>
+        <div class="card"><b>3. Danh sách (List)</b><br><span class="muted">Khay nhiều ngăn đánh số</span></div>
+        <div class="card"><b>4. Từ điển (Dict)</b><br><span class="muted">Cuốn sổ tra cứu siêu tốc</span></div>
+        <div class="card"><b>5. Vòng lặp (For/If)</b><br><span class="muted">Làm tự động hàng vạn lần</span></div>
+        <div class="card"><b>6. Hàm (Def)</b><br><span class="muted">Cỗ máy đóng gói công thức</span></div>
+      </div>
+      <div class="tip">Chỉ cần làm chủ 6 viên gạch này là bạn đọc hiểu và tự gõ được <b>95% code AI</b> trong khóa học!</div>
+    </section>
+
+    <!-- Slide 3: Viên gạch 1 - Biến -->
+    <section class="slide">
+      <h2>1. Biến (Variable) = Chiếc hộp có dán nhãn 📦</h2>
+      <div class="two-col">
+        <div>
+          <ul class="bullets">
+            <li>Dấu <code>=</code> là <b>phép gán</b>: lấy giá trị bên phải cất vào hộp bên trái</li>
+            <li><b>Số nguyên / thực</b> viết thẳng: <code>3254</code>, <code>0.72</code></li>
+            <li><b>Chữ viết</b> luôn đặt trong nháy kép: <code>"Nguyễn Du"</code></li>
+          </ul>
+        </div>
+        <div class="diagram">
+          <svg viewBox="0 0 420 240" width="100%" height="220" xmlns="http://www.w3.org/2000/svg">
+            <rect x="30" y="30" width="160" height="160" rx="18" fill="#eef2ff" stroke="#6366f1" stroke-width="3"/>
+            <rect x="55" y="16" width="110" height="32" rx="8" fill="#6366f1"/>
+            <text x="110" y="38" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">so_cau</text>
+            <text x="110" y="125" text-anchor="middle" font-size="38" font-weight="800" fill="#312e81">3254</text>
+
+            <rect x="230" y="30" width="160" height="160" rx="18" fill="#ecfeff" stroke="#06b6d4" stroke-width="3"/>
+            <rect x="255" y="16" width="110" height="32" rx="8" fill="#06b6d4"/>
+            <text x="310" y="38" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">tac_gia</text>
+            <text x="310" y="122" text-anchor="middle" font-size="24" font-weight="700" fill="#0e7490">"Nguyễn Du"</text>
+          </svg>
+        </div>
+      </div>
+      <div class="analogy">Đặt tên biến không có dấu cách (dùng gạch dưới <code>_</code> để nối, ví dụ <code>so_cau</code>).</div>
+    </section>
+
+    <!-- Slide 4: Code-walk 1 - Biến, Phép tính & f-string -->
+    <section class="slide">
+      <h2>Tự tay gõ code 1: Biến, Phép tính &amp; <code>f-string</code></h2>
+      <div class="code-walk" data-analogy="Hãy hình dung mỗi biến là một ô trong bảng tính Excel nhưng có đặt tên rõ ràng: khi bạn đổi số ở ô gốc so_cap_luc_bat, mọi ô tính toán phía sau như so_cau và câu thông báo đều tự động cập nhật theo!" data-intro="Hãy cùng mình giải phẫu từng dòng trong bài thực hành code số 1 của Bài 01 để nắm vững cách tạo Biến, làm phép tính tự động và ghép câu bằng f-string nhé!" data-intro-spoken="Hãy cùng mình giải phẫu từng dòng trong bài thực hành cốt số một của Bài không một để nắm vững cách tạo Biến, làm phép tính tự động và ghép câu bằng ép sờ-trinh nhé!">
+        <pre class="code"><span class="code-line" data-exp="Ở dòng số 1: Ta tạo chiếc hộp biến mang tên so_cap_luc_bat và dùng dấu bằng (=) để cất con số 1627 (tổng số cặp câu lục bát trong Truyện Kiều) vào hộp." data-spoken="Ở dòng số một: Ta tạo chiếc hộp biến mang tên số cặp lục bát và dùng dấu bằng để cất con số một nghìn sáu trăm hai mươi bảy, tổng số cặp câu lục bát trong Truyện Kiều, vào hộp." data-sim-in="📥 Số nguyên 1627" data-sim-op="📦 Tạo hộp [so_cap_luc_bat] trong RAM ➔ cất số 1627 vào" data-sim-out="💾 so_cap_luc_bat = 1627" data-vars="so_cap_luc_bat = 1627"><span class="ln-num">1</span>so_cap_luc_bat = 1627</span>
+<span class="code-line" data-exp="Sang dòng số 2: Máy mở hộp so_cap_luc_bat lấy số 1627 đem nhân (*) với 2 (vì mỗi cặp lục bát có 1 câu lục và 1 câu bát), tính được 3254 rồi cất vào hộp mới tên là so_cau." data-spoken="Sang dòng số hai: Máy mở hộp số cặp lục bát lấy số một nghìn sáu trăm hai mươi bảy đem nhân với hai, vì mỗi cặp lục bát có một câu lục và một câu bát, tính được ba nghìn hai trăm năm mươi tư rồi cất vào hộp mới tên là số câu." data-sim-in="📥 Lấy hộp so_cap_luc_bat (1627) và số 2" data-sim-op="🧮 Nhân: 1627 × 2 = 3254 ➔ Cất vào hộp mới [so_cau]" data-sim-out="💾 so_cau = 3254" data-vars="so_cap_luc_bat = 1627&#10;so_cau = 3254"><span class="ln-num">2</span>so_cau = so_cap_luc_bat * 2</span>
+<span class="code-line" data-exp="Ở dòng số 3: Ta tạo thêm chiếc hộp tac_gia và cất chuỗi chữ 'Nguyễn Du' (đặt trong cặp nháy kép) vào đó." data-spoken="Ở dòng số ba: Ta tạo thêm chiếc hộp tác giả và cất chuỗi chữ Nguyễn Du đặt trong cặp nháy kép vào đó." data-sim-in="📥 Chuỗi văn bản &quot;Nguyễn Du&quot;" data-sim-op="📦 Tạo hộp [tac_gia] ➔ cất chuỗi 'Nguyễn Du' vào hộp" data-sim-out="💾 tac_gia = 'Nguyễn Du'" data-vars="so_cau = 3254&#10;tac_gia = 'Nguyễn Du'"><span class="ln-num">3</span>tac_gia = "Nguyễn Du"</span>
+<span class="code-line" data-exp="Ở dòng số 4: Nhờ đặt chữ f ngay trước dấu nháy kép (f-string), Python tự động mở hai hộp {tac_gia} và {so_cau} để điền 'Nguyễn Du' cùng số '3254' vào câu rồi lưu vào hộp thong_bao." data-spoken="Ở dòng số bốn: Nhờ đặt chữ ép ngay trước dấu nháy kép, Pai-thơn tự động mở hai hộp tác giả và số câu để điền Nguyễn Du cùng số ba nghìn hai trăm năm mươi tư vào câu rồi lưu vào hộp thông báo." data-sim-in="📥 Mẫu f&quot;Truyện Kiều của {tac_gia} có {so_cau} câu thơ.&quot;" data-sim-op="🔄 Điền tự động: {tac_gia}➔Nguyễn Du, {so_cau}➔3254" data-sim-out="💾 thong_bao = 'Truyện Kiều của Nguyễn Du có 3254 câu thơ.'" data-vars="thong_bao = 'Truyện Kiều của Nguyễn Du có 3254 câu thơ.'"><span class="ln-num">4</span>thong_bao = f"Truyện Kiều của {tac_gia} có {so_cau} câu thơ."</span>
+<span class="code-line" data-exp="Và ở dòng số 5: Lệnh print(thong_bao) lấy nguyên câu văn vừa ghép xong trong hộp thong_bao in ra màn hình kết quả!" data-spoken="Và ở dòng số năm: Lệnh pờ-rin thông báo lấy nguyên câu văn vừa ghép xong trong hộp thông báo in ra màn hình kết quả!" data-sim-in="📥 Hộp thong_bao" data-sim-op="🖨️ Đẩy nội dung trong hộp ra màn hình hiển thị" data-sim-out="🖥️ Truyện Kiều của Nguyễn Du có 3254 câu thơ." data-vars="Màn hình in ra:&#10;Truyện Kiều của Nguyễn Du có 3254 câu thơ."><span class="ln-num">5</span>print(thong_bao)</span></pre>
+        <div class="trace-panel">
+          <div class="trace-header"><span>🔍 Giải phẫu từng dòng code</span><button type="button" class="trace-step-btn">▶ Bước tiếp</button></div>
+          <div class="trace-explain">Bấm vào từng dòng code hoặc nút Bước tiếp...</div>
+          <div class="trace-vars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 5: Viên gạch 2 - Chuỗi ký tự -->
+    <section class="slide">
+      <h2>2. Chuỗi (<code>str</code>) = Đoàn tàu chở từng ký tự 🚃</h2>
+      <p>Mỗi toa tàu chở <b>1 ký tự</b> (kể cả dấu cách <code>␣</code>) và được đánh số vị trí từ <b>0</b>:</p>
+      <div class="tokens center">
+        <span class="token" data-id="0">T</span>
+        <span class="token" data-id="1">r</span>
+        <span class="token" data-id="2">ă</span>
+        <span class="token" data-id="3">m</span>
+        <span class="token gray" data-id="4">␣</span>
+        <span class="token alt" data-id="5">n</span>
+        <span class="token alt" data-id="6">ă</span>
+        <span class="token alt" data-id="7">m</span>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <h3>Lấy 1 toa: <code>cau[vị_trí]</code></h3>
+          <p><code>cau[0]</code> → <code>"T"</code> (toa đầu tiên)<br><code>cau[4]</code> → <code>" "</code> (khoảng trắng)</p>
+        </div>
+        <div class="card">
+          <h3>Cắt nhiều toa: <code>cau[đầu:cuối]</code></h3>
+          <p><code>cau[0:4]</code> lấy từ toa 0 đến <b>trước toa 4</b> (tức toa 0, 1, 2, 3) → <code>"Trăm"</code></p>
+        </div>
+      </div>
+      <div class="warning">Quy tắc vàng trong Python: Luôn đếm vị trí bắt đầu từ <b>số 0</b>!</div>
+    </section>
+
+    <!-- Slide 6: Code-walk 2 - Thao tác với Chuỗi -->
+    <section class="slide">
+      <h2>Tự tay gõ code 2: Khám phá Chuỗi ký tự</h2>
+      <div class="code-walk" data-analogy="Chuỗi ký tự (str) giống hệt một đoàn tàu hỏa mà mỗi toa chở đúng 1 chữ cái hoặc 1 dấu cách. Đặc biệt, người lập trình luôn đánh số toa tàu bắt đầu từ toa số 0 (toa 0, toa 1, toa 2...)!" data-intro="Chúng ta cùng xem 5 dòng code khám phá Chuỗi ký tự (str) hoạt động ra sao khi coi mỗi câu thơ là một đoàn tàu chở từng chữ cái nhé!" data-intro-spoken="Chúng ta cùng xem năm dòng cốt khám phá Chuỗi ký tự hoạt động ra sao khi coi mỗi câu thơ là một đoàn tàu chở từng chữ cái nhé!">
+        <pre class="code"><span class="code-line" data-exp="Ở dòng số 1: Ta cất chuỗi 'Trăm năm' vào biến cau. Đoàn tàu này có 8 toa: toa 0='T', toa 1='r', toa 2='ă', toa 3='m', toa 4=' ' (dấu cách), toa 5='n', toa 6='ă', toa 7='m'." data-spoken="Ở dòng số một: Ta cất chuỗi Trăm năm vào biến câu. Đoàn tàu này có tám toa: toa không là Tê, toa một là rờ, toa hai là á, toa ba là mờ, toa bốn là dấu cách, toa năm là nờ, toa sáu là á, toa bảy là mờ." data-sim-in="📥 Chuỗi &quot;Trăm năm&quot;" data-sim-op="🚃 Xếp vào 8 toa tàu đánh số: [0:T][1:r][2:ă][3:m][4: ][5:n][6:ă][7:m]" data-sim-out="💾 cau = 'Trăm năm'" data-vars="cau = 'Trăm năm'"><span class="ln-num">1</span>cau = "Trăm năm"</span>
+<span class="code-line" data-exp="Ở dòng số 2: Hàm len(cau) (viết tắt của length - độ dài) đi đếm tổng số toa tàu có trong chuỗi cau, kể cả dấu cách ở giữa, và trả về kết quả là 8." data-spoken="Ở dòng số hai: Hàm len của câu, viết tắt của độ dài, đi đếm tổng số toa tàu có trong chuỗi câu, kể cả dấu cách ở giữa, và trả về kết quả là tám." data-sim-in="📥 Đoàn tàu cau ('Trăm năm')" data-sim-op="🔢 Đếm tổng số ký tự: 4 chữ 'Trăm' + 1 dấu cách + 3 chữ 'năm' = 8" data-sim-out="💾 do_dai = 8" data-vars="do_dai = 8"><span class="ln-num">2</span>do_dai = len(cau)</span>
+<span class="code-line" data-exp="Ở dòng số 3: Cặp ngoặc vuông cau[0] dùng để mở đúng toa tàu số 0 (toa đầu tiên bên trái), lấy ra chữ cái 'T' hoa cất vào biến chu_dau." data-spoken="Ở dòng số ba: Cặp ngoặc vuông câu mở ngoặc vuông không đóng ngoặc vuông dùng để mở đúng toa tàu số không, toa đầu tiên bên trái, lấy ra chữ cái Tê hoa cất vào biến chữ đầu." data-sim-in="📥 Đoàn tàu cau, chỉ định toa [0]" data-sim-op="🎯 Mở toa đầu tiên (vị trí 0) lấy ký tự bên trong" data-sim-out="💾 chu_dau = 'T'" data-vars="do_dai = 8&#10;chu_dau = 'T'"><span class="ln-num">3</span>chu_dau = cau[0]</span>
+<span class="code-line" data-exp="Ở dòng số 4: Cú pháp cắt lát cau[0:4] lấy các toa từ vị trí 0 đến NGAY TRƯỚC vị trí 4 (tức là lấy 4 toa: 0, 1, 2, 3), ghép lại được đúng từ 'Trăm'!" data-spoken="Ở dòng số bốn: Cú pháp cắt lát câu từ không hai chấm bốn lấy các toa từ vị trí không đến ngay trước vị trí bốn, tức là lấy bốn toa không, một, hai, ba, ghép lại được đúng từ Trăm!" data-sim-in="📥 Đoàn tàu cau, cắt đoạn [0:4]" data-sim-op="✂️ Lấy toa 0 ('T'), toa 1 ('r'), toa 2 ('ă'), toa 3 ('m') (dừng trước toa 4)" data-sim-out="💾 tu_dau = 'Trăm'" data-vars="chu_dau = 'T'&#10;tu_dau = 'Trăm'"><span class="ln-num">4</span>tu_dau = cau[0:4]</span>
+<span class="code-line" data-exp="Ở dòng số 5: Lệnh cau.split() tự động lấy kéo cắt chuỗi tại mọi khoảng trắng để tách thành danh sách 2 từ ['Trăm', 'năm'], rồi lệnh print in toàn bộ kết quả ra màn hình!" data-spoken="Ở dòng số năm: Lệnh câu chấm sờ-pờ-lít tự động lấy kéo cắt chuỗi tại mọi khoảng trắng để tách thành danh sách hai từ Trăm và năm, rồi lệnh pờ-rin in toàn bộ kết quả ra màn hình!" data-sim-in="📥 Chuỗi 'Trăm năm'" data-sim-op="✂️ Cắt tại dấu cách ➔ ['Trăm', 'năm'] rồi in tất cả ra màn hình" data-sim-out="🖥️ 8 | T | Trăm | ['Trăm', 'năm']" data-vars="cac_tu = ['Trăm', 'năm']&#10;In ra: 8 | T | Trăm | ['Trăm', 'năm']"><span class="ln-num">5</span>cac_tu = cau.split(); print(do_dai, "|", chu_dau, "|", tu_dau, "|", cac_tu)</span></pre>
+        <div class="trace-panel">
+          <div class="trace-header"><span>🔍 Giải phẫu từng dòng code</span><button type="button" class="trace-step-btn">▶ Bước tiếp</button></div>
+          <div class="trace-explain">Bấm vào từng dòng code hoặc nút Bước tiếp...</div>
+          <div class="trace-vars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 7: Viên gạch 3 - Danh sách (List) -->
+    <section class="slide">
+      <h2>3. Danh sách (<code>list</code>) = Khay nhiều ngăn 🍱</h2>
+      <div class="two-col">
+        <div>
+          <ul class="bullets">
+            <li>Viết bằng cặp <b>ngoặc vuông</b> <code>[ ... ]</code>, ngăn cách bởi dấu phẩy</li>
+            <li>Chứa được nhiều từ hoặc nhiều con số theo đúng thứ tự</li>
+            <li>Dùng <code>.append(món_mới)</code> để nối thêm vào ngăn cuối cùng</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Ví dụ khay chứa mã số:</h3>
+          <div class="tokens center">
+            <span class="token" data-id="ngăn 0">38</span>
+            <span class="token alt" data-id="ngăn 1">61</span>
+            <span class="token amber" data-id="ngăn 2">78</span>
+            <span class="token green" data-id="ngăn 3">56</span>
+          </div>
+          <p class="center muted"><code>ma_so = [38, 61, 78, 56]</code></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 8: Viên gạch 4 - Từ điển (Dict) -->
+    <section class="slide">
+      <h2>4. Từ điển (<code>dict</code>) = Sổ tra cứu siêu tốc 📖</h2>
+      <div class="two-col">
+        <div>
+          <ul class="bullets">
+            <li>Viết bằng cặp <b>ngoặc nhọn</b> <code>{ chìa_khóa : giá_trị }</code></li>
+            <li>Đưa <b>chìa khóa (Key)</b> vào, lấy ra <b>giá trị (Value)</b> ngay lập tức</li>
+            <li>Là trái tim của bộ <b>Tokenizer</b> (tra chữ ra mã số)</li>
+          </ul>
+        </div>
+        <div class="flow">
+          <div class="step">Chìa khóa (Key)<br><span class="token">T</span></div>
+          <div class="step">Tra sổ<br><code>stoi["T"]</code></div>
+          <div class="step">Giá trị (Value)<br><span class="token amber">10</span></div>
+        </div>
+      </div>
+      <div class="analogy">Giống danh bạ điện thoại: tìm theo <b>tên người</b> (Key) để lấy <b>số điện thoại</b> (Value) trong nháy mắt!</div>
+    </section>
+
+    <!-- Slide 9: Code-walk 3 - Thực hành List & Dict -->
+    <section class="slide">
+      <h2>Tự tay gõ code 3: Kết hợp <code>list</code> và <code>dict</code></h2>
+      <div class="code-walk" data-analogy="Danh sách (list, dùng ngoặc vuông [ ]) giống như chiếc khay đựng đồ theo thứ tự ngăn 0, 1, 2... Còn Từ điển (dict, dùng ngoặc nhọn { }) giống như danh bạ điện thoại: đưa tên chữ cái (Key) là tra ra ngay mã số (Value) mà không cần tìm từng ngăn!" data-intro="Hãy xem cách kết hợp cả Danh sách (list) và Từ điển (dict) trong bài thực hành code số 3 để hiểu cách AI lưu trữ và tra cứu từ vựng siêu tốc nhé!" data-intro-spoken="Hãy xem cách kết hợp cả Danh sách Lít và Từ điển Đích trong bài thực hành cốt số ba để hiểu cách Ây-Ai lưu trữ và tra cứu từ vựng siêu tốc nhé!">
+        <pre class="code"><span class="code-line" data-exp="Ở dòng số 1: Cặp ngoặc vuông [ ] tạo ra một Danh sách (list) tên là ds_tu gồm 3 ngăn chứa 3 từ đầu câu Kiều: ngăn 0 là 'Trăm', ngăn 1 là 'năm', ngăn 2 là 'trong'." data-spoken="Ở dòng số một: Cặp ngoặc vuông tạo ra một Danh sách tên là danh sách từ gồm ba ngăn chứa ba từ đầu câu Kiều: ngăn không là Trăm, ngăn một là năm, ngăn hai là trong." data-sim-in="📥 3 chuỗi chữ 'Trăm', 'năm', 'trong'" data-sim-op="🍱 Xếp vào khay danh sách 3 ngăn: [0:'Trăm', 1:'năm', 2:'trong']" data-sim-out="💾 ds_tu = ['Trăm', 'năm', 'trong']" data-vars="ds_tu = ['Trăm', 'năm', 'trong']"><span class="ln-num">1</span>ds_tu = ["Trăm", "năm", "trong"]</span>
+<span class="code-line" data-exp="Ở dòng số 2: Lệnh .append(&quot;cõi&quot;) nghĩa là 'nối thêm vào đuôi'. Máy gắn thêm ngăn thứ 4 chứa chữ 'cõi' vào cuối danh sách ds_tu." data-spoken="Ở dòng số hai: Lệnh chấm ơ-pen cõi nghĩa là nối thêm vào đuôi. Máy gắn thêm ngăn thứ tư chứa chữ cõi vào cuối danh sách từ." data-sim-in="📥 Khay ds_tu (3 từ) + từ mới 'cõi'" data-sim-op="➕ Gắn thêm chữ 'cõi' vào cuối khay" data-sim-out="💾 ds_tu = ['Trăm', 'năm', 'trong', 'cõi']" data-vars="ds_tu = ['Trăm', 'năm', 'trong', 'cõi']"><span class="ln-num">2</span>ds_tu.append("cõi")</span>
+<span class="code-line" data-exp="Sang dòng số 3: Cặp ngoặc nhọn { } tạo ra cuốn sổ Từ điển stoi (String-to-Integer), gắn mỗi chữ cái với một mã số: chữ 'T' số 10, 'r' số 25, 'ă' số 31 và 'm' số 42." data-spoken="Sang dòng số ba: Cặp ngoặc nhọn tạo ra cuốn sổ Từ điển ét-ti-ô-ai, gắn mỗi chữ cái với một mã số: chữ Tê số mười, chữ rờ số hai mươi lăm, chữ á số ba mươi mốt và chữ mờ số bốn mươi hai." data-sim-in="📥 4 cặp Chữ : Số trong ngoặc nhọn { }" data-sim-op="📖 Lập sổ tra cứu: 'T'➔10, 'r'➔25, 'ă'➔31, 'm'➔42" data-sim-out="💾 stoi = {'T': 10, 'r': 25, 'ă': 31, 'm': 42}" data-vars="stoi = {'T': 10, 'r': 25, 'ă': 31, 'm': 42}"><span class="ln-num">3</span>stoi = {"T": 10, "r": 25, "ă": 31, "m": 42}</span>
+<span class="code-line" data-exp="Ở dòng số 4: Khi viết stoi[&quot;T&quot;], máy dùng chữ 'T' làm chìa khóa mở cuốn sổ stoi, tra ra ngay giá trị số 10 và cất vào hộp ma_chu_T." data-spoken="Ở dòng số bốn: Khi viết ét-ti-ô-ai mở ngoặc vuông chữ Tê, máy dùng chữ Tê làm chìa khóa mở cuốn sổ ét-ti-ô-ai, tra ra ngay giá trị số mười và cất vào hộp mã chữ Tê." data-sim-in="📥 Chìa khóa cần tra: chữ 'T'" data-sim-op="🔍 Tra sổ stoi['T'] ➔ Tìm thấy ngay con số 10" data-sim-out="💾 ma_chu_T = 10" data-vars="ma_chu_T = 10"><span class="ln-num">4</span>ma_chu_T = stoi["T"]</span>
+<span class="code-line" data-exp="Và ở dòng số 5: Viết stoi[&quot;n&quot;] = 50 giúp ghi thêm mục mới ('n' ứng với số 50) vào sổ từ điển, sau đó lệnh print in toàn bộ danh sách từ và mã chữ T ra màn hình!" data-spoken="Và ở dòng số năm: Viết ét-ti-ô-ai chữ nờ bằng năm mươi giúp ghi thêm mục mới, chữ nờ ứng với số năm mươi, vào sổ từ điển, sau đó lệnh pờ-rin in toàn bộ danh sách từ và mã chữ Tê ra màn hình!" data-sim-in="📥 Mục mới 'n': 50" data-sim-op="✍️ Ghi thêm 'n':50 vào sổ stoi rồi in kết quả ra màn hình" data-sim-out="🖥️ ['Trăm', 'năm', 'trong', 'cõi'] | Mã chữ T: 10" data-vars="stoi có 5 mục&#10;In ra: ['Trăm', 'năm', 'trong', 'cõi'] | Mã chữ T: 10"><span class="ln-num">5</span>stoi["n"] = 50; print(ds_tu, "| Mã chữ T:", ma_chu_T)</span></pre>
+        <div class="trace-panel">
+          <div class="trace-header"><span>🔍 Giải phẫu từng dòng code</span><button type="button" class="trace-step-btn">▶ Bước tiếp</button></div>
+          <div class="trace-explain">Bấm vào từng dòng code hoặc nút Bước tiếp...</div>
+          <div class="trace-vars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 10: Viên gạch 5 - Vòng lặp For & Điều kiện If -->
+    <section class="slide">
+      <h2>5. Vòng lặp <code>for</code> &amp; Điều kiện <code>if</code> 🔁</h2>
+      <div class="two-col">
+        <div class="card">
+          <h3>Vòng lặp <code>for</code></h3>
+          <p>Duyệt qua từng phần tử trong chuỗi hoặc danh sách để xử lý tự động:</p>
+          <pre class="code">for ch in "Kiều":
+    print(ch)</pre>
+        </div>
+        <div class="card">
+          <h3>Điều kiện <code>if / else</code></h3>
+          <p>Kiểm tra đúng hay sai để rẽ nhánh quyết định:</p>
+          <pre class="code">if ch in stoi:
+    print("Đã có mã số!")</pre>
+        </div>
+      </div>
+      <div class="warning">Các dòng nằm bên trong <code>for</code> hoặc <code>if</code> bắt buộc phải <b>thụt lề vào 4 dấu cách</b>!</div>
+    </section>
+
+    <!-- Slide 11: Code-walk 4 - Vòng lặp for vs List Comprehension -->
+    <section class="slide">
+      <h2>Tự tay gõ code 4: Vòng lặp thường vs <code>List Comprehension</code></h2>
+      <div class="code-walk" data-analogy="Hãy tưởng tượng bạn cần đổi 4 chữ cái T-r-ă-m sang 4 con số. Cách 1 (Dòng 2-3) là để sẵn một cái khay rỗng rồi nhặt từng chữ đi tra sổ bỏ vào khay. Còn Cách 2 (Dòng 4 - List Comprehension) là đặt cả dây chuyền tự động nằm gọn ngay bên trong chiếc khay [ ]!" data-intro="Trong bài thực hành code số 4 này, mình sẽ chỉ bạn cách vòng lặp for tự động tra từ điển cho từng chữ cái, và tuyệt chiêu viết gọn chỉ trong 1 dòng gọi là List Comprehension!" data-intro-spoken="Trong bài thực hành cốt số bốn này, mình sẽ chỉ bạn cách vòng lặp pho tự động tra từ điển cho từng chữ cái, và tuyệt chiêu viết gọn chỉ trong một dòng gọi là Lít Com-pờ-ri-hen-sừn!">
+        <pre class="code"><span class="code-line" data-exp="Ở dòng số 1: Ta chuẩn bị cuốn sổ từ điển stoi quy ước mã số cho 4 chữ cái: 'T' là 10, 'r' là 25, 'ă' là 31, và 'm' là 42." data-spoken="Ở dòng số một: Ta chuẩn bị cuốn sổ từ điển ét-ti-ô-ai quy ước mã số cho bốn chữ cái: Tê là mười, rờ là hai mươi lăm, á là ba mươi mốt, và mờ là bốn mươi hai." data-sim-in="📥 Bảng quy ước 4 chữ cái T, r, ă, m" data-sim-op="📖 Tạo từ điển stoi trong bộ nhớ" data-sim-out="💾 stoi = {'T': 10, 'r': 25, 'ă': 31, 'm': 42}" data-vars="stoi = {'T': 10, 'r': 25, 'ă': 31, 'm': 42}"><span class="ln-num">1</span>stoi = {"T": 10, "r": 25, "ă": 31, "m": 42}</span>
+<span class="code-line" data-exp="Ở dòng số 2 (Cách viết thường - Bước A): Ta tạo một danh sách rỗng ma_so_1 = [] (chiếc khay trống chưa có ngăn nào) để chuẩn bị hứng các mã số." data-spoken="Ở dòng số hai, cách viết thường bước A: Ta tạo một danh sách rỗng mã số một bằng cặp ngoặc vuông trống, tức chiếc khay trống chưa có ngăn nào, để chuẩn bị hứng các mã số." data-sim-in="📥 Cặp ngoặc vuông trống []" data-sim-op="🍱 Đặt khay rỗng ma_so_1 lên bàn" data-sim-out="💾 ma_so_1 = [] (đang rỗng)" data-vars="ma_so_1 = []"><span class="ln-num">2</span>ma_so_1 = []</span>
+<span class="code-line" data-exp="Ở dòng số 3 (Cách viết thường - Bước B): Vòng lặp for c in &quot;Trăm&quot; bốc lần lượt từng chữ c ('T', 'r', 'ă', 'm'), tra sổ stoi[c] ra số 10, 25, 31, 42 rồi .append() nhét từng số vào khay ma_so_1." data-spoken="Ở dòng số ba, cách viết thường bước B: Vòng lặp pho xê in Trăm bốc lần lượt từng chữ xê là Tê, rờ, á, mờ, tra sổ ét-ti-ô-ai ra số mười, hai mươi lăm, ba mươi mốt, bốn mươi hai rồi ơ-pen nhét từng số vào khay mã số một." data-sim-in="📥 Chuỗi 'Trăm' và khay ma_so_1" data-sim-op="🔁 V1: 'T'➔10 | V2: 'r'➔25 | V3: 'ă'➔31 | V4: 'm'➔42" data-sim-out="💾 ma_so_1 = [10, 25, 31, 42]" data-vars="Sau 4 vòng lặp:&#10;ma_so_1 = [10, 25, 31, 42]"><span class="ln-num">3</span>for c in "Trăm": ma_so_1.append(stoi[c])</span>
+<span class="code-line" data-exp="Sang dòng số 4 (Tuyệt chiêu List Comprehension): Thay vì viết 2 dòng như trên, bạn đặt lệnh [stoi[c] for c in &quot;Trăm&quot;] nằm gọn trong ngoặc vuông — máy tự duyệt từng chữ c, tra sổ và đóng thành danh sách ngay lập tức!" data-spoken="Sang dòng số bốn, tuyệt chiêu Lít Com-pờ-ri-hen-sừn: Thay vì viết hai dòng như trên, bạn đặt lệnh ét-ti-ô-ai xê pho xê in Trăm nằm gọn trong ngoặc vuông, máy tự duyệt từng chữ xê, tra sổ và đóng thành danh sách ngay lập tức!" data-sim-in="📥 Biểu thức gộp [stoi[c] for c in 'Trăm']" data-sim-op="⚡ Duyệt c qua 'T','r','ă','m' ➔ tra stoi[c] ➔ đóng gói thành list" data-sim-out="💾 ma_so_2 = [10, 25, 31, 42] (Chỉ tốn đúng 1 dòng!)" data-vars="ma_so_2 = [10, 25, 31, 42] (Giống hệt Cách 1 nhưng chỉ tốn 1 dòng!)"><span class="ln-num">4</span>ma_so_2 = [stoi[c] for c in "Trăm"]</span>
+<span class="code-line" data-exp="Và ở dòng số 5: Lệnh print in kết quả của cả hai cách ra màn hình — cả ma_so_1 và ma_so_2 đều ra dãy số [10, 25, 31, 42] giống hệt nhau 100%!" data-spoken="Và ở dòng số năm: Lệnh pờ-rin in kết quả của cả hai cách ra màn hình, cả mã số một và mã số hai đều ra dãy số mười, hai mươi lăm, ba mươi mốt, bốn mươi hai giống hệt nhau một trăm phần trăm!" data-sim-in="📥 Hộp ma_so_1 và hộp ma_so_2" data-sim-op="🖨️ So sánh và hiển thị cả 2 danh sách lên màn hình" data-sim-out="🖥️ [10, 25, 31, 42] == [10, 25, 31, 42]" data-vars="Màn hình in ra:&#10;[10, 25, 31, 42] == [10, 25, 31, 42]"><span class="ln-num">5</span>print(ma_so_1, "==", ma_so_2)</span></pre>
+        <div class="trace-panel">
+          <div class="trace-header"><span>🔍 Giải phẫu từng dòng code</span><button type="button" class="trace-step-btn">▶ Bước tiếp</button></div>
+          <div class="trace-explain">Bấm vào từng dòng code hoặc nút Bước tiếp...</div>
+          <div class="trace-vars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 12: Viên gạch 6 - Hàm (def & return) -->
+    <section class="slide">
+      <h2>6. Hàm (<code>def</code>) = Cỗ máy đóng gói công thức 🍹</h2>
+      <div class="diagram">
+        <svg viewBox="0 0 860 210" width="100%" height="195" xmlns="http://www.w3.org/2000/svg">
+          <rect x="30" y="65" width="200" height="80" rx="14" fill="#eef2ff" stroke="#6366f1" stroke-width="3"/>
+          <text x="130" y="102" text-anchor="middle" font-size="21" font-weight="700" fill="#312e81">Đầu vào (Tham số)</text>
+          <text x="130" y="128" text-anchor="middle" font-size="19" fill="#4338ca"><code>"Trăm"</code></text>
+          <path d="M240 105 H315" stroke="#6366f1" stroke-width="5" stroke-linecap="round"/>
+          <polygon points="315,93 337,105 315,117" fill="#6366f1"/>
+          <rect x="345" y="40" width="200" height="130" rx="20" fill="#6366f1"/>
+          <text x="445" y="96" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">def ma_hoa(tu):</text>
+          <text x="445" y="130" text-anchor="middle" font-size="18" fill="#e0e7ff">Xử lý bên trong hàm</text>
+          <path d="M555 105 H630" stroke="#06b6d4" stroke-width="5" stroke-linecap="round"/>
+          <polygon points="630,93 652,105 630,117" fill="#06b6d4"/>
+          <rect x="660" y="65" width="175" height="80" rx="14" fill="#ecfeff" stroke="#06b6d4" stroke-width="3"/>
+          <text x="747" y="102" text-anchor="middle" font-size="21" font-weight="700" fill="#0e7490">Đầu ra (return)</text>
+          <text x="747" y="128" text-anchor="middle" font-size="19" fill="#0e7490"><code>[10,25,31,42]</code></text>
+        </svg>
+      </div>
+      <div class="analogy">Viết công thức vào <code>def</code> một lần, sau đó gọi tên hàm bao nhiêu lần tùy thích!</div>
+    </section>
+
+    <!-- Slide 13: Hand-calc đếm tần suất chữ cái -->
+    <section class="slide">
+      <h2>Tính tay: Máy đếm số lần xuất hiện chữ cái thế nào?</h2>
+      <div class="hand-calc">
+        <h3>✍️ Làm thử bằng tay trước khi viết code: Đếm chữ trong <code>"Trăm năm"</code></h3>
+        <p>Ta chuẩn bị một cuốn sổ trống <code>dem = {}</code> rồi đi qua từng chữ cái từ trái sang phải:</p>
+      </div>
+      <div class="flow">
+        <div class="step">Gặp <code>T, r, ă, m, ␣, n</code><br><small>Chưa có trong sổ → ghi <code>= 1</code></small></div>
+        <div class="step">Gặp chữ <code>ă</code> lần 2<br><small>Đã có → cộng thêm 1 thành <code>2</code></small></div>
+        <div class="step">Gặp chữ <code>m</code> lần 2<br><small>Đã có → cộng thêm 1 thành <code>2</code></small></div>
+      </div>
+      <div class="tip">Kết quả sổ đếm: <code>{'T': 1, 'r': 1, 'ă': 2, 'm': 2, ' ': 1, 'n': 1}</code> (Chữ <code>ă</code> và <code>m</code> xuất hiện 2 lần!).</div>
+    </section>
+
+    <!-- Slide 14: Code-walk 5 - Tự code Máy đếm tần suất chữ cái -->
+    <section class="slide">
+      <h2>Tự tay gõ code 5: Viết hàm đếm tần suất chữ cái</h2>
+      <div class="code-walk" data-analogy="Hãy hình dung hàm dem_chu(van_ban) là một nhân viên kiểm phiếu tự động: Bạn đưa vào câu 'Trăm năm', nhân viên mở cuốn sổ trống bang_dem, đọc từng chữ từ trái qua phải: chữ nào mới gặp lần đầu thì ghi số 1, chữ nào đã có trong sổ thì gạch số cũ cộng thêm 1!" data-intro="Bây giờ chúng ta hãy biến cách đếm chữ bằng tay vừa rồi thành một cỗ máy Hàm (def) tự động đếm tần suất chữ cái cho bất kỳ câu thơ nào trong bài code số 5 nhé!" data-intro-spoken="Bây giờ chúng ta hãy biến cách đếm chữ bằng tay vừa rồi thành một cỗ máy Hàm đép tự động đếm tần suất chữ cái cho bất kỳ câu thơ nào trong bài cốt số năm nhé!">
+        <pre class="code"><span class="code-line" data-exp="Ở dòng số 1: Từ khóa def (define) dùng để chế tạo một cỗ máy hàm tên là dem_chu, có cửa nhận nguyên liệu đầu vào đặt tên là van_ban." data-spoken="Ở dòng số một: Từ khóa đép dùng để chế tạo một cỗ máy hàm tên là đếm chữ, có cửa nhận nguyên liệu đầu vào đặt tên là văn bản." data-sim-in="📥 Khai báo khuôn máy def dem_chu(van_ban):" data-sim-op="⚙️ Tạo cỗ máy tên 'dem_chu' chờ nhận chuỗi van_ban" data-sim-out="✅ Đã đăng ký hàm dem_chu vào bộ nhớ" data-vars="Định nghĩa hàm dem_chu(van_ban)"><span class="ln-num">1</span>def dem_chu(van_ban):</span>
+<span class="code-line" data-exp="Ở dòng số 2: Bên trong hàm (thụt lề 4 dấu cách), máy mở một cuốn sổ từ điển trống không bang_dem = {} để chuẩn bị ghi chép số lần xuất hiện của từng chữ." data-spoken="Ở dòng số hai: Bên trong hàm, thụt lề bốn dấu cách, máy mở một cuốn sổ từ điển trống không bảng đếm bằng cặp ngoặc nhọn rỗng để chuẩn bị ghi chép số lần xuất hiện của từng chữ." data-sim-in="📥 Cặp ngoặc nhọn rỗng {}" data-sim-op="📖 Mở cuốn sổ kiểm phiếu mới tinh chưa có chữ nào" data-sim-out="💾 bang_dem = {}" data-vars="bang_dem = {}"><span class="ln-num">2</span>    bang_dem = {}</span>
+<span class="code-line" data-exp="Ở dòng số 3: Vòng lặp for ch in van_ban: tự động bốc lần lượt từng ký tự (đặt tên tạm là ch) từ đầu đến cuối chuỗi van_ban để kiểm phiếu." data-spoken="Ở dòng số ba: Vòng lặp pho xê-hát in văn bản tự động bốc lần lượt từng ký tự, đặt tên tạm là xê-hát, từ đầu đến cuối chuỗi văn bản để kiểm phiếu." data-sim-in="📥 Nếu van_ban = 'Trăm năm' (8 ký tự)" data-sim-op="🔁 Bốc lần lượt ch = 'T' ➔ 'r' ➔ 'ă' ➔ 'm' ➔ ' ' ➔ 'n' ➔ 'ă' ➔ 'm'" data-sim-out="⚡ Chuyển từng ký tự ch xuống Dòng 4 để ghi sổ" data-vars="Duyệt ch qua từng ký tự của 'Trăm năm'..."><span class="ln-num">3</span>    for ch in van_ban:</span>
+<span class="code-line" data-exp="Ở dòng số 4: Máy kiểm tra điều kiện if ch in bang_dem: nếu chữ ch ĐÃ CÓ trong sổ thì lấy số cũ cộng thêm 1 (như chữ 'ă' và 'm' gặp lần 2 sẽ tăng từ 1 lên 2); ngược lại (else) nếu CHƯA CÓ thì ghi mới bằng 1!" data-spoken="Ở dòng số bốn: Máy kiểm tra điều kiện íp xê-hát in bảng đếm: nếu chữ xê-hát đã có trong sổ thì lấy số cũ cộng thêm một, như chữ á và chữ mờ gặp lần hai sẽ tăng từ một lên hai; ngược lại eo-xờ nếu chưa có thì ghi mới bằng một!" data-sim-in="📥 Từng chữ ch đi vào kiểm tra" data-sim-op="⚖️ 'T','r',' ','n' xuất hiện 1 lần ➔ ghi 1 | 'ă','m' lặp lần 2 ➔ 1+1 = 2" data-sim-out="💾 bang_dem = {'T':1, 'r':1, 'ă':2, 'm':2, ' ':1, 'n':1}" data-vars="bang_dem = {'T':1, 'r':1, 'ă':2, 'm':2, ' ':1, 'n':1}"><span class="ln-num">4</span>        bang_dem[ch] = bang_dem[ch] + 1 if ch in bang_dem else 1</span>
+<span class="code-line" data-exp="Ở dòng số 5: Khi đã duyệt hết mọi chữ cái, lệnh return bang_dem đẩy cuốn sổ thống kê hoàn chỉnh ra ở vòi đầu ra của hàm." data-spoken="Ở dòng số năm: Khi đã duyệt hết mọi chữ cái, lệnh ri-tơn bảng đếm đẩy cuốn sổ thống kê hoàn chỉnh ra ở vòi đầu ra của hàm." data-sim-in="📥 Cuốn sổ bang_dem đã kiểm phiếu xong" data-sim-op="📤 Lệnh return trả kết quả từ trong hàm ra ngoài" data-sim-out="✅ Trả về từ điển 6 ký tự kèm số lần xuất hiện" data-vars="Trả về từ điển bang_dem"><span class="ln-num">5</span>    return bang_dem</span>
+<span class="code-line" data-exp="Cuối cùng ở dòng số 6: Ta bấm nút chạy cỗ máy bằng lệnh dem_chu(&quot;Trăm năm&quot;) và dùng print(...) in kết quả kiểm phiếu ra màn hình!" data-spoken="Cuối cùng ở dòng số sáu: Ta bấm nút chạy cỗ máy bằng lệnh đếm chữ Trăm năm và dùng pờ-rin in kết quả kiểm phiếu ra màn hình!" data-sim-in="📥 Gọi hàm dem_chu(&quot;Trăm năm&quot;)" data-sim-op="🖨️ Chạy hàm với đầu vào 'Trăm năm' rồi in kết quả trả về" data-sim-out="🖥️ {'T': 1, 'r': 1, 'ă': 2, 'm': 2, ' ': 1, 'n': 1}" data-vars="Màn hình in ra:&#10;{'T': 1, 'r': 1, 'ă': 2, 'm': 2, ' ': 1, 'n': 1}"><span class="ln-num">6</span>print(dem_chu("Trăm năm"))</span></pre>
+        <div class="trace-panel">
+          <div class="trace-header"><span>🔍 Giải phẫu từng dòng code</span><button type="button" class="trace-step-btn">▶ Bước tiếp</button></div>
+          <div class="trace-explain">Bấm vào từng dòng code hoặc nút Bước tiếp...</div>
+          <div class="trace-vars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 15: Code-walk 6 - Ghép đủ 6 viên gạch trên Truyện Kiều -->
+    <section class="slide">
+      <h2>Tự tay gõ code 6: Ghép đủ 6 viên gạch mã hóa thơ Kiều</h2>
+      <div class="code-walk" data-analogy="Đây chính là mô hình thu nhỏ của bộ Tokenizer trong ChatGPT: Cuốn sổ bang_so là bảng mã, còn hàm ma_hoa(tu) là chiếc máy quét tự động biến bất kỳ từ tiếng Việt nào thành một dãy mã số để đưa vào mạng AI!" data-intro="Ở bài code số 6 này, chúng ta cùng ghép đủ cả 6 viên gạch Python vừa học để tự tay chế tạo bộ mã hóa biến chữ thơ Kiều thành con số!" data-intro-spoken="Ở bài cốt số sáu này, chúng ta cùng ghép đủ cả sáu viên gạch Pai-thơn vừa học để tự tay chế tạo bộ mã hóa biến chữ thơ Kiều thành con số!">
+        <pre class="code"><span class="code-line" data-exp="Ở dòng số 1 (Viên gạch Biến + Từ điển): Ta tạo cuốn sổ từ điển bang_so quy ước chữ 'T' là số 1, chữ 'r' là số 2, chữ 'ă' là số 3 và chữ 'm' là số 4." data-spoken="Ở dòng số một, Viên gạch Biến và Từ điển: Ta tạo cuốn sổ từ điển bảng số quy ước chữ Tê là số một, chữ rờ là số hai, chữ á là số ba và chữ mờ là số bốn." data-sim-in="📥 4 cặp chữ cái và mã số" data-sim-op="📖 Lưu bảng ánh xạ Chữ ➔ Số vào biến bang_so" data-sim-out="💾 bang_so = {'T': 1, 'r': 2, 'ă': 3, 'm': 4}" data-vars="bang_so = {'T': 1, 'r': 2, 'ă': 3, 'm': 4}"><span class="ln-num">1</span>bang_so = {"T": 1, "r": 2, "ă": 3, "m": 4}</span>
+<span class="code-line" data-exp="Ở dòng số 2 (Viên gạch Hàm def): Ta khai báo hàm ma_hoa nhận đầu vào là một chuỗi từ vựng đặt tên là tu." data-spoken="Ở dòng số hai, Viên gạch Hàm đép: Ta khai báo hàm mã hóa nhận đầu vào là một chuỗi từ vựng đặt tên là từ." data-sim-in="📥 Khai báo def ma_hoa(tu):" data-sim-op="⚙️ Mở khung định nghĩa hàm mã hóa văn bản" data-sim-out="✅ Hàm ma_hoa(tu) sẵn sàng" data-vars="Định nghĩa hàm ma_hoa(tu)"><span class="ln-num">2</span>def ma_hoa(tu):</span>
+<span class="code-line" data-exp="Ở dòng số 3 (Viên gạch Danh sách + Vòng lặp + return): Duyệt từng chữ ch trong tu, tra sổ bang_so[ch] lấy mã số, đóng vào danh sách [ ] rồi return trả kết quả ra ngoài chỉ trong 1 dòng!" data-spoken="Ở dòng số ba, Viên gạch Danh sách, Vòng lặp và ri-tơn: Duyệt từng chữ xê-hát trong từ, tra sổ bảng số lấy mã số, đóng vào danh sách ngoặc vuông rồi ri-tơn trả kết quả ra ngoài chỉ trong một dòng!" data-sim-in="📥 Giả sử tu = &quot;Trăm&quot;" data-sim-op="🔄 'T'➔1, 'r'➔2, 'ă'➔3, 'm'➔4 ➔ đóng gói thành [1, 2, 3, 4]" data-sim-out="📤 Trả về danh sách [1, 2, 3, 4]" data-vars="Với tu = 'Trăm' → trả về [1, 2, 3, 4]"><span class="ln-num">3</span>    return [bang_so[ch] for ch in tu]</span>
+<span class="code-line" data-exp="Ở dòng số 4 (Viên gạch Chuỗi): Ta truyền chuỗi chữ &quot;Trăm&quot; vào chạy hàm ma_hoa(&quot;Trăm&quot;) và cất dãy số thu được vào chiếc hộp ket_qua." data-spoken="Ở dòng số bốn, Viên gạch Chuỗi: Ta truyền chuỗi chữ Trăm vào chạy hàm mã hóa Trăm và cất dãy số thu được vào chiếc hộp kết quả." data-sim-in="📥 Chuỗi đầu vào &quot;Trăm&quot;" data-sim-op="⚡ Gọi hàm ma_hoa('Trăm') ➔ nhận về [1, 2, 3, 4] cất vào ket_qua" data-sim-out="💾 ket_qua = [1, 2, 3, 4]" data-vars="ket_qua = [1, 2, 3, 4]"><span class="ln-num">4</span>ket_qua = ma_hoa("Trăm")</span>
+<span class="code-line" data-exp="Và ở dòng số 5: Dùng f-string và lệnh print để in câu thông báo kèm dãy số [1, 2, 3, 4] trong hộp ket_qua lên màn hình!" data-spoken="Và ở dòng số năm: Dùng ép sờ-trinh và lệnh pờ-rin để in câu thông báo kèm dãy số một, hai, ba, bốn trong hộp kết quả lên màn hình!" data-sim-in="📥 Hộp ket_qua = [1, 2, 3, 4]" data-sim-op="🖨️ Điền {ket_qua} vào f-string rồi in ra màn hình" data-sim-out="🖥️ Chữ 'Trăm' đổi thành số: [1, 2, 3, 4]" data-vars="Màn hình in ra:&#10;Chữ 'Trăm' đổi thành số: [1, 2, 3, 4]"><span class="ln-num">5</span>print(f"Chữ 'Trăm' đổi thành số: {ket_qua}")</span></pre>
+        <div class="trace-panel">
+          <div class="trace-header"><span>🔍 Giải phẫu từng dòng code</span><button type="button" class="trace-step-btn">▶ Bước tiếp</button></div>
+          <div class="trace-explain">Bấm vào từng dòng code hoặc nút Bước tiếp...</div>
+          <div class="trace-vars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 16: Bắt bệnh 3 lỗi đỏ thường gặp -->
+    <section class="slide">
+      <h2>Bắt bệnh 3 lỗi chữ đỏ thường gặp khi mới code 🛟</h2>
+      <div class="cards">
+        <div class="card">
+          <h3>1. <code>NameError</code></h3>
+          <p>❌ <code>print(so_cauu)</code><br><small class="muted">Gõ sai chính tả tên biến hoặc quên chạy ô code phía trên.</small></p>
+          <p>✅ <b>Sửa:</b> <code>print(so_cau)</code></p>
+        </div>
+        <div class="card">
+          <h3>2. <code>KeyError</code></h3>
+          <p>❌ <code>stoi["Z"]</code><br><small class="muted">Tra một chữ cái không hề có trong cuốn sổ từ điển <code>stoi</code>.</small></p>
+          <p>✅ <b>Sửa:</b> Kiểm tra <code>"Z" in stoi</code></p>
+        </div>
+        <div class="card">
+          <h3>3. <code>IndentationError</code></h3>
+          <p>❌ Quên thụt lề sau <code>for:</code> / <code>def:</code><br><small class="muted">Dòng bên dưới dấu <code>:</code> không lùi vào 4 dấu cách.</small></p>
+          <p>✅ <b>Sửa:</b> Nhấn phím <code>Tab</code> đầu dòng</p>
+        </div>
+      </div>
+      <div class="tip">Mẹo đọc lỗi: Hãy nhìn vào <b>dòng cuối cùng</b> của thông báo đỏ, Python chỉ rất rõ tên lỗi và số dòng bị sai!</div>
+    </section>
+
+    <!-- Slide 17: Câu hỏi nhanh -->
+    <section class="slide">
+      <h2>Câu hỏi nhanh 🧠</h2>
+      <div class="quiz">
+        <p class="q">Cho chuỗi <code>s = "Kiều"</code> và từ điển <code>stoi = {"K": 5, "i": 8, "ề": 12, "u": 19}</code>. Biểu thức <code>s[0]</code> và <code>stoi[s[0]]</code> trả về kết quả gì?</p>
+        <ol>
+          <li data-correct><code>s[0]</code> là <code>"K"</code> và <code>stoi[s[0]]</code> là <code>5</code></li>
+          <li><code>s[0]</code> là <code>"i"</code> và <code>stoi[s[0]]</code> là <code>8</code></li>
+          <li>Báo lỗi vì vị trí đầu tiên phải là <code>s[1]</code></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Slide 18: Tóm tắt -->
+    <section class="slide summary">
+      <h2>✅ Tóm tắt Bài 01</h2>
+      <ul class="bullets">
+        <li><b>Biến</b> lưu dữ liệu; <b>Chuỗi</b> <code>str</code> đánh số vị trí từ <code>0</code> và cắt lát bằng <code>[đầu:cuối]</code></li>
+        <li><b>Danh sách</b> <code>list [...]</code> giữ thứ tự; <b>Từ điển</b> <code>dict {k: v}</code> tra cứu tức thì</li>
+        <li><b>Vòng lặp</b> <code>for</code>, <b>List Comprehension</b> <code>[... for x in ...]</code> và <b>Hàm</b> <code>def</code> giúp xử lý cả Truyện Kiều chỉ bằng vài dòng code</li>
+      </ul>
+      <div class="notebook-link">
+        <span class="nb-icon">📓</span>
+        <span>Mở ngay <code>notebooks/lesson01_python_basics.ipynb</code> trên Google Colab để tự tay thực hành!</span>
+      </div>
+    </section>
+
+  </div>
+  <script src="../narration/lesson01.js?v=4"></script>
+  <script src="assets/engine.js?v=4"></script>
+</body>
+</html>

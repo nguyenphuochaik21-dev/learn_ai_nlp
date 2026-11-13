@@ -1,0 +1,6 @@
+%% meta {"gpu": false, "title": "Ví dụ"}
+%% md
+# Tiêu đề
+Một đoạn giải thích.
+%% code
+print("Xin chào!")

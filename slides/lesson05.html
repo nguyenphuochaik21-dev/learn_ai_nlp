@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bài 05 – Embedding &amp; Ngữ cảnh</title>
+  <link rel="stylesheet" href="assets/engine.css?v=4">
+</head>
+<body>
+  <div class="deck" data-lesson="05">
+
+    <!-- 1. Bìa -->
+    <section class="slide title-slide">
+      <div class="badge">Bài 05 · Mở rộng Tầm nhìn &amp; Bản đồ Ý nghĩa</div>
+      <div class="big-emoji">🗺️🔭</div>
+      <h1>Embedding &amp; Ngữ cảnh</h1>
+      <p class="subtitle">Cửa sổ ngữ cảnh <code>block_size</code>, bản đồ tọa độ Embedding &amp; giải phẫu mạng MLP bằng PyTorch</p>
+    </section>
+
+    <!-- 2. Nỗi khổ của Bigram -->
+    <section class="slide">
+      <h2>Nỗi khổ của Bigram: Căn bệnh "não cá vàng" 🐠</h2>
+      <p class="center">Xét câu thơ: “Trăm năm trong cõi người <span class="highlight">?</span>”</p>
+      <div class="two-col">
+        <div class="card center">
+          <div class="big-emoji">🙈</div>
+          <h3>Bigram (Nhìn đúng 1 chữ)</h3>
+          <p>Chỉ thấy mỗi dấu cách <code>"␣"</code> vừa đi qua → Hoàn toàn mù mờ, đoán bừa mọi chữ cái đầu từ!</p>
+        </div>
+        <div class="card center">
+          <div class="big-emoji">👀</div>
+          <h3>Con người (Nhìn cả cụm)</h3>
+          <p>Nhìn thấy cả cụm 8 chữ <code>"i người "</code> phía trước → Đoán trúng ngay chữ <span class="token green">t</span> (trong từ <b>"ta"</b>)!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Cửa sổ ngữ cảnh block_size -->
+    <section class="slide">
+      <h2>Cửa sổ ngữ cảnh (<code>block_size</code>) là gì?</h2>
+      <div class="analogy"><b>Context Window (<code>block_size</code>)</b> là số lượng ký tự liên tiếp phía trước mà mô hình được phép nhìn lại cùng một lúc để đoán ký tự tiếp theo.</div>
+      <p class="center" style="margin-top:14px;">Ví dụ với <code>block_size = 8</code>:</p>
+      <div class="center">
+        <span class="token">c</span><span class="token">õ</span><span class="token">i</span><span class="token">␣</span><span class="token">n</span><span class="token">g</span><span class="token">ư</span><span class="token">ờ</span>
+        <span style="font-size:30px;margin:0 12px;font-weight:800;">→</span>
+        <span class="token green">i</span>
+      </div>
+      <p class="center muted">Nhìn 8 ký tự liên tiếp ở quá khứ → Dự đoán ký tự thứ 9.</p>
+    </section>
+
+    <!-- 4. Hand-calc 1: Cắt câu thơ thành cặp (x, y) & gom Batch -->
+    <section class="slide">
+      <h2>✍️ Tính nhẩm bằng tay: Cắt câu thơ &amp; Gom lô (Batch)</h2>
+      <div class="hand-calc">
+        <h3>✍️ Trượt cửa sổ <code>block_size = 8</code> trên câu <code>"Trăm năm trong cõi"</code></h3>
+        <p>• <b>Mẫu 1:</b> Ngữ cảnh <code>x₁ = "Trăm năm"</code> (8 chữ) → Đáp án cần đoán: <code>y₁ = "␣"</code> (dấu cách)</p>
+        <p>• <b>Mẫu 2:</b> Ngữ cảnh <code>x₂ = "răm năm "</code> (8 chữ) → Đáp án cần đoán: <code>y₂ = "t"</code></p>
+        <p>• <b>Mẫu 3:</b> Ngữ cảnh <code>x₃ = "ăm năm t"</code> (8 chữ) → Đáp án cần đoán: <code>y₃ = "r"</code></p>
+        <p>• <b>Mẫu 4:</b> Ngữ cảnh <code>x₄ = "m năm tr"</code> (8 chữ) → Đáp án cần đoán: <code>y₄ = "o"</code></p>
+        <p style="margin-top:6px;">👉 Gom <b>4 mẫu</b> lại thành 1 lô (<code>batch_size = 4</code>): Tensor đầu vào <code>x</code> có kích thước <span class="highlight"><code>(4, 8)</code></span> (4 hàng × 8 cột)!</p>
+      </div>
+    </section>
+
+    <!-- 5. Học theo lô (Batch) trên GPU -->
+    <section class="slide">
+      <h2>Tại sao phải học theo lô (<code>batch_size</code>) trên GPU? 📚⚡</h2>
+      <div class="two-col">
+        <div class="card center">
+          <div class="big-emoji">🐢</div>
+          <h3>Chấm lẻ từng câu (<code>batch = 1</code>)</h3>
+          <p>Chip GPU có hàng nghìn nhân tính toán nhưng chỉ 1 nhân làm việc, 99% nhân còn lại ngồi chơi!</p>
+        </div>
+        <div class="card center">
+          <div class="big-emoji">🚀</div>
+          <h3>Gom 32–64 câu (<code>batch = 32</code>)</h3>
+          <p>GPU nhân ma trận cho cả 32 câu <b>cùng một lúc</b>, tốc độ huấn luyện nhanh gấp hàng chục lần!</p>
+        </div>
+      </div>
+      <div class="tip">Trong thực hành, ta thường chọn <code>batch_size = 32</code> hoặc <code>64</code> để tận dụng tối đa sức mạnh song song của GPU.</div>
+    </section>
+
+    <!-- 6. Code-walk 1: Giải phẫu hàm get_batch(split) -->
+    <section class="slide">
+      <h2>💻 Giải phẫu Code: Hàm bốc đề thi <code>get_batch(split)</code></h2>
+      <div class="code-walk" data-analogy="Hãy tưởng tượng cuốn Truyện Kiều dài 93.916 chữ là một cuộn băng giấy dài. Mỗi lần gọi get_batch('train'), máy nhắm mắt chấm ngẫu nhiên 4 vị trí trên cuộn băng, tại mỗi vị trí cắt ra đúng 8 chữ liên tiếp làm đề bài x, và lấy chữ thứ 9 đứng ngay sau đó làm đáp án y!" data-intro="Chúng ta cùng bấm qua từng dòng để giải phẫu hàm bốc đề thi get_batch(split) — cỗ máy tự động rút hàng chục câu thơ ngẫu nhiên cùng lúc để dạy GPU học theo lô nhé!" data-intro-spoken="Chúng ta cùng bấm qua từng dòng để giải phẫu hàm bốc đề thi gét bát, cỗ máy tự động rút hàng chục câu thơ ngẫu nhiên cùng lúc để dạy Gờ-Pê-U học theo lô nhé!">
+        <pre class="code"><span class="code-line" data-exp="Ở dòng số 1: Hàm get_batch nhận tham số split: nếu truyền vào 'train' thì máy mở cuốn sách ôn luyện train_data (90% đầu), còn nếu khác thì mở đề thi thử val_data (10% cuối)." data-spoken="Ở dòng số một: Hàm gét bát nhận tham số sờ-pờ-lít: nếu truyền vào trên thì máy mở cuốn sách ôn luyện trên đa-ta chín mươi phần trăm đầu, còn nếu khác thì mở đề thi thử van đa-ta mười phần trăm cuối." data-sim-in="📥 Tham số split = 'train'" data-sim-op="⚖️ Kiểm tra split == 'train' (Đúng) ➔ chọn kho dữ liệu train_data" data-sim-out="💾 data trỏ vào 93.916 mã số huấn luyện" data-vars="split = 'train' -&gt; data có ~95.000 ký tự"><span class="ln-num">1</span>def get_batch(split): data = train_data if split == 'train' else val_data</span>
+<span class="code-line" data-exp="Ở dòng số 2: Hàm torch.randint(...) gieo xúc xắc rút ngẫu nhiên batch_size (ví dụ 4) vị trí bắt đầu bất kỳ trong văn bản (trừ hao block_size chữ cuối để cắt không bị hụt)." data-spoken="Ở dòng số hai: Hàm tót chấm ran-in gieo xúc xắc rút ngẫu nhiên bát sai, ví dụ bốn vị trí bắt đầu bất kỳ trong văn bản, trừ hao bờ-lốc sai chữ cuối để cắt không bị hụt." data-sim-in="📥 Khoảng hợp lệ từ 0 đến len(data) - 8" data-sim-op="🎲 Bốc ngẫu nhiên 4 số thứ tự bắt đầu trong văn bản" data-sim-out="💾 ix = tensor([102, 5410, 88, 2901]) (4 vị trí ngẫu nhiên)" data-vars="ix = tensor([102, 5410, 88, 2901]) -&gt; shape (4,)"><span class="ln-num">2</span>    ix = torch.randint(len(data) - block_size, (batch_size,))</span>
+<span class="code-line" data-exp="Ở dòng số 3: Tại mỗi vị trí i trong 4 vị trí ix vừa bốc, máy cắt một đoạn dài block_size (8 chữ) rồi dùng torch.stack xếp chồng 4 đoạn đó thành bảng đề bài x kích thước 4 hàng nhân 8 cột." data-spoken="Ở dòng số ba: Tại mỗi vị trí i trong bốn vị trí vừa bốc, máy cắt một đoạn dài bờ-lốc sai tám chữ rồi dùng tót chấm sờ-tắc xếp chồng bốn đoạn đó thành bảng đề bài ích kích thước bốn hàng nhân tám cột." data-sim-in="📥 4 vị trí bắt đầu i trong ix" data-sim-op="✂️ Cắt 4 đoạn dài 8 chữ ➔ torch.stack xếp thành khay 4 hàng × 8 cột" data-sim-out="💾 x có kích thước (4 câu, 8 chữ đề bài)" data-vars="x.shape = (4, 8) -&gt; 4 câu đề bài, mỗi câu 8 mã số"><span class="ln-num">3</span>    x = torch.stack([data[i : i + block_size] for i in ix])</span>
+<span class="code-line" data-exp="Ở dòng số 4: Tương tự, máy lấy ký tự đứng ngay sau mỗi đoạn là data[i + block_size] rồi xếp lại thành cột đáp án mục tiêu y cho 4 câu." data-spoken="Ở dòng số bốn: Tương tự, máy lấy ký tự đứng ngay sau mỗi đoạn là đa-ta tại i cộng bờ-lốc sai rồi xếp lại thành cột đáp án mục tiêu y cho bốn câu." data-sim-in="📥 Vị trí ngay sau đoạn đề bài (i + 8)" data-sim-op="🎯 Nhặt chữ thứ 9 của mỗi câu làm đáp án đúng cần đoán" data-sim-out="💾 y có kích thước (4,) — 4 đáp án cho 4 câu" data-vars="y.shape = (4,) -&gt; 4 chữ đáp án tương ứng với 4 câu"><span class="ln-num">4</span>    y = torch.stack([data[i + block_size] for i in ix])</span>
+<span class="code-line" data-exp="Cuối cùng ở dòng số 5: Lệnh .to(device) chuyển cả khay đề bài x và đáp án y sang bộ nhớ card đồ họa GPU rồi trả về cho vòng lặp huấn luyện!" data-spoken="Cuối cùng ở dòng số năm: Lệnh tu đi-vai chuyển cả khay đề bài ích và đáp án y sang bộ nhớ cạc đồ họa Gờ-Pê-U rồi trả về cho vòng lặp huấn luyện!" data-sim-in="📥 Cặp Tensor (x, y) vừa cắt trên CPU" data-sim-op="🚀 Đẩy tốc hành (x, y) sang bộ nhớ siêu tốc của GPU" data-sim-out="📤 Trả về (x, y) nằm sẵn trên GPU" data-vars="Trả về (x, y) nằm sẵn trên GPU"><span class="ln-num">5</span>    return x.to(device), y.to(device)</span></pre>
+        <div class="trace-panel">
+          <div class="trace-header"><span>🔍 Giải phẫu từng dòng code</span><button type="button" class="trace-step-btn">▶ Bước tiếp</button></div>
+          <div class="trace-explain">Bấm vào từng dòng code hoặc nút Bước tiếp...</div>
+          <div class="trace-vars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Số thứ tự ID chỉ là con số vô hồn -->
+    <section class="slide">
+      <h2>Vấn đề thứ 2: Mã số (ID) chỉ là con số báo danh vô hồn</h2>
+      <div class="cards">
+        <div class="card center"><span class="token">a</span><br><b>ID = 12</b></div>
+        <div class="card center"><span class="token">ă</span><br><b>ID = 45</b></div>
+        <div class="card center"><span class="token">â</span><br><b>ID = 46</b></div>
+      </div>
+      <div class="warning">Nếu đưa thẳng số báo danh <code>12, 45, 46</code> vào phép nhân, máy tính tưởng <code>ă (45)</code> gấp gần 4 lần <code>a (12)</code>, và không hề biết cả ba đều là <b>nguyên âm có họ hàng gần gũi</b>!</div>
+    </section>
+
+    <!-- 8. Embedding = tọa độ bản đồ ý nghĩa -->
+    <section class="slide">
+      <h2>Giải pháp: Embedding = Tọa độ trên Bản đồ Ý nghĩa 🗺️</h2>
+      <div class="diagram">
+        <svg viewBox="0 0 880 310" width="100%" height="295" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+          <rect x="40" y="15" width="800" height="275" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+          <line x1="80" y1="255" x2="800" y2="255" stroke="#94a3b8" stroke-width="2"/>
+          <line x1="80" y1="35" x2="80" y2="255" stroke="#94a3b8" stroke-width="2"/>
+          <circle cx="230" cy="105" r="56" fill="#e0e7ff" stroke="#6366f1" stroke-dasharray="6 4" stroke-width="2"/>
+          <text x="205" y="95" font-size="22" font-weight="bold" fill="#4338ca">a</text>
+          <text x="245" y="110" font-size="22" font-weight="bold" fill="#4338ca">ă</text>
+          <text x="220" y="133" font-size="22" font-weight="bold" fill="#4338ca">â, e, ê</text>
+          <text x="230" y="182" text-anchor="middle" font-size="18" font-weight="700" fill="#4338ca">Cụm nguyên âm</text>
+          <circle cx="510" cy="115" r="56" fill="#cffafe" stroke="#06b6d4" stroke-dasharray="6 4" stroke-width="2"/>
+          <text x="488" y="105" font-size="22" font-weight="bold" fill="#0e7490">t, r</text>
+          <text x="500" y="137" font-size="22" font-weight="bold" fill="#0e7490">n, m</text>
+          <text x="510" y="192" text-anchor="middle" font-size="18" font-weight="700" fill="#0e7490">Cụm phụ âm</text>
+          <circle cx="710" cy="190" r="44" fill="#fef3c7" stroke="#f59e0b" stroke-dasharray="6 4" stroke-width="2"/>
+          <text x="710" y="195" text-anchor="middle" font-size="22" font-weight="bold" fill="#b45309">, . !</text>
+          <text x="710" y="250" text-anchor="middle" font-size="18" font-weight="700" fill="#b45309">Dấu câu</text>
+        </svg>
+      </div>
+      <div class="analogy">Thay vì 1 số vô hồn, mỗi chữ được cấp một <b>véc-tơ tọa độ nhiều chiều</b> (ví dụ 2 chiều <code>[x₁, x₂]</code> hoặc 32 chiều). Các chữ cùng vai trò ngữ pháp sẽ tự động tụm lại gần nhau!</div>
+    </section>
+
+    <!-- 9. Hand-calc 2: Bản đồ tọa độ 2 chiều & ghép nối 8 chữ -->
+    <section class="slide">
+      <h2>✍️ Tính nhẩm bằng tay: Tra tọa độ &amp; Ghép nối 8 chữ</h2>
+      <div class="hand-calc">
+        <h3>✍️ Giả sử mỗi chữ có tọa độ 2 chiều (<code>n_embd = 2</code>):</h3>
+        <p>• Tra bảng tọa độ: <code>'T' = [0.8, -0.2]</code>, <code>'r' = [0.7, -0.1]</code>, <code>'ă' = [-0.5, 0.9]</code>, <code>'m' = [0.6, 0.1]</code>...</p>
+        <p>• Khi nhìn cửa sổ <b><code>block_size = 8</code> chữ</b> (<code>"Trăm năm"</code>), ta nối đuôi 8 cặp tọa độ lại:</p>
+        <p style="margin-top:6px;">
+          👉 <code>[0.8, -0.2, &nbsp;0.7, -0.1, &nbsp;-0.5, 0.9, &nbsp;0.6, 0.1, &nbsp;... (đủ 8 chữ)]</code><br>
+          👉 Tổng chiều dài véc-tơ nối đuôi = <b><code>8 chữ × 2 chiều = 16 con số thực</code></b>!
+        </p>
+        <p style="margin-top:6px;">• Trong code thực tế: <code>block_size = 8</code>, <code>n_embd = 32</code> → Nối đuôi thành <span class="highlight"><code>8 × 32 = 256 con số</code></span> đưa vào mạng!</p>
+      </div>
+    </section>
+
+    <!-- 10. Code-walk 2: Bảng tra nn.Embedding & nối .view(B, -1) -->
+    <section class="slide">
+      <h2>💻 Giải phẫu Code: Tra tọa độ &amp; Duỗi phẳng <code>.view(B, -1)</code></h2>
+      <div class="code-walk" data-analogy="Hãy hình dung mỗi chữ cái khi đi qua bảng Embedding sẽ biến thành một 'hồ sơ cá nhân' gồm 32 con số. Vì mỗi câu đề bài có 8 chữ đứng cạnh nhau, lệnh .view(B, -1) giống như việc trải phẳng cả 8 bản hồ sơ đó nối đuôi nhau trên một mặt bàn dài (8 × 32 = 256 con số) để mạng nơ-ron nhìn thấy cả 8 chữ cùng lúc!" data-intro="Chúng ta cùng giải phẫu 4 dòng lệnh PyTorch thực hiện phép tra bản đồ tọa độ Embedding và nối đuôi tọa độ bằng lệnh .view(B, -1) trong Bài 05 nhé!" data-intro-spoken="Chúng ta cùng giải phẫu bốn dòng lệnh Pai-tót thực hiện phép tra bản đồ tọa độ Em-bét-đinh và nối đuôi tọa độ bằng lệnh viu trong Bài không năm nhé!">
+        <pre class="code"><span class="code-line" data-exp="Ở dòng số 1: Lệnh nn.Embedding(num_embeddings=126, embedding_dim=32) tạo ra bảng tra tọa độ cho 126 ký tự, trong đó mỗi ký tự được gắn một dãy gồm 32 con số tọa độ học được." data-spoken="Ở dòng số một: Lệnh en-en chấm Em-bét-đinh tạo ra bảng tra tọa độ cho một trăm hai mươi sáu ký tự, trong đó mỗi ký tự được gắn một dãy gồm ba mươi hai con số tọa độ học được." data-sim-in="📥 126 ký tự từ điển, mỗi ký tự 32 chiều" data-sim-op="🗺️ Khởi tạo bảng bản đồ 126 hàng × 32 cột (4.032 tham số)" data-sim-out="💾 emb_table: bảng tra (126, 32)" data-vars="emb_table.weight.shape = (126, 32) -&gt; 4.032 núm vặn"><span class="ln-num">1</span>emb_table = nn.Embedding(num_embeddings=126, embedding_dim=32)</span>
+<span class="code-line" data-exp="Ở dòng số 2: Khi đưa lô đề bài x kích thước (4 câu, 8 chữ) vào emb_table(x), máy lập tức thay thế mỗi mã số chữ cái bằng véc-tơ 32 số, tạo ra khối 3 chiều tok_emb (4, 8, 32)." data-spoken="Ở dòng số hai: Khi đưa lô đề bài ích kích thước bốn câu tám chữ vào bảng tra, máy lập tức thay thế mỗi mã số chữ cái bằng véc-tơ ba mươi hai số, tạo ra khối ba chiều tốc em-bét bốn, tám, ba mươi hai." data-sim-in="📥 Khay đề bài x kích thước (4 câu, 8 chữ)" data-sim-op="🔍 Mỗi chữ lấy ra 32 con số tọa độ từ bảng emb_table" data-sim-out="💾 tok_emb có kích thước 3 chiều: (4, 8, 32)" data-vars="x.shape = (4, 8) -&gt; tok_emb.shape = (4, 8, 32)"><span class="ln-num">2</span>tok_emb = emb_table(x)</span>
+<span class="code-line" data-exp="Ở dòng số 3: Lệnh B, T, C = tok_emb.shape tách lấy 3 con số kích thước của khối: B = 4 (số câu trong lô), T = 8 (độ dài câu), và C = 32 (số chiều tọa độ mỗi chữ)." data-spoken="Ở dòng số ba: Lệnh Bê phẩy Tê phẩy Xê bằng tốc em-bét chấm sếp tách lấy ba con số kích thước của khối: Bê bằng bốn câu, Tê bằng tám chữ, và Xê bằng ba mươi hai chiều tọa độ." data-sim-in="📥 Thuộc tính tok_emb.shape = (4, 8, 32)" data-sim-op="📦 Gán lần lượt vào 3 biến: B = 4, T = 8, C = 32" data-sim-out="💾 B = 4 | T = 8 | C = 32" data-vars="B = 4, T = 8, C = 32"><span class="ln-num">3</span>B, T, C = tok_emb.shape</span>
+<span class="code-line" data-exp="Và ở dòng số 4: Lệnh tok_emb.view(B, -1) giữ nguyên B = 4 hàng (4 câu), còn tham số -1 bảo PyTorch tự nhân gộp 8 chữ × 32 số thành một hàng dài 256 con số trên mỗi câu!" data-spoken="Và ở dòng số bốn: Lệnh tốc em-bét chấm viu Bê phẩy âm một giữ nguyên bốn hàng ứng với bốn câu, còn tham số âm một bảo Pai-tót tự nhân gộp tám chữ nhân ba mươi hai số thành một hàng dài hai trăm năm mươi sáu con số trên mỗi câu!" data-sim-in="📥 Khối 3 chiều tok_emb (4, 8, 32)" data-sim-op="📏 Duỗi phẳng 8 véc-tơ 32 số nối đuôi nhau: 8 × 32 = 256" data-sim-out="💾 flat_emb có kích thước 2 chiều: (4, 256)" data-vars="flat_emb.shape = (4, 256) -&gt; Sẵn sàng đi vào tầng Linear!"><span class="ln-num">4</span>flat_emb = tok_emb.view(B, -1)</span></pre>
+        <div class="trace-panel">
+          <div class="trace-header"><span>🔍 Giải phẫu từng dòng code</span><button type="button" class="trace-step-btn">▶ Bước tiếp</button></div>
+          <div class="trace-explain">Bấm vào từng dòng code hoặc nút Bước tiếp...</div>
+          <div class="trace-vars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. Kiến trúc mạng MLP Language Model -->
+    <section class="slide">
+      <h2>Kiến trúc Mạng Ngôn ngữ MLP (Multi-Layer Perceptron)</h2>
+      <div class="diagram">
+        <svg viewBox="0 0 880 280" width="100%" height="265" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+          <rect x="30" y="30" width="145" height="48" rx="10" fill="#e0e7ff" stroke="#6366f1" stroke-width="2"/>
+          <text x="102" y="60" text-anchor="middle" font-size="19" font-weight="700" fill="#0f172a">Chữ 1 (32 số)</text>
+          <rect x="30" y="110" width="145" height="48" rx="10" fill="#e0e7ff" stroke="#6366f1" stroke-width="2"/>
+          <text x="102" y="140" text-anchor="middle" font-size="19" font-weight="700" fill="#0f172a">... (Chữ 2..7)</text>
+          <rect x="30" y="190" width="145" height="48" rx="10" fill="#e0e7ff" stroke="#6366f1" stroke-width="2"/>
+          <text x="102" y="220" text-anchor="middle" font-size="19" font-weight="700" fill="#0f172a">Chữ 8 (32 số)</text>
+
+          <line x1="175" y1="54" x2="275" y2="134" stroke="#94a3b8" stroke-width="3"/>
+          <line x1="175" y1="134" x2="275" y2="134" stroke="#94a3b8" stroke-width="3"/>
+          <line x1="175" y1="214" x2="275" y2="134" stroke="#94a3b8" stroke-width="3"/>
+
+          <rect x="275" y="92" width="175" height="84" rx="14" fill="#fef3c7" stroke="#f59e0b" stroke-width="3"/>
+          <text x="362" y="128" text-anchor="middle" font-size="20" font-weight="800" fill="#0f172a">view(B, -1)</text>
+          <text x="362" y="156" text-anchor="middle" font-size="18" font-weight="700" fill="#b45309">8 × 32 = 256 số</text>
+
+          <line x1="450" y1="134" x2="515" y2="134" stroke="#6366f1" stroke-width="4"/>
+          <rect x="515" y="82" width="185" height="104" rx="16" fill="#6366f1"/>
+          <text x="607" y="122" text-anchor="middle" font-size="20" font-weight="800" fill="#ffffff">Tầng ẩn MLP</text>
+          <text x="607" y="150" text-anchor="middle" font-size="17" fill="#e0e7ff">Linear(256→128)</text>
+          <text x="607" y="172" text-anchor="middle" font-size="17" fill="#fcd34d">+ nn.Tanh()</text>
+
+          <line x1="700" y1="134" x2="750" y2="134" stroke="#06b6d4" stroke-width="4"/>
+          <rect x="750" y="92" width="105" height="84" rx="12" fill="#cffafe" stroke="#06b6d4" stroke-width="3"/>
+          <text x="802" y="128" text-anchor="middle" font-size="19" font-weight="800" fill="#0f172a">Logits</text>
+          <text x="802" y="154" text-anchor="middle" font-size="17" fill="#0e7490">126 chữ</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 12. Tại sao cần hàm uốn cong phi tuyến nn.Tanh()? -->
+    <section class="slide">
+      <h2>Tại sao giữa 2 tầng <code>Linear</code> phải có <code>nn.Tanh()</code>?</h2>
+      <div class="two-col">
+        <div class="warning">
+          <b>Nếu không có <code>nn.Tanh()</code>:</b><br>
+          Hai tầng nhân ma trận liên tiếp <code>W₂ × (W₁ × x)</code> về mặt toán học sẽ gộp lại thành đúng 1 ma trận duy nhất <code>W_gộp × x</code>. Dù bạn xếp 100 tầng thì mạng vẫn chỉ là 1 đường thẳng đơn điệu!
+        </div>
+        <div class="tip">
+          <b>Sức mạnh của hàm uốn <code>nn.Tanh()</code>:</b><br>
+          Nén mọi con số về đoạn cong mềm mại từ <code>-1</code> đến <code>+1</code>, giúp mạng nơ-ron bẻ cong không gian để học được quy luật kết hợp vần điệu phức tạp giữa 8 chữ!
+        </div>
+      </div>
+    </section>
+
+    <!-- 13. Code-walk 3: Xây dựng mô hình MLPLM -->
+    <section class="slide">
+      <h2>💻 Giải phẫu Code: Xây dựng mô hình <code>MLPLM</code></h2>
+      <div class="code-walk" data-analogy="Mô hình MLPLM giống như một nhà máy 3 phân xưởng: Phân xưởng 1 (emb) đổi 8 chữ thành 8×32 = 256 con số tọa độ; Phân xưởng 2 (fc1 + Tanh) trộn cả 256 con số đó để suy nghĩ trong 128 nơ-ron ẩn; Phân xưởng 3 (fc2) chấm điểm cho 126 chữ cái tiếp theo!" data-intro="Hãy bấm qua từng dòng code để tự tay lắp ráp hoàn chỉnh lớp mô hình mạng nơ-ron đa tầng MLPLM biết nhìn liền lúc 8 chữ để đoán chữ thứ 9!" data-intro-spoken="Hãy bấm qua từng dòng cốt để tự tay lắp ráp hoàn chỉnh lớp mô hình mạng nơ-ron đa tầng Em-Eo-Pi biết nhìn liền lúc tám chữ để đoán chữ thứ chín!">
+        <pre class="code"><span class="code-line" data-exp="Ở dòng số 1: Khai báo bản thiết kế lớp mô hình MLPLM kế thừa từ nn.Module của PyTorch." data-spoken="Ở dòng số một: Khai báo bản thiết kế lớp mô hình Em-Eo-Pi kế thừa từ en-en chấm Mô-đun của Pai-tót." data-sim-in="📥 Khuôn mẫu nn.Module" data-sim-op="🏗️ Mở bản thiết kế mạng ngôn ngữ đa tầng MLPLM" data-sim-out="✅ Khởi tạo khung mô hình MLPLM" data-vars="self.emb: (126, 32)"><span class="ln-num">1</span>class MLPLM(nn.Module):</span>
+<span class="code-line" data-exp="Ở dòng số 2: Trong hàm __init__, ta lắp phân xưởng đầu tiên là bảng tra tọa độ self.emb = nn.Embedding(126, 32) cho 126 ký tự." data-spoken="Ở dòng số hai: Trong hàm i-nít, ta lắp phân xưởng đầu tiên là bảng tra tọa độ en-en chấm Em-bét-đinh một trăm hai mươi sáu phẩy ba mươi hai cho một trăm hai mươi sáu ký tự." data-sim-in="📥 Từ điển 126 chữ, tọa độ 32 chiều" data-sim-op="🗺️ Tạo bảng tọa độ self.emb (126 × 32 = 4.032 tham số)" data-sim-out="💾 self.emb sẵn sàng đổi chữ thành tọa độ" data-vars="4.032 tham số tọa độ"><span class="ln-num">2</span>    def __init__(self): super().__init__(); self.emb = nn.Embedding(126, 32)</span>
+<span class="code-line" data-exp="Ở dòng số 3: Ta lắp tầng trộn tuyến tính thứ nhất self.fc1 = nn.Linear(8 * 32, 128) nhận 256 số đầu vào để tổng hợp thành 128 đặc trưng ẩn, đi kèm hàm uốn cong phi tuyến nn.Tanh()." data-spoken="Ở dòng số ba: Ta lắp tầng trộn tuyến tính thứ nhất nhận hai trăm năm mươi sáu số đầu vào để tổng hợp thành một trăm hai mươi tám đặc trưng ẩn, đi kèm hàm uốn cong phi tuyến Tanh." data-sim-in="📥 8 chữ × 32 số = 256 đầu vào" data-sim-op="🧠 Lắp tầng ẩn fc1 (256 ➔ 128) và bộ uốn cong Tanh()" data-sim-out="💾 self.fc1 và self.act đã lắp xong" data-vars="Linear(256 -&gt; 128) + Tanh()"><span class="ln-num">3</span>        self.fc1 = nn.Linear(8 * 32, 128); self.act = nn.Tanh()</span>
+<span class="code-line" data-exp="Ở dòng số 4: Ta lắp tầng đầu ra self.fc2 = nn.Linear(128, 126) để chiếu từ 128 nơ-ron suy nghĩ ra 126 điểm số dự đoán cho 126 chữ cái trong từ điển." data-spoken="Ở dòng số bốn: Ta lắp tầng đầu ra en-en chấm Li-ni-ơ chiếu từ một trăm hai mươi tám nơ-ron suy nghĩ ra một trăm hai mươi sáu điểm số dự đoán cho một trăm hai mươi sáu chữ cái trong từ điển." data-sim-in="📥 128 đặc trưng ẩn từ tầng trước" data-sim-op="🎯 Lắp tầng quyết định fc2 (128 ➔ 126 điểm dự đoán)" data-sim-out="💾 self.fc2 sẵn sàng xuất bảng điểm logits" data-vars="Linear(128 -&gt; 126)"><span class="ln-num">4</span>        self.fc2 = nn.Linear(128, 126)</span>
+<span class="code-line" data-exp="Ở dòng số 5: Trong hàm forward, dữ liệu x đi một mạch: tra tọa độ emb(x) ➔ duỗi phẳng .view(B, -1) thành 256 số ➔ qua tầng ẩn fc1 ➔ uốn cong act (Tanh) ➔ qua fc2 ra điểm logits!" data-spoken="Ở dòng số năm: Trong hàm pho-guốt, dữ liệu ích đi một mạch: tra tọa độ em-bét, duỗi phẳng bằng viu thành hai trăm năm mươi sáu số, qua tầng ẩn ép-xê một, uốn cong Tanh, rồi qua ép-xê hai ra điểm lô-gít!" data-sim-in="📥 Đề bài x kích thước (32 câu, 8 chữ)" data-sim-op="⚡ (32,8) ➔ emb (32,8,32) ➔ view (32,256) ➔ fc1+Tanh (32,128) ➔ fc2" data-sim-out="💾 logits có kích thước (32, 126)" data-vars="x: (32, 8) -&gt; emb: (32, 8, 32) -&gt; view: (32, 256) -&gt; logits: (32, 126)"><span class="ln-num">5</span>    def forward(self, x, y=None): logits = self.fc2(self.act(self.fc1(self.emb(x).view(x.size(0), -1))))</span>
+<span class="code-line" data-exp="Và ở dòng số 6: Nếu có truyền vào đáp án thật y, máy gọi hàm F.cross_entropy(logits, y) để chấm điểm phạt loss — nhờ nhìn được 8 chữ, Loss giảm sâu xuống 1.98 (thắng xa mức 2.45 của Bigram)!" data-spoken="Và ở dòng số sáu: Nếu có truyền vào đáp án thật y, máy gọi hàm cờ-rót en-trô-pi để chấm điểm phạt lót; nhờ nhìn được tám chữ, Lót giảm sâu xuống một phẩy chín mươi tám, thắng xa mức hai phẩy bốn mươi lăm của Bai-gờ-ram!" data-sim-in="📥 Điểm dự đoán logits (32, 126) và đáp án y (32,)" data-sim-op="📏 Chấm điểm phạt Cross-Entropy và trả về kết quả" data-sim-out="🎉 Trả về (logits, loss ≈ 1.98 sau khi học)" data-vars="Loss giảm xuống ~ 1.98 (vượt xa mốc 2.45 của Bigram!)"><span class="ln-num">6</span>        return logits, (F.cross_entropy(logits, y) if y is not None else None)</span></pre>
+        <div class="trace-panel">
+          <div class="trace-header"><span>🔍 Giải phẫu từng dòng code</span><button type="button" class="trace-step-btn">▶ Bước tiếp</button></div>
+          <div class="trace-explain">Bấm vào từng dòng code hoặc nút Bước tiếp...</div>
+          <div class="trace-vars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 14. Bắt bệnh Học vẹt Overfitting qua đường cong Train vs Val Loss -->
+    <section class="slide">
+      <h2>Bắt bệnh "Học vẹt" (Overfitting): Train Loss vs Val Loss</h2>
+      <div class="diagram">
+        <svg viewBox="0 0 860 280" width="100%" height="265" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+          <line x1="80" y1="240" x2="800" y2="240" stroke="#0f172a" stroke-width="2"/>
+          <line x1="80" y1="20" x2="80" y2="240" stroke="#0f172a" stroke-width="2"/>
+          <path d="M85,40 C200,150 380,185 780,220" fill="none" stroke="#6366f1" stroke-width="5"/>
+          <path d="M85,45 C200,155 380,175 480,172 C580,170 680,140 780,105" fill="none" stroke="#ef4444" stroke-width="5" stroke-dasharray="10 6"/>
+          <line x1="460" y1="25" x2="460" y2="240" stroke="#f59e0b" stroke-width="3" stroke-dasharray="6 4"/>
+          <text x="460" y="45" text-anchor="middle" font-size="18" font-weight="800" fill="#b45309">⚠️ Điểm bắt đầu Học vẹt (Dừng sớm tại đây!)</text>
+          <text x="690" y="208" font-size="19" font-weight="700" fill="#4338ca">Train Loss (Đề ôn tập)</text>
+          <text x="670" y="95" font-size="19" font-weight="700" fill="#b91c1c">Val Loss (Đề thi thật tăng vọt!)</text>
+          <text x="440" y="272" text-anchor="middle" font-size="19" fill="#334155">Số bước huấn luyện →</text>
+        </svg>
+      </div>
+      <div class="analogy">Nếu <b>Train Loss</b> cứ giảm mà <b>Val Loss</b> quay đầu tăng lên, nghĩa là mô hình đang <b>học thuộc lòng văn bản mẫu</b> thay vì hiểu quy luật tiếng Việt!</div>
+    </section>
+
+    <!-- 15. Kết quả sinh thơ khi nhìn 8 chữ -->
+    <section class="slide">
+      <h2>So sánh kết quả: Nhìn 8 chữ vượt xa Nhìn 1 chữ! 🎉</h2>
+      <div class="two-col">
+        <div class="card">
+          <h3>Bigram (Nhìn 1 chữ) · <code>Loss ≈ 2.45</code></h3>
+          <pre class="code">Trăm ngươnhơng tàng,
+Nàng lầy trơng mạt...</pre>
+          <p class="muted" style="margin-top:8px;">Ghép bừa các âm tiết, nhiều từ sai chính tả.</p>
+        </div>
+        <div class="card">
+          <h3>MLP (Nhìn 8 chữ) · <code>Loss ≈ 1.98</code></h3>
+          <pre class="code">Trăm năm trong cõi người ta,
+Chữ tài chữ mệnh khéo là...</pre>
+          <p class="muted" style="margin-top:8px;">Ghép đúng từ tiếng Việt và bắt đầu có nhịp lục bát!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 16. Giới hạn của MLP khi muốn tăng block_size lên 128 -->
+    <section class="slide">
+      <h2>Giới hạn của MLP khi tăng <code>block_size</code> lên 128 chữ 🧱</h2>
+      <div class="cards">
+        <div class="card">
+          <h3>1. Phình to số núm vặn</h3>
+          <p>Nối cứng 128 chữ × 32 số = <code>4.096</code> đầu vào → Tầng <code>Linear</code> đầu tiên phình to gấp 16 lần!</p>
+        </div>
+        <div class="card">
+          <h3>2. Không biết "chú ý" có chọn lọc</h3>
+          <p>MLP trộn đều mọi vị trí, không biết tự tìm chữ thứ 6 câu lục để hiệp vần với chữ thứ 6 câu bát!</p>
+        </div>
+      </div>
+      <div class="curious">Làm sao để các chữ ở xa tự động "nhìn nhau" và trao đổi thông tin mà không cần nối đuôi cứng nhắc? Đó chính là vũ khí <b>Self-Attention</b> ở Bài 06!</div>
+    </section>
+
+    <!-- 17. Quiz -->
+    <section class="slide">
+      <h2>Câu hỏi nhanh 🧠</h2>
+      <div class="quiz">
+        <p class="q">Giả sử <code>batch_size = 4</code>, cửa sổ ngữ cảnh <code>block_size = 8</code>, và mỗi ký tự có véc-tơ Embedding <code>32</code> chiều. Sau lệnh nối đuôi <code>tok_emb.view(B, -1)</code>, Tensor thu được có kích thước là bao nhiêu?</p>
+        <ol>
+          <li><code>(4, 32)</code></li>
+          <li data-correct><code>(4, 256)</code> vì mỗi câu nối 8 chữ × 32 con số = 256 con số</li>
+          <li><code>(126, 126)</code></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 18. Tóm tắt -->
+    <section class="slide summary">
+      <h2>✅ Tóm tắt Bài 05</h2>
+      <ul class="bullets">
+        <li><b>Cửa sổ ngữ cảnh (<code>block_size</code>)</b> mở rộng tầm nhìn lên 8 chữ; hàm <code>get_batch</code> gom lô xử lý song song trên GPU.</li>
+        <li><b>Embedding</b> biến mỗi chữ thành một véc-tơ tọa độ trên bản đồ ý nghĩa (nguyên âm gần nguyên âm, phụ âm gần phụ âm).</li>
+        <li>Mạng <b>MLP</b> nối tọa độ 8 chữ bằng <code>.view(B, -1)</code> rồi đưa qua <code>Linear → Tanh → Linear</code>, kéo Loss xuống <code>~1.98</code>.</li>
+        <li>Đối chiếu <b>Train Loss</b> và <b>Val Loss</b> giúp phát hiện và ngăn chặn bệnh học vẹt (<b>Overfitting</b>).</li>
+      </ul>
+      <div class="notebook-link">
+        <span class="nb-icon">📓</span>
+        <span>Mở <code>notebooks/lesson05_embeddings_context.ipynb</code> trên Colab để huấn luyện mạng MLP và vẽ bản đồ chữ cái!</span>
+      </div>
+    </section>
+
+  </div>
+  <script src="../narration/lesson05.js?v=4"></script>
+  <script src="assets/engine.js?v=4"></script>
+</body>
+</html>

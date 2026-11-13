@@ -1,0 +1,429 @@
+%% meta {"gpu": true, "title": "Bài 08 – Từ GPT mini đến ChatGPT"}
+%% md
+# Bài 08 – Từ GPT mini đến ChatGPT 🤖💬
+
+Xin chúc mừng bạn đã đi tới **bài cuối cùng** của khóa học! Ở bài 07, bạn đã tự tay xây dựng và huấn luyện thành công **`GPTMini`** biết làm thơ lục bát.
+
+Nhưng có lẽ bạn đang thắc mắc:
+1. Khi `GPTMini` chọn chữ tiếp theo, các con số **`temperature`** và **`top_k`** thực sự làm thay đổi xác suất bên trong như thế nào?
+2. `GPTMini` chỉ biết *viết tiếp câu bỏ dở*. Làm sao OpenAI biến một mô hình "đoán chữ tiếp theo" như vậy thành **ChatGPT** biết trả lời câu hỏi, tóm tắt văn bản, viết email và từ chối yêu cầu độc hại?
+
+Hôm nay, bạn sẽ tự tay **fine-tune (tinh chỉnh)** `GPTMini` thành một **Trợ lý Hỏi – Đáp Truyện Kiều** ngay trên Colab!
+
+### 🎯 Mục tiêu bài học
+- Thấy tận mắt cách **`temperature`** (độ liều lĩnh) và **`top_k`** biến đổi biểu đồ xác suất khi chọn chữ.
+- Hiểu rõ quy trình **3 giai đoạn** tạo ra ChatGPT: **Pre-training → SFT (Supervised Fine-Tuning) → RLHF**.
+- Tự tay thực hiện **SFT thu nhỏ**: dạy `GPTMini` chuyển từ *"làm thơ tiếp nối"* sang *"trả lời Hỏi – Đáp"*.
+- So sánh `GPTMini` của bạn với GPT-3 / GPT-4 và rút ra **bí quyết dùng AI thông minh, tránh "ảo giác" (hallucination)** trong công việc hằng ngày.
+
+⏱ **Thời gian:** ~60 phút
+
+%% md
+## 🧭 Cách dùng notebook
+- Bấm ▶ bên trái mỗi ô code (hoặc **Shift + Enter**) từ trên xuống dưới.
+- Ô chuẩn bị bên dưới sẽ **tự động tìm file `gpt_mini_kieu.pt`** bạn đã lưu ở bài 07 (hoặc trên Google Drive). Nếu chưa có file, notebook sẽ **tự động train nhanh** một mô hình `GPTMini` mới ngay tại chỗ (chỉ mất ~1–2 phút trên GPU) nên bạn hoàn toàn yên tâm!
+
+%% md
+## ⚙️ 1. Khôi phục `GPTMini` (hoặc tự train nhanh nếu chưa có)
+
+Ba ô dưới đây tải Truyện Kiều, định nghĩa lại kiến trúc chuẩn `GPTMini` và nạp bộ não từ bài 07.
+
+%% code
+# 📥 Tải Truyện Kiều về máy Colab (chỉ mất vài giây)
+import urllib.request, re, unicodedata, os
+
+URLS = [
+    "https://raw.githubusercontent.com/tiepvupsu/ebookMLCB/master/Chapters/01_Overview/11_featureengineering/TruyenKieu.txt",
+    "https://raw.githubusercontent.com/duyet/truyenkieu-word2vec/master/truyen_kieu_data.txt",
+]
+
+def load_truyen_kieu():
+    if os.path.exists("truyen_kieu.txt"):              # nếu bạn đã tự tải file lên Colab
+        raw = open("truyen_kieu.txt", encoding="utf-8").read()
+    else:
+        raw = None
+        for url in URLS:
+            try:
+                raw = urllib.request.urlopen(url, timeout=20).read().decode("utf-8")
+                break
+            except Exception as e:
+                print("⚠️ Không tải được từ", url, "→ thử nguồn khác...")
+        if raw is None:
+            raise RuntimeError("Không tải được dữ liệu. Hãy tải file data/truyen_kieu.txt của khóa học lên Colab (biểu tượng 📁 bên trái).")
+    raw = unicodedata.normalize("NFC", raw.replace("\ufeff", ""))
+    lines = [re.sub(r"^\d+\.\.\s*", "", l).strip() for l in raw.splitlines()]
+    return "\n".join(l for l in lines if l) + "\n"
+
+text = load_truyen_kieu()
+print(f"✅ Đã tải {len(text):,} ký tự, {text.count(chr(10)):,} câu thơ")
+print(text[:200])
+
+%% code
+# 🔤 Tokenizer + siêu tham số chuẩn + hàm get_batch
+import time, math, copy
+import numpy as np
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+import matplotlib.pyplot as plt
+
+torch.manual_seed(1337)
+device = "cuda" if torch.cuda.is_available() else "cpu"
+print("Thiết bị đang chạy:", "🚀 GPU" if device == "cuda" else "🐢 CPU")
+
+chars = sorted(set(text))
+vocab_size = len(chars)
+stoi = {ch: i for i, ch in enumerate(chars)}
+itos = {i: ch for i, ch in enumerate(chars)}
+encode = lambda s: [stoi[c] for c in s]
+decode = lambda ids: "".join(itos[i] for i in ids)
+
+data = torch.tensor(encode(text), dtype=torch.long)
+n = int(0.9 * len(data))
+train_data, val_data = data[:n], data[n:]
+
+batch_size, block_size = 64, 128
+n_embd = 192 if device == "cuda" else 96
+n_head = 6   if device == "cuda" else 4
+n_layer = 4  if device == "cuda" else 2
+dropout, learning_rate = 0.2, 1e-3
+
+%% code
+# 🏗️ Định nghĩa kiến trúc chuẩn: Head, MultiHeadAttention, FeedForward, Block, GPTMini
+class Head(nn.Module):
+    def __init__(self, head_size):
+        super().__init__()
+        self.key   = nn.Linear(n_embd, head_size, bias=False)
+        self.query = nn.Linear(n_embd, head_size, bias=False)
+        self.value = nn.Linear(n_embd, head_size, bias=False)
+        self.register_buffer("tril", torch.tril(torch.ones(block_size, block_size)))
+        self.dropout = nn.Dropout(dropout)
+    def forward(self, x):
+        B, T, C = x.shape
+        k, q = self.key(x), self.query(x)
+        wei = (q @ k.transpose(-2, -1)) * (k.shape[-1] ** -0.5)
+        wei = self.dropout(F.softmax(wei.masked_fill(self.tril[:T, :T] == 0, float("-inf")), dim=-1))
+        return wei @ self.value(x)
+
+class MultiHeadAttention(nn.Module):
+    def __init__(self, num_heads, head_size):
+        super().__init__()
+        self.heads = nn.ModuleList([Head(head_size) for _ in range(num_heads)])
+        self.proj, self.dropout = nn.Linear(num_heads * head_size, n_embd), nn.Dropout(dropout)
+    def forward(self, x):
+        return self.dropout(self.proj(torch.cat([h(x) for h in self.heads], dim=-1)))
+
+%% code
+class FeedForward(nn.Module):
+    def __init__(self, n_embd):
+        super().__init__()
+        self.net = nn.Sequential(nn.Linear(n_embd, 4 * n_embd), nn.GELU(), nn.Linear(4 * n_embd, n_embd), nn.Dropout(dropout))
+    def forward(self, x): return self.net(x)
+
+class Block(nn.Module):
+    def __init__(self, n_embd, n_head):
+        super().__init__()
+        self.sa, self.ffwd = MultiHeadAttention(n_head, n_embd // n_head), FeedForward(n_embd)
+        self.ln1, self.ln2 = nn.LayerNorm(n_embd), nn.LayerNorm(n_embd)
+    def forward(self, x):
+        x = x + self.sa(self.ln1(x))
+        return x + self.ffwd(self.ln2(x))
+
+class GPTMini(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.token_embedding_table = nn.Embedding(vocab_size, n_embd)
+        self.position_embedding_table = nn.Embedding(block_size, n_embd)
+        self.blocks = nn.Sequential(*[Block(n_embd, n_head) for _ in range(n_layer)])
+        self.ln_f, self.lm_head = nn.LayerNorm(n_embd), nn.Linear(n_embd, vocab_size)
+    def forward(self, idx, targets=None):
+        B, T = idx.shape
+        x = self.ln_f(self.blocks(self.token_embedding_table(idx) + self.position_embedding_table(torch.arange(T, device=idx.device))))
+        logits = self.lm_head(x)
+        loss = F.cross_entropy(logits.view(B * T, -1), targets.view(B * T)) if targets is not None else None
+        return logits, loss
+
+%% code
+# 🔄 Bổ sung hàm generate chuẩn và nạp checkpoint (hoặc tự train nhanh nếu chưa có)
+@torch.no_grad()
+def gpt_generate(self, idx, max_new_tokens, temperature=1.0, top_k=None):
+    self.eval()
+    for _ in range(max_new_tokens):
+        logits, _ = self(idx[:, -block_size:])
+        logits = logits[:, -1, :] / max(temperature, 1e-5)
+        if top_k is not None:
+            v, _ = torch.topk(logits, min(top_k, logits.size(-1)))
+            logits[logits < v[:, [-1]]] = -float("Inf")
+        idx = torch.cat((idx, torch.multinomial(F.softmax(logits, dim=-1), 1)), dim=1)
+    self.train()
+    return idx
+GPTMini.generate = gpt_generate
+
+def get_batch(split):
+    d = train_data if split == "train" else val_data
+    ix = torch.randint(len(d) - block_size, (batch_size,))
+    return torch.stack([d[i:i+block_size] for i in ix]).to(device), torch.stack([d[i+1:i+block_size+1] for i in ix]).to(device)
+
+%% code
+# 📥 Nạp file gpt_mini_kieu.pt nếu có, nếu không thì tự train nhanh
+ckpt_paths = ["gpt_mini_kieu.pt", "/content/drive/MyDrive/gpt_mini_kieu.pt"]
+loaded_path = next((p for p in ckpt_paths if os.path.exists(p)), None)
+
+if loaded_path:
+    ckpt = torch.load(loaded_path, map_location=device)
+    cfg = ckpt["config"]
+    block_size, n_embd, n_head, n_layer = cfg["block_size"], cfg["n_embd"], cfg["n_head"], cfg["n_layer"]
+    model = GPTMini().to(device)
+    model.load_state_dict(ckpt["model"])
+    print(f"✅ Đã nạp thành công mô hình từ '{loaded_path}'!")
+else:
+    print("⚡ Chưa thấy file 'gpt_mini_kieu.pt' → Tự động train nhanh GPTMini ngay bây giờ...")
+    model = GPTMini().to(device)
+    opt = torch.optim.AdamW(model.parameters(), lr=learning_rate)
+    quick_steps = 1200 if device == "cuda" else 350
+    for s in range(quick_steps):
+        _, loss = model(*get_batch("train"))
+        opt.zero_grad(set_to_none=True); loss.backward(); opt.step()
+        if (s + 1) % 300 == 0 or s + 1 == quick_steps:
+            print(f"   Bước {s+1}/{quick_steps} | loss: {loss.item():.3f}")
+    torch.save({"model": model.state_dict(), "config": {"vocab_size": vocab_size, "block_size": block_size, "n_embd": n_embd, "n_head": n_head, "n_layer": n_layer, "dropout": dropout}, "chars": chars}, "gpt_mini_kieu.pt")
+    print("✅ Đã train nhanh và lưu 'gpt_mini_kieu.pt'!")
+
+%% md
+## 2. Giải phẫu `temperature` và `top_k` – Bí mật của sự sáng tạo 🎲
+
+Khi bạn dùng ChatGPT hay `GPTMini`, tại sao hỏi cùng một câu mà mỗi lần nó lại trả lời hơi khác một chút? Vì ở mỗi bước, mô hình **không chọn cứng nhắc chữ có điểm cao nhất**, mà **quay vòng quay may mắn (bốc thăm)** theo xác suất!
+
+> 💡 **Ẩn dụ:**
+> - **`temperature` (Nhiệt độ / Độ liều lĩnh)**:
+>   - `temperature < 1.0` (ví dụ `0.3`): **Tính cách cẩn trọng**. Đẩy xác suất của chữ đứng đầu lên gần 100%, gần như không bao giờ mạo hiểm.
+>   - `temperature > 1.0` (ví dụ `1.5`): **Tính cách phiêu lưu / nghệ sĩ**. San phẳng xác suất để các chữ ít gặp cũng có cơ hội được chọn – thơ lạ hơn nhưng dễ "nói sảng".
+> - **`top_k` (Danh sách rút gọn)**: Chỉ giữ lại đúng $k$ chữ có điểm cao nhất trong vòng quay, **loại thẳng tay** các chữ xếp dưới để tránh viết sai chính tả ngớ ngẩn.
+
+Hãy chạy ô dưới đây để nhìn tận mắt biểu đồ xác suất thay đổi theo `temperature`!
+
+%% code
+# 📊 So sánh biểu đồ xác suất chọn chữ tiếp theo sau cụm "Trăm năm trong cõi người t"
+context_str = "Trăm năm trong cõi người t"
+idx_ctx = torch.tensor([encode(context_str)], dtype=torch.long, device=device)
+model.eval()
+with torch.no_grad():
+    raw_logits, _ = model(idx_ctx)
+    last_logits = raw_logits[0, -1, :].cpu()            # điểm của 126 ký tự cho vị trí tiếp theo
+
+top8_vals, top8_ids = torch.topk(last_logits, 8)
+top8_chars = [ repr(itos[i.item()])[1:-1] for i in top8_ids ]
+
+fig, axes = plt.subplots(1, 3, figsize=(13, 3.8), sharey=True)
+for ax, temp, col in zip(axes, [0.3, 1.0, 1.6], ["#10b981", "#6366f1", "#f59e0b"]):
+    probs = F.softmax(last_logits / temp, dim=-1)[top8_ids].numpy()
+    ax.bar(top8_chars, probs, color=col)
+    ax.set_title(f"temperature = {temp}")
+    ax.set_ylim(0, 1.05); ax.grid(axis="y", alpha=0.3)
+axes[0].set_ylabel("Xác suất được bốc thăm")
+plt.suptitle(f"Đoán chữ tiếp theo sau: \"{context_str}\" (đáp án hợp lý nhất: 'a')", y=1.03)
+plt.tight_layout(); plt.show()
+
+%% md
+### 👀 Bạn vừa thấy gì?
+- Khi đọc đến `"Trăm năm trong cõi người t"`, chữ **`'a'`** (để ghép thành *"ta"*) đứng đầu bảng.
+- Với **`temperature = 0.3`** (xanh lá): Chữ `'a'` chiếm gần **100%**, mô hình chắc chắn viết *"ta"*.
+- Với **`temperature = 1.6`** (vàng cam): Cột `'a'` hạ xuống, nhường cơ hội cho `'h'`, `'r'`, `'ình'` (có thể rẽ sang *"người thương"*, *"người tình"* hoặc từ lạ!).
+
+%% md
+### 🧪 Thử nghiệm: Chỉnh `temperature` và `top_k` trực tiếp
+
+Kéo thanh trượt bên dưới để xem cùng một câu mở đầu `"Trăm năm "` sẽ biến hóa ra sao khi bạn đổi `thu_temperature` và `thu_top_k`.
+
+%% code
+thu_temperature = 0.7  # @param {type:"slider", min:0.1, max:2.0, step:0.1}
+thu_top_k       = 10   # @param {type:"slider", min:1, max:100, step:1}
+
+torch.manual_seed(1337)
+idx_in = torch.tensor([encode("\nTrăm năm ")], dtype=torch.long, device=device)
+out = model.generate(idx_in, max_new_tokens=200, temperature=thu_temperature, top_k=thu_top_k)
+print(f"🎲 Kết quả với temperature={thu_temperature}, top_k={thu_top_k}:\n" + "-" * 45)
+print(decode(out[0].tolist()).strip())
+
+%% md
+## 3. Tại sao `GPTMini` chưa phải là ChatGPT? 🤔
+
+Hãy làm một phép thử thú vị: ta đóng vai người dùng, đặt câu hỏi **`"Hỏi: Thúy Kiều là ai?\nĐáp: "`** cho `GPTMini` vừa train ở trên xem nó phản ứng thế nào!
+
+%% code
+# ❓ Thử hỏi GPTMini (mới chỉ Pre-train trên thơ Kiều)
+question = "Hỏi: Thúy Kiều là ai?\nĐáp: "
+clean_q = "".join(c for c in question if c in stoi)
+idx_q = torch.tensor([encode(clean_q)], dtype=torch.long, device=device)
+
+torch.manual_seed(1337)
+raw_ans = decode(model.generate(idx_q, max_new_tokens=140, temperature=0.7, top_k=15)[0].tolist())
+print("🗣️ KẾT QUẢ KHI HỎI MÔ HÌNH GỐC (CHƯA HỌC HỘI THOẠI):")
+print(raw_ans)
+
+%% md
+### 👀 Bạn vừa thấy gì?
+Mô hình **không hề trả lời câu hỏi**! Thấy chữ `"Hỏi: ... Đáp: "`, nó chỉ coi đó là vài dòng chữ mở đầu rồi… **quay sang làm thơ lục bát tiếp**!
+
+Tại sao vậy? Vì suốt bài 07, mô hình mới chỉ trải qua **Giai đoạn 1 (Pre-training)**: đọc kho thơ và đoán chữ tiếp theo. Nó chưa hề biết khái niệm *"Người dùng hỏi → Trợ lý trả lời"*.
+
+---
+
+### 🎓 Ba giai đoạn biến GPT thành ChatGPT
+
+> 💡 **Ẩn dụ chuẩn:** Hành trình tạo ra ChatGPT giống như đào tạo một sinh viên thành trợ lý chuyên nghiệp qua **3 bước**:
+> 1. **Pre-training (Tiền huấn luyện – Đọc cả thư viện)** 📚: Cho mô hình đọc hàng tỷ trang web, sách báo để học ngôn ngữ và kiến thức chung bằng trò chơi *đoán chữ tiếp theo*. (Chính là việc ta đã làm ở Bài 07!). Kết quả gọi là **Base Model (Mô hình nền)**.
+> 2. **SFT – Supervised Fine-Tuning (Tinh chỉnh có giám sát – Học nghề trợ lý)** 👩‍🏫: Cho mô hình học hàng chục nghìn **cặp mẫu `Hỏi → Đáp` chuẩn mực** do con người biên soạn. Mô hình vẫn đoán chữ tiếp theo, nhưng giờ nó học được quy tắc: *sau dòng `Hỏi:` và `Đáp:` thì phải đưa ra câu trả lời trực tiếp!*
+> 3. **RLHF – Reinforcement Learning from Human Feedback (Học tăng cường từ phản hồi con người – Được người thật chấm điểm, góp ý)** 🏆: Cho mô hình viết thử vài câu trả lời cho cùng 1 câu hỏi; người thật sẽ **chấm điểm câu nào lịch sự, hữu ích, an toàn hơn** để mô hình tự điều chỉnh thái độ.
+
+%% md
+## 4. Tự tay làm SFT: Biến `GPTMini` thành Trợ lý Hỏi – Đáp Kiều! 🛠️🤖
+
+Bạn không cần siêu máy tính mới hiểu được SFT! Ngay bây giờ, chúng ta sẽ lấy chính mô hình `GPTMini` vừa nạp, và cho nó học một **tập dữ liệu Hỏi – Đáp nhỏ (SFT dataset)** về các nhân vật và nội dung Truyện Kiều.
+
+Điểm kỳ diệu là: **cấu trúc code của mô hình không đổi một dòng nào**! Ta chỉ đổi tài liệu học từ *"thơ thuần túy"* sang *"các đoạn hội thoại mẫu `Hỏi: ... \nĐáp: ...`"*.
+
+%% code
+# 📋 Tạo bộ dữ liệu SFT (Hỏi - Đáp mẫu về Truyện Kiều)
+qa_pairs = [
+    ("Hỏi: Truyện Kiều của ai?\n", "Đáp: Truyện Kiều của đại thi hào Nguyễn Du.\n"),
+    ("Hỏi: Tác giả Truyện Kiều là ai?\n", "Đáp: Tác giả là Nguyễn Du, bậc thầy thơ lục bát.\n"),
+    ("Hỏi: Thúy Kiều là ai?\n", "Đáp: Thúy Kiều là thiếu nữ tài sắc vẹn toàn nhưng bạc mệnh.\n"),
+    ("Hỏi: Thúy Vân là ai?\n", "Đáp: Thúy Vân là em gái Thúy Kiều, vẻ đẹp đoan trang phúc hậu.\n"),
+    ("Hỏi: Kim Trọng là ai?\n", "Đáp: Kim Trọng là chàng văn nhân tài mạo, người yêu đầu của Kiều.\n"),
+    ("Hỏi: Từ Hải là ai?\n", "Đáp: Từ Hải là anh hùng đội trời đạp đất, giúp Kiều báo ân báo oán.\n"),
+    ("Hỏi: Hoạn Thư là ai?\n", "Đáp: Hoạn Thư là người vợ ghen tuông sâu sắc và khôn ngoan.\n"),
+    ("Hỏi: Sở Khanh là ai?\n", "Đáp: Sở Khanh là kẻ lừa gạt, rủ Kiều chạy trốn rồi bỏ rơi nàng.\n"),
+    ("Hỏi: Truyện Kiều viết thể thơ gì?\n", "Đáp: Truyện Kiều viết bằng thể thơ lục bát truyền thống.\n"),
+    ("Hỏi: Hãy đọc một câu thơ Kiều.\n", "Đáp: Trăm năm trong cõi người ta, chữ tài chữ mệnh khéo là ghét nhau.\n"),
+]
+sft_text = "".join(q + a + "\n" for q, a in qa_pairs) * 40
+sft_data = torch.tensor([stoi[c] for c in sft_text if c in stoi], dtype=torch.long)
+print(f"✅ Đã chuẩn bị dữ liệu SFT gồm {len(qa_pairs)} mẫu Hỏi-Đáp ({len(sft_data):,} ký tự).")
+print("Ví dụ 2 mẫu đầu:\n" + "".join(q + a for q, a in qa_pairs[:2]))
+
+%% code
+# 👩‍🏫 Tinh chỉnh (Fine-tune / SFT) bản sao của GPTMini trong 300 bước (chỉ mất ~15 giây!)
+torch.manual_seed(1337)
+chat_model = copy.deepcopy(model).to(device)                # tạo bản sao để giữ nguyên model thơ gốc
+sft_opt = torch.optim.AdamW(chat_model.parameters(), lr=5e-4)
+
+sft_block = min(64, block_size)
+for step in range(1, 301):
+    ix = torch.randint(len(sft_data) - sft_block - 1, (32,))
+    xb = torch.stack([sft_data[i:i+sft_block] for i in ix]).to(device)
+    yb = torch.stack([sft_data[i+1:i+sft_block+1] for i in ix]).to(device)
+    _, loss = chat_model(xb, yb)
+    sft_opt.zero_grad(set_to_none=True); loss.backward(); sft_opt.step()
+    if step % 100 == 0:
+        print(f"Bước SFT {step:3d}/300 | loss hội thoại: {loss.item():.3f}")
+print("🎉 Đã hoàn tất SFT! GPTMini giờ đã học xong khuôn mẫu Hỏi -> Đáp!")
+
+%% code
+# 🤖 Kiểm tra kết quả: Hỏi lại đúng các câu hỏi lúc nãy!
+def ask_kieu_bot(bot, user_question, temp=0.3):
+    prompt = f"Hỏi: {user_question.strip()}\nĐáp: "
+    clean_p = "".join(c for c in prompt if c in stoi)
+    idx = torch.tensor([encode(clean_p)], dtype=torch.long, device=device)
+    out = decode(bot.generate(idx, max_new_tokens=90, temperature=temp, top_k=5)[0].tolist())
+    ans_Line = out[len(clean_p):].split("\n")[0]            # dừng lại khi hết câu trả lời (gặp dấu xuống dòng)
+    return ans_Line
+
+for q_test in ["Thúy Kiều là ai?", "Từ Hải là ai?", "Truyện Kiều của ai?", "Hãy đọc một câu thơ Kiều."]:
+    print(f"🙋 Bạn hỏi : {q_test}")
+    print(f"🤖 Bot đáp : {ask_kieu_bot(chat_model, q_test)}\n")
+
+%% md
+### 👀 Bạn vừa thấy gì?
+- Cùng một kiến trúc `GPTMini` đó, chỉ sau **300 bước tinh chỉnh (SFT)** trên các mẫu hội thoại, mô hình đã hiểu rằng sau chữ `"Hỏi: ... \nĐáp: "` thì phải đưa ra **câu trả lời ngắn gọn rồi dừng lại ở dấu xuống dòng `\n`**!
+- Đây chính là nguyên lý cốt lõi đằng sau bước chuyển mình từ **GPT-3 (Base model)** sang **ChatGPT (Instruct / Chat model)**.
+
+> 🔍 **Dành cho bạn tò mò:** Trong thực tế, khi bạn chat với ChatGPT, giao diện web âm thầm bọc lời bạn gõ vào những thẻ đặc biệt kiểu như `<|user|> Câu hỏi của bạn <|assistant|>` – hoàn toàn tương tự chữ `"Hỏi: ... \nĐáp: "` mà chúng ta vừa làm!
+
+%% md
+## 🧪 5. Thử nghiệm: Trò chuyện với `ChatKiều-Mini` & Quan sát "Ảo giác AI"
+
+Hãy thử đặt câu hỏi cho `ChatKiều-Mini` bằng ô bên dưới!
+- Trước hết, hãy chọn một câu hỏi **có trong kiến thức** của bot.
+- Sau đó, hãy thử gõ một câu hỏi **ngoài kiến thức** vào ô `cau_hoi_tu_do` (ví dụ: *"Ai là người chế tạo tên lửa?"* hoặc *"Thời tiết hôm nay thế nào?"*) và xem điều gì xảy ra!
+
+%% code
+cau_hoi_goi_y = "Kim Trọng là ai?"  # @param ["Thúy Kiều là ai?", "Thúy Vân là ai?", "Kim Trọng là ai?", "Từ Hải là ai?", "Hoạn Thư là ai?", "Sở Khanh là ai?", "Truyện Kiều viết thể thơ gì?", "Hãy đọc một câu thơ Kiều."]
+cau_hoi_tu_do = ""                  # @param {type:"string"}
+do_sang_tao   = 0.3                 # @param {type:"slider", min:0.1, max:1.2, step:0.1}
+
+final_q = cau_hoi_tu_do.strip() if cau_hoi_tu_do.strip() else cau_hoi_goi_y
+print(f"🙋 Câu hỏi : {final_q}")
+print(f"🤖 Trả lời: {ask_kieu_bot(chat_model, final_q, temp=do_sang_tao)}")
+
+%% md
+### ⚠️ Hiện tượng "Ảo giác" (Hallucination) – Tại sao AI đôi khi bịa chuyện rất tự tin?
+
+Khi bạn hỏi một câu nằm ngoài những gì `ChatKiều-Mini` được học, nó vẫn **ghép các chữ nghe rất xuôi tai** để trả lời (ví dụ trộn lẫn Nguyễn Du với Thúy Kiều).
+
+> ⚠️ **Lưu ý quan trọng cho người dùng AI:**
+> Bản chất của mọi mô hình GPT (kể cả ChatGPT hay Gemini) vẫn là **bốc thăm chữ tiếp theo có xác suất hợp lý nhất**. Khi không biết sự thật, nó dễ sinh ra câu văn *nghe rất thuyết phục nhưng sai thông tin* – giới chuyên môn gọi là **Hallucination (Ảo giác)**.
+>
+> **3 nguyên tắc vàng khi dùng AI trong công việc:**
+> 1. **Đưa ngữ cảnh rõ ràng vào câu lệnh (Prompt)**: Như bạn thấy ở bài 05–06, `Attention` làm việc dựa trên các chữ đứng trước. Bạn cung cấp tài liệu/bối cảnh càng cụ thể trong câu hỏi, các "thám tử Attention" càng lấy được thông tin chuẩn!
+> 2. **Chia việc lớn thành từng bước nhỏ**: Giúp mô hình tự tạo ra chuỗi ngữ cảnh trung gian đúng đắn trước khi chốt đáp án cuối.
+> 3. **Luôn kiểm chứng (Fact-check)**: Với số liệu, trích dẫn pháp lý, y tế, tài chính – hãy dùng AI để nháp và tóm tắt, nhưng con người là người duyệt cuối cùng.
+
+%% md
+## 6. Bức tranh toàn cảnh: Từ `GPTMini` của bạn đến GPT-4 🌍
+
+Bạn có biết không? Mô hình `GPTMini` bạn vừa tự tay xây dựng có **cấu trúc toán học bên trong giống tới 95%** so với các mô hình ngôn ngữ lớn (LLM) hàng đầu thế giới! Khác biệt lớn nhất nằm ở **quy mô (Scale)**:
+
+| Đặc điểm | `GPTMini` (Của bạn!) | GPT-2 (2019) | GPT-3 (2020) | GPT-4 / LLM hiện đại |
+|---|---|---|---|---|
+| **Đơn vị cắt chữ (Token)** | Từng ký tự (~126) | Mảnh từ (~50.257) | Mảnh từ (~50.257) | Mảnh từ (~100.000+) |
+| **Độ dài ngữ cảnh (`block_size`)** | 128 ký tự | 1.024 tokens | 2.048 tokens | 128.000+ tokens |
+| **Số tầng (`n_layer`)** | 4 tầng | 12 – 48 tầng | 96 tầng | Hàng trăm tầng (MoE) |
+| **Tổng số núm vặn (Tham số)** | **~1,8 triệu** | 1,5 tỷ | 175 tỷ | Hàng trăm tỷ – nghìn tỷ |
+| **Dữ liệu học** | Truyện Kiều (~104 KB) | ~40 GB văn bản | ~570 GB văn bản | Hàng chục TB đa phương tiện |
+| **Thời gian huấn luyện** | **5 phút (1 GPU T4)** | Vài ngày (nhiều GPU) | Vài tuần (hàng nghìn GPU) | Hàng tháng (siêu cụm GPU/TPU) |
+
+%% md
+## 🛠 Dự án nhỏ cuối khóa: Dạy `ChatKiều-Mini` câu trả lời của riêng bạn!
+
+Hãy tự tay thêm **1 câu hỏi và 1 câu trả lời mới** do chính bạn sáng tác vào ô bên dưới (ví dụ dạy bot giới thiệu tên của bạn, hoặc thêm một câu đố vui về Truyện Kiều), bấm ▶ để bot học thêm 80 bước rồi hỏi thử ngay!
+
+> 🏋️ **Bài tập:** Hãy điền `cau_hoi_moi` và `cau_tra_loi_moi` rồi chạy ô code để chứng kiến bot học kiến thức mới ngay lập tức!
+
+%% code
+cau_hoi_moi     = "Ai đã huấn luyện ra bạn?"  # @param {type:"string"}
+cau_tra_loi_moi = "Một học viên xuất sắc của khóa học Tự tay train GPT mini!"  # @param {type:"string"}
+
+custom_pair = f"Hỏi: {cau_hoi_moi.strip()}\nĐáp: {cau_tra_loi_moi.strip()}\n\n"
+custom_clean = "".join(c for c in custom_pair if c in stoi) * 30
+custom_tensor = torch.tensor(encode(custom_clean), dtype=torch.long)
+
+# Học bổ sung (Continual SFT) kết hợp dữ liệu cũ để không quên bài cũ
+mix_data = torch.cat([sft_data, custom_tensor])
+opt_custom = torch.optim.AdamW(chat_model.parameters(), lr=5e-4)
+for _ in range(80):
+    ix = torch.randint(len(mix_data) - sft_block - 1, (32,))
+    xb = torch.stack([mix_data[i:i+sft_block] for i in ix]).to(device)
+    yb = torch.stack([mix_data[i+1:i+sft_block+1] for i in ix]).to(device)
+    _, loss = chat_model(xb, yb)
+    opt_custom.zero_grad(set_to_none=True); loss.backward(); opt_custom.step()
+
+print("🙋 Bạn hỏi :", cau_hoi_moi)
+print("🤖 Bot đáp :", ask_kieu_bot(chat_model, cau_hoi_moi, temp=0.2))
+
+%% md
+## 🎓 Tổng kết toàn khóa học – Nhìn lại hành trình của bạn! 🎉
+
+Từ một người bắt đầu từ con số 0, bạn đã hoàn thành trọn vẹn 9 bài học và tự tay làm được những điều mà rất ít người dùng AI từng chạm tới:
+- **Bài 00 – 01:** Làm chủ Google Colab và các câu lệnh Python vừa đủ dùng.
+- **Bài 02:** Hiểu cách máy biến chữ thành số (**Tokenization** & cuốn từ điển `stoi`/`itos`).
+- **Bài 03:** Xây dựng mô hình đoán chữ đầu tiên (**Bigram** – người chỉ nhớ 1 chữ).
+- **Bài 04:** Hiểu cách máy tự học bằng điểm phạt (**Loss**) và dò dốc trong sương mù (**Gradient Descent**).
+- **Bài 05:** Vẽ được bản đồ ý nghĩa (**Embedding**) và mở rộng khe giấy ngữ cảnh (**Context & MLP**).
+- **Bài 06:** Khám phá trái tim của Transformer – cơ chế **Attention** (`Query`, `Key`, `Value`, mặt nạ tam giác, nhiều thám tử `MultiHeadAttention`).
+- **Bài 07:** Lắp ráp và huấn luyện **`GPTMini`** hoàn chỉnh, sáng tác thơ lục bát Nguyễn Du.
+- **Bài 08:** Hiểu rõ **`temperature`**, **`top_k`** và tự tay **SFT** biến mô hình đoán chữ thành **Chatbot Hỏi – Đáp**!
+
+Giờ đây, mỗi khi gõ câu lệnh vào ChatGPT, bạn không còn thấy một "hộp đen phép thuật" nữa – bạn nhìn thấu từng mảnh LEGO token, từng thám tử Attention đang quét qua câu hỏi của bạn, và từng vòng quay xác suất đang chọn ra câu trả lời.
+
+**Chúc mừng bạn đã tốt nghiệp khóa học "Tự tay train GPT mini – Hiểu ChatGPT từ con số 0"!** 🏆🌟

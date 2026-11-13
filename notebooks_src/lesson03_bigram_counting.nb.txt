@@ -1,0 +1,297 @@
+%% meta {"gpu": false, "title": "Bài 03 – Mô hình đoán chữ đơn giản nhất: Bigram"}
+%% md
+# 🎲 Bài 03 – Mô hình đoán chữ đơn giản nhất: Bigram
+
+Chào mừng bạn đến với Bài 03! Ở Bài 02, ta đã biến toàn bộ Truyện Kiều thành một dãy số. Hôm nay, chúng ta sẽ xây dựng **mô hình ngôn ngữ (Language Model) thực thụ đầu tiên** trên toàn bộ 3.254 câu thơ Kiều: mô hình **Bigram** (cặp 2 ký tự liên tiếp).
+
+## 🎯 Mục tiêu bài học
+- Hiểu mô hình **Bigram** là gì qua ẩn dụ *"người chỉ nhớ được 1 chữ vừa nghe"*.
+- Tự tay lập **bảng đếm `N`** (kích thước `vocab_size × vocab_size`) đếm mọi cặp ký tự đi liền nhau trong Truyện Kiều.
+- Chuyển bảng đếm thành **bảng xác suất `P`** và trực quan hóa bằng biểu đồ nhiệt (heatmap).
+- Dùng `torch.multinomial` để **sinh văn bản mới** từ bảng xác suất và trải nghiệm tham số **Temperature (độ sáng tạo)**.
+- Thấy rõ giới hạn của Bigram để hiểu vì sao ta cần mạng nơ-ron và GPT ở các bài sau.
+
+⏱ **Thời gian:** ~35 phút
+%% md
+## 🧭 Cách dùng notebook
+- Bấm **▶** bên trái mỗi ô code (hoặc nhấn **Shift + Enter**) từ trên xuống dưới.
+- Nhớ chạy ô tải Truyện Kiều và tạo Tokenizer ở Phần 1 trước khi xuống các phần sau nhé!
+%% md
+---
+# Phần 1. Chuẩn bị dữ liệu & Tokenizer chuẩn 📜
+
+Mỗi notebook trên Google Colab là một phiên làm việc độc lập, nên ta luôn bắt đầu bằng bước tải Truyện Kiều và khởi tạo bộ mã hóa `encode`/`decode` quen thuộc từ Bài 02.
+%% code
+# 📥 Tải Truyện Kiều về máy Colab (chỉ mất vài giây)
+import urllib.request, re, unicodedata, os
+
+URLS = [
+    "https://raw.githubusercontent.com/tiepvupsu/ebookMLCB/master/Chapters/01_Overview/11_featureengineering/TruyenKieu.txt",
+    "https://raw.githubusercontent.com/duyet/truyenkieu-word2vec/master/truyen_kieu_data.txt",
+]
+
+def load_truyen_kieu():
+    if os.path.exists("truyen_kieu.txt"):              # nếu bạn đã tự tải file lên Colab
+        raw = open("truyen_kieu.txt", encoding="utf-8").read()
+    else:
+        raw = None
+        for url in URLS:
+            try:
+                raw = urllib.request.urlopen(url, timeout=20).read().decode("utf-8")
+                break
+            except Exception as e:
+                print("⚠️ Không tải được từ", url, "→ thử nguồn khác...")
+        if raw is None:
+            raise RuntimeError("Không tải được dữ liệu. Hãy tải file data/truyen_kieu.txt của khóa học lên Colab (biểu tượng 📁 bên trái).")
+    raw = unicodedata.normalize("NFC", raw.replace("\ufeff", ""))
+    lines = [re.sub(r"^\d+\.\.\s*", "", l).strip() for l in raw.splitlines()]
+    return "\n".join(l for l in lines if l) + "\n"
+
+text = load_truyen_kieu()
+print(f"✅ Đã tải {len(text):,} ký tự, {text.count(chr(10)):,} câu thơ")
+print(text[:200])
+%% md
+### 👀 Bạn vừa thấy gì?
+- Văn bản Truyện Kiều đã sẵn sàng trong biến `text`. Bây giờ ta tạo bộ từ điển `stoi`, `itos` và tensor `data` như Bài 02:
+%% code
+import torch
+torch.manual_seed(1337)  # cố định ngẫu nhiên để kết quả luôn giống nhau
+
+chars = sorted(set(text))
+vocab_size = len(chars)
+stoi = {ch: i for i, ch in enumerate(chars)}   # chữ -> số
+itos = {i: ch for i, ch in enumerate(chars)}   # số -> chữ
+encode = lambda s: [stoi[c] for c in s]
+decode = lambda ids: "".join(itos[i] for i in ids)
+
+data = torch.tensor(encode(text), dtype=torch.long)
+n = int(0.9 * len(data))
+train_data, val_data = data[:n], data[n:]
+print(f"✅ Bộ từ vựng: {vocab_size} ký tự | Tập train: {len(train_data):,} token")
+%% md
+### 👀 Bạn vừa thấy gì?
+- Ta đã có `vocab_size` ký tự và tập huấn luyện `train_data` gồm hơn 93.000 con số.
+%% md
+---
+# Phần 2. Bigram là gì? Lập bảng đếm cặp ký tự 📊
+
+Từ **Bigram** ghép từ *Bi* (hai) + *gram* (chữ/ký tự): nghĩa là **một cặp 2 ký tự đứng sát nhau**.
+Ví dụ trong chữ `"Trăm"`, các cặp Bigram liên tiếp là: `('T', 'r')`, `('r', 'ă')`, `('ă', 'm')`.
+
+> 💡 **Ẩn dụ:** Mô hình **Bigram** giống như **một người chỉ nhớ được đúng 1 chữ vừa nghe**. Khi bạn hỏi *"Chữ tiếp theo là gì?"*, người đó chỉ nhìn vào **1 ký tự cuối cùng** hiện tại, tra xem trong Truyện Kiều sau ký tự đó thường là ký tự nào, rồi đoán!
+
+Để làm việc đó, ta tạo một **bảng đếm 2 chiều `N`** có `vocab_size` hàng và `vocab_size` cột:
+- **Hàng `a`**: ký tự đang đứng trước.
+- **Cột `b`**: ký tự đi ngay sau.
+- **Ô `N[a, b]`**: số lần cặp `(a, b)` xuất hiện cạnh nhau trong tập `train_data`.
+%% code
+# Tạo bảng đếm N kích thước (vocab_size x vocab_size), ban đầu toàn số 0
+N = torch.zeros((vocab_size, vocab_size), dtype=torch.int32)
+
+# Lấy mọi cặp ký tự đứng liền nhau: (ký tự thứ i, ký tự thứ i+1)
+ky_tu_truoc = train_data[:-1]
+ky_tu_sau   = train_data[1:]
+
+# Đếm tần suất xuất hiện của từng cặp
+for a, b in zip(ky_tu_truoc.tolist(), ky_tu_sau.tolist()):
+    N[a, b] += 1
+
+print("Kích thước bảng đếm N:", N.shape)
+print("Tổng số cặp đã đếm   :", int(N.sum()))
+%% md
+### 👀 Bạn vừa thấy gì?
+- Bảng `N` có kích thước `vocab_size × vocab_size` (khoảng 126 × 126 ≈ 15.800 ô).
+- Chỉ mất chưa tới 1 giây, máy đã đọc hết hơn 93.000 cặp ký tự liên tiếp trong Truyện Kiều và điền xong toàn bộ bảng đếm!
+
+Hãy thử tra bảng `N` xem sau chữ `'t'` hay chữ `'n'`, những ký tự nào xuất hiện nhiều nhất:
+%% code
+def xem_top_tiep_theo(ky_tu, top_k=5):
+    id_truoc = stoi[ky_tu]
+    so_lan = N[id_truoc]  # lấy toàn bộ hàng của ký tự đó
+    diem_cao, vi_tri = torch.topk(so_lan, k=top_k)
+    print(f"🔎 Sau ký tự {repr(ky_tu)} (xuất hiện {int(so_lan.sum())} lần), top {top_k} ký tự theo sau là:")
+    for d, idx in zip(diem_cao.tolist(), vi_tri.tolist()):
+        print(f"   --> {repr(itos[idx]):6s} : {d:4d} lần")
+
+xem_top_tiep_theo("t")
+xem_top_tiep_theo("q")
+%% md
+### 👀 Bạn vừa thấy gì?
+- Sau chữ `'t'`, ký tự theo sau nhiều nhất là `'h'` (tạo thành `"th"` trong *thương, thân, thấy...*) và `'r'` (tạo thành `"tr"` trong *trăm, trời, trong...*).
+- Đặc biệt, sau chữ `'q'`, gần như **100% là chữ `'u'`** (vì trong tiếng Việt, chữ `q` luôn đi kèm chữ `u` như *qua, quê, quân*)! Máy đã tự phát hiện ra quy luật chính tả tiếng Việt chỉ bằng việc đếm!
+%% md
+---
+# Phần 3. Từ Bảng đếm `N` sang Bảng xác suất `P` 🎯
+
+Đếm số lần giúp ta biết nhiều hay ít, nhưng để máy "tung xúc xắc" chọn chữ tiếp theo, ta cần đổi số lần thành **xác suất (tỷ lệ phần trăm)** sao cho tổng mỗi hàng bằng `1.0` (tức 100%).
+
+> 💡 **Ẩn dụ:** Nếu sau chữ `'q'`, chữ `'u'` xuất hiện 99 lần và dấu cách xuất hiện 1 lần (tổng 100 lần), thì xác suất chọn `'u'` là `99 / 100 = 0.99` (99%).
+
+> ⚠️ **Lưu ý nhỏ (Làm mịn / Smoothing):** Để tránh trường hợp một ký tự cực hiếm có tổng hàng bằng 0 (gây lỗi chia cho 0), ta cộng thêm `1` vào mọi ô `(N + 1)` trước khi chia. Mẹo nhỏ này gọi là **Laplace smoothing**.
+%% code
+# Cộng 1 để làm mịn, đổi sang số thực (float) rồi chia mỗi hàng cho tổng của hàng đó
+P = (N + 1).float()
+P = P / P.sum(dim=1, keepdim=True)
+
+# Kiểm tra thử hàng của chữ 't'
+id_t = stoi["t"]
+print("Tổng xác suất của hàng 't':", round(P[id_t].sum().item(), 4))
+print("Xác suất chữ 'h' đi sau 't':", f"{P[id_t, stoi['h']].item()*100:.1f}%")
+print("Xác suất chữ 'r' đi sau 't':", f"{P[id_t, stoi['r']].item()*100:.1f}%")
+%% md
+### 👀 Bạn vừa thấy gì?
+- Tổng xác suất trên hàng `'t'` bằng đúng `1.0` (100%).
+- Giờ đây mỗi hàng `P[a]` là một **bánh xe quay thưởng** cho biết xác suất của mọi ký tự tiếp theo khi đang đứng ở ký tự `a`.
+
+Hãy vẽ biểu đồ nhiệt (**Heatmap**) cho 15 ký tự phổ biến nhất để tận mắt nhìn thấy "bộ não" của mô hình Bigram!
+%% code
+import matplotlib.pyplot as plt
+
+# Chọn 15 ký tự quen thuộc để vẽ cho dễ nhìn
+mau_ky_tu = list(" aăâeêioôơuưnhgtrc")[:15]
+ids = [stoi[c] for c in mau_ky_tu]
+bang_con = N[ids][:, ids].numpy()
+
+plt.figure(figsize=(7, 6))
+plt.imshow(bang_con, cmap="Blues")
+plt.xticks(range(len(mau_ky_tu)), [repr(c) for c in mau_ky_tu], rotation=45)
+plt.yticks(range(len(mau_ky_tu)), [repr(c) for c in mau_ky_tu])
+plt.title("Biểu đồ nhiệt: Tần suất cặp ký tự (Hàng = trước, Cột = sau)")
+plt.colorbar(label="Số lần xuất hiện")
+plt.tight_layout()
+plt.show()
+%% md
+### 👀 Bạn vừa thấy gì?
+- Ô nào càng đậm màu xanh tức là cặp ký tự đó đi liền với nhau càng nhiều (ví dụ hàng `'n'` gặp cột `'g'`, hàng `'t'` gặp cột `'h'`, hoặc các chữ cái cuối từ đi liền với khoảng trắng `' '`).
+- Những ô màu trắng nhạt (gần bằng 0) là những cặp không bao giờ đi cạnh nhau trong tiếng Việt (như `'g'` đi sau `'c'`).
+%% md
+---
+# Phần 4. Cho máy "làm thơ" bằng `torch.multinomial` ✍️
+
+Đã có bảng xác suất `P`, làm sao để máy sinh ra đoạn thơ mới?
+Tại mỗi bước:
+1. Nhìn ký tự hiện tại `idx` → lấy hàng xác suất `P[idx]`.
+2. Quay bánh xe may mắn theo đúng tỷ lệ xác suất đó bằng hàm **`torch.multinomial`** để rút ra 1 ký tự tiếp theo.
+3. Ghi ký tự vừa rút được vào giấy, rồi dùng chính nó làm ký tự hiện tại để đoán tiếp!
+%% code
+def sinh_van_ban_bigram(ky_tu_dau="T", so_ky_tu=200, seed=1337):
+    torch.manual_seed(seed)
+    idx = stoi[ky_tu_dau]
+    ket_qua = [idx]
+    for _ in range(so_ky_tu):
+        xac_suat = P[idx]  # lấy phân bố xác suất của ký tự hiện tại
+        # Quay xúc xắc có trọng số để chọn 1 ký tự tiếp theo
+        idx = torch.multinomial(xac_suat, num_samples=1).item()
+        ket_qua.append(idx)
+    return decode(ket_qua)
+
+print("📜 Thơ do mô hình Bigram sáng tác:")
+print("-" * 50)
+print(sinh_van_ban_bigram("T", so_ky_tu=220))
+%% md
+### 👀 Bạn vừa thấy gì?
+- Thật thú vị! Dù chỉ là một bảng đếm đơn giản, máy đã biết:
+  - Ghép các chữ cái thành những âm tiết trông rất giống tiếng Việt (*"Trăm", "ngư", "thương", "chẳng"...*).
+  - Tự động đặt dấu cách giữa các từ và tự xuống dòng thành từng câu!
+- **Nhưng tại sao đọc lên lại vô nghĩa?** Vì Bigram là **"người chỉ nhớ được 1 ký tự vừa nghe"**! Khi vừa viết xong chữ `'a'`, nó quên sạch trước chữ `'a'` là chữ gì, nên mỗi âm tiết bị chắp vá ngẫu nhiên.
+%% md
+---
+# Phần 5. Temperature – Độ liều lĩnh / sáng tạo khi chọn chữ 🌡️
+
+Khi dùng ChatGPT hoặc các công cụ AI, bạn sẽ hay gặp thanh trượt **Temperature (nhiệt độ)**:
+- **Temperature thấp (`0.1` – `0.5`)**: Máy cực kỳ **an toàn, bảo thủ** – hầu như chỉ chọn những chữ có xác suất cao nhất.
+- **Temperature = `1.0`**: Giữ nguyên xác suất gốc trong bảng.
+- **Temperature cao (`1.5` – `2.0`)**: Máy **liều lĩnh, phóng khoáng** – san phẳng sự chênh lệch để các chữ hiếm cũng có cơ hội được chọn (nhưng cao quá sẽ nói nhảm!).
+
+> 💡 **Ẩn dụ:** **Temperature** giống như **độ liều lĩnh khi gọi món ở nhà hàng**: nhiệt độ thấp là lúc nào cũng gọi đúng 1 món quen thuộc nhất; nhiệt độ cao là nhắm mắt chỉ đại một món lạ chưa từng thử!
+
+> 🔍 **Dành cho bạn tò mò:** Về toán học, trước khi chuẩn hóa xác suất, người ta lấy điểm độ ưu tiên chia cho `temperature` (hoặc tương đương là lấy lũy thừa `P ** (1.0 / temperature)` rồi chia lại cho tổng). Khi `temperature` nhỏ hơn 1, số mũ lớn hơn 1 làm phương án cao vọt lên hẳn so với phương án thấp!
+%% code
+def sinh_voi_temperature(ky_tu_dau="T", so_ky_tu=120, temperature=1.0):
+    torch.manual_seed(42)
+    idx = stoi[ky_tu_dau]
+    ket_qua = [idx]
+    for _ in range(so_ky_tu):
+        # Điều chỉnh độ nhọn của phân bố xác suất theo temperature
+        p_dieu_chinh = P[idx] ** (1.0 / temperature)
+        p_dieu_chinh = p_dieu_chinh / p_dieu_chinh.sum()
+        idx = torch.multinomial(p_dieu_chinh, num_samples=1).item()
+        ket_qua.append(idx)
+    return decode(ket_qua)
+
+for temp in [0.2, 1.0, 2.0]:
+    print(f"🌡️ Temperature = {temp}:")
+    print(sinh_voi_temperature("T", so_ky_tu=100, temperature=temp))
+    print("-" * 50)
+%% md
+### 👀 Bạn vừa thấy gì?
+- Ở **`Temperature = 0.2`**: Các từ quen thuộc lặp đi lặp lại rất an toàn (*"người người", "trông trong..."*).
+- Ở **`Temperature = 1.0`**: Tự nhiên và đa dạng hơn.
+- Ở **`Temperature = 2.0`**: Máy quá "liều lĩnh", chọn cả những chữ cái hiếm khi đứng cạnh nhau nên tạo ra nhiều từ sai chính tả!
+%% md
+---
+## 🧪 Thử nghiệm: Chỉnh Temperature và Ký tự mở đầu
+
+Hãy dùng thanh trượt bên phải để thử đóng vai "nhà điều chỉnh AI": đổi ký tự bắt đầu và kéo thanh `temperature` xem văn bản biến đổi ra sao!
+%% code
+ky_tu_bat_dau = "N"  # @param ["T", "N", "C", "M", "L", "Đ", "H"]
+temperature = 0.8    # @param {type:"slider", min:0.1, max:2.0, step:0.1}
+so_ky_tu_sinh = 180  # @param {type:"slider", min:50, max:400, step:10}
+
+print(f"🎋 Văn bản sinh ra (bắt đầu bằng '{ky_tu_bat_dau}', temperature={temperature}):\n")
+print(sinh_voi_temperature(ky_tu_bat_dau, so_ky_tu=so_ky_tu_sinh, temperature=temperature))
+%% md
+### 👀 Bạn vừa thấy gì?
+- Khoảng `temperature` từ `0.7` đến `0.9` thường tạo ra các âm tiết giống tiếng Việt nhất mà không bị lặp nhàm chán. Đây cũng chính là mức mặc định mà ChatGPT thường dùng!
+%% md
+---
+# 🛠 Dự án nhỏ: "So sánh Bigram Ký tự vs Bigram Từ"
+
+Bạn có thắc mắc: *"Tại sao Bigram ký tự lại ghép ra những từ vô nghĩa? Nếu ta áp dụng Bigram cho **từng từ** (nhớ 1 từ vừa đọc để đoán từ tiếp theo, giống Bài 00 nhưng trên toàn bộ Truyện Kiều) thì thơ có hay hơn không?"*
+Hãy chạy ô code dưới để tự kiểm chứng!
+%% code
+import random
+random.seed(1337)
+
+# Tách toàn bộ Truyện Kiều thành danh sách các từ (giữ cả dấu xuống dòng bằng cách tách theo dòng)
+cac_tu_kieu = text.replace("\n", " \n ").split(" ")
+cac_tu_kieu = [t for t in cac_tu_kieu if t != ""]
+
+# Lập sổ gợi ý từ -> danh sách các từ theo sau trên toàn bộ Truyện Kiều
+so_bigram_tu = {}
+for t1, t2 in zip(cac_tu_kieu[:-1], cac_tu_kieu[1:]):
+    so_bigram_tu.setdefault(t1, []).append(t2)
+
+# Sinh thử 40 từ bắt đầu từ chữ "Trăm"
+tu_hien_tai = "Trăm"
+bai_tho = [tu_hien_tai]
+for _ in range(40):
+    tu_hien_tai = random.choice(so_bigram_tu[tu_hien_tai])
+    bai_tho.append(tu_hien_tai)
+
+print("📜 Thơ sinh bằng Bigram TỪ trên toàn bộ Truyện Kiều:\n")
+print(" ".join(bai_tho).replace(" \n ", "\n"))
+%% md
+### 👀 Bạn vừa thấy gì?
+- Khi đếm theo **từ**, mỗi từ sinh ra đều đúng chính tả 100% và nối với nhau nghe rất "kêu"!
+- **Vậy tại sao ta không dừng ở bảng đếm này mà phải học tiếp sang Mạng Nơ-ron và Transformer?**
+  Hãy nghĩ xem: nếu muốn máy nhìn lại **8 ký tự** (hoặc **128 ký tự** để nhớ được vần lục bát của câu trước) rồi mới đoán:
+  - Nhìn 1 ký tự: bảng đếm có $126^2 \approx 15.800$ ô.
+  - Nhìn 2 ký tự: bảng đếm có $126^3 \approx 2.000.000$ ô.
+  - Nhìn 10 ký tự: bảng đếm cần $126^{11}$ ô – **nhiều hơn tổng số nguyên tử trong vũ trụ!**
+- Vì bảng đếm bị **"bùng nổ kích thước"** khi nhìn xa, con người buộc phải phát minh ra **Mạng Nơ-ron (Neural Network)** và **Transformer**!
+
+> 🏋️ **Bài tập:**
+> 1. Dùng hàm `xem_top_tiep_theo("n", top_k=5)` ở Phần 2 để xem sau chữ `'n'` trong Truyện Kiều là những ký tự nào nhiều nhất.
+> 2. Ở ô code Bigram Từ bên trên, hãy đổi `tu_hien_tai = "Trăm"` thành `"Nàng"` hoặc `"Kiều"` rồi chạy lại xem máy làm thơ về nàng Kiều như thế nào!
+%% md
+---
+## ✅ Tóm tắt
+- **Bigram** là mô hình ngôn ngữ đơn giản nhất: *"người chỉ nhớ được 1 chữ vừa nghe"* để đoán chữ tiếp theo.
+- Ta xây dựng Bigram bằng cách lập **bảng đếm `N`** kích thước `vocab_size × vocab_size`, sau đó chia cho tổng hàng để được **bảng xác suất `P`**.
+- Hàm **`torch.multinomial`** giúp lấy mẫu ngẫu nhiên theo xác suất để sinh văn bản mới.
+- **Temperature** điều chỉnh độ "liều lĩnh/sáng tạo" khi chọn chữ: thấp = an toàn, cao = phóng khoáng.
+- Bảng đếm không thể mở rộng để nhìn ngữ cảnh dài (như 128 ký tự) vì số ô tăng theo cấp số nhân → cần **máy tự học bằng mạng nơ-ron**.
+
+## ➡️ Bài tiếp theo
+**Bài 04 – Máy học như thế nào? (Loss & Gradient Descent)**: Làm sao để **không cần đếm thủ công**, mà cho máy bắt đầu từ một bảng số hoàn toàn ngẫu nhiên, tự chấm **điểm phạt (Loss)** và tự vặn các núm điều chỉnh (**Gradient Descent**) để học ra quy luật Truyện Kiều? Đó chính là cốt lõi của mọi mô hình AI hiện đại! Hẹn gặp bạn ở Bài 04! 👋

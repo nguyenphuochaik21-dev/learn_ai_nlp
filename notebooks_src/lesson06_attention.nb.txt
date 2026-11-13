@@ -1,0 +1,393 @@
+%% meta {"gpu": true, "title": "Bài 06 – Attention – Trái tim của Transformer"}
+%% md
+# Bài 06 – Attention – Trái tim của Transformer 🔦
+
+Ở bài 05, mô hình MLP nhìn được 8 chữ nhưng lại đối xử cứng nhắc với mọi vị trí. Hôm nay, mình sẽ khám phá **Attention (Cơ chế chú ý)** – phát minh năm 2017 đã khai sinh ra kiến trúc **Transformer** và toàn bộ thế hệ AI như ChatGPT.
+
+### 🎯 Mục tiêu bài học
+- Hiểu ý tưởng cốt lõi của **Attention**: *"Đọc đến chữ này, mình nên chú ý vào những chữ nào phía trước?"*
+- Hiểu **Causal Mask (Mặt nạ che tương lai)** – quy tắc "không được nhìn trộm đáp án" bằng ma trận tam giác.
+- Nắm vững bộ ba **Query (Câu hỏi) – Key (Nhãn gáy sách) – Value (Nội dung sách)** qua ẩn dụ thư viện.
+- Tự lắp ráp lớp `Head` (1 thám tử) và `MultiHeadAttention` (nhiều thám tử), train trên Truyện Kiều và **vẽ bản đồ nhiệt (heatmap)** xem mô hình chú ý vào đâu trên câu *"Trăm năm trong cõi người ta"*.
+
+⏱ **Thời gian:** ~60 phút
+
+%% md
+## 🧭 Cách dùng notebook
+- Bấm nút ▶ bên trái mỗi ô code (hoặc nhấn **Shift + Enter**) để chạy từng ô từ trên xuống dưới.
+- Nên bật **GPU** để train nhanh: **Runtime / Thời gian chạy → Change runtime type / Thay đổi loại thời gian chạy → T4 GPU**.
+- Các ô có thanh trượt 🎚️ là **ô thử nghiệm**: bạn chỉnh số rồi bấm ▶ chạy lại để xem kết quả đổi ngay.
+
+%% md
+## ⚙️ Chuẩn bị (tải Truyện Kiều & công cụ cơ bản)
+
+Ba ô dưới đây tải lại Truyện Kiều, tạo bộ cắt chữ (tokenizer) và các hàm lấy dữ liệu chuẩn từ bài trước để notebook này chạy độc lập.
+
+%% code
+# 📥 Tải Truyện Kiều về máy Colab (chỉ mất vài giây)
+import urllib.request, re, unicodedata, os
+
+URLS = [
+    "https://raw.githubusercontent.com/tiepvupsu/ebookMLCB/master/Chapters/01_Overview/11_featureengineering/TruyenKieu.txt",
+    "https://raw.githubusercontent.com/duyet/truyenkieu-word2vec/master/truyen_kieu_data.txt",
+]
+
+def load_truyen_kieu():
+    if os.path.exists("truyen_kieu.txt"):              # nếu bạn đã tự tải file lên Colab
+        raw = open("truyen_kieu.txt", encoding="utf-8").read()
+    else:
+        raw = None
+        for url in URLS:
+            try:
+                raw = urllib.request.urlopen(url, timeout=20).read().decode("utf-8")
+                break
+            except Exception as e:
+                print("⚠️ Không tải được từ", url, "→ thử nguồn khác...")
+        if raw is None:
+            raise RuntimeError("Không tải được dữ liệu. Hãy tải file data/truyen_kieu.txt của khóa học lên Colab (biểu tượng 📁 bên trái).")
+    raw = unicodedata.normalize("NFC", raw.replace("\ufeff", ""))
+    lines = [re.sub(r"^\d+\.\.\s*", "", l).strip() for l in raw.splitlines()]
+    return "\n".join(l for l in lines if l) + "\n"
+
+text = load_truyen_kieu()
+print(f"✅ Đã tải {len(text):,} ký tự, {text.count(chr(10)):,} câu thơ")
+print(text[:200])
+
+%% code
+# 🔤 Tokenizer (character-level) + chia dữ liệu train/val + chọn GPU/CPU
+import time, math
+import numpy as np
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+import matplotlib.pyplot as plt
+
+torch.manual_seed(1337)
+
+chars = sorted(set(text))
+vocab_size = len(chars)
+stoi = {ch: i for i, ch in enumerate(chars)}   # chữ -> số
+itos = {i: ch for i, ch in enumerate(chars)}   # số -> chữ
+encode = lambda s: [stoi[c] for c in s]
+decode = lambda ids: "".join(itos[i] for i in ids)
+
+data = torch.tensor(encode(text), dtype=torch.long)
+n = int(0.9 * len(data))
+train_data, val_data = data[:n], data[n:]
+
+device = "cuda" if torch.cuda.is_available() else "cpu"
+if device == "cuda":
+    print("🚀 Đang dùng GPU:", torch.cuda.get_device_name(0))
+else:
+    print("🐢 Đang chạy bằng CPU. Muốn nhanh hơn: Runtime → Change runtime type → T4 GPU")
+
+%% code
+# 🧰 Hàm lấy batch, chấm điểm (estimate_loss), train và sinh thơ
+batch_size = 32
+block_size = 32
+
+def get_batch(split):
+    d = train_data if split == "train" else val_data
+    ix = torch.randint(len(d) - block_size, (batch_size,))
+    x = torch.stack([d[i:i+block_size] for i in ix])
+    y = torch.stack([d[i+1:i+block_size+1] for i in ix])
+    return x.to(device), y.to(device)
+
+@torch.no_grad()
+def estimate_loss(model, iters=50):
+    model.eval()
+    out = {s: torch.tensor([model(*get_batch(s))[1].item() for _ in range(iters)]).mean().item() for s in ["train", "val"]}
+    model.train()
+    return out
+
+def train(model, steps=2500, lr=1e-3, print_every=500):
+    opt = torch.optim.AdamW(model.parameters(), lr=lr)
+    t0 = time.time()
+    for step in range(steps + 1):
+        if step % print_every == 0 or step == steps:
+            l = estimate_loss(model)
+            print(f"Bước {step:4d} | loss train {l['train']:.3f} | loss val {l['val']:.3f} | {time.time()-t0:4.0f}s")
+        if step < steps:
+            _, loss = model(*get_batch("train"))
+            opt.zero_grad(set_to_none=True); loss.backward(); opt.step()
+    return l
+print("✅ Công cụ đã sẵn sàng!")
+
+%% md
+## 1. Mặt nạ che tương lai (Causal Mask) – Không nhìn trộm đáp án 🙈
+
+Khi đọc một câu thơ để tập đoán chữ tiếp theo, chữ ở vị trí thứ 4 chỉ được phép nhìn các chữ ở vị trí **1, 2, 3, 4** (quá khứ và hiện tại), tuyệt đối **không được nhìn vị trí 5, 6…** (tương lai).
+
+> 💡 **Ẩn dụ:** Giống như **làm bài thi có tấm bìa che phần đáp án phía sau**. Bạn đọc đến dòng nào thì chỉ kéo tấm bìa hở tới dòng đó; nếu nhìn trộm câu sau thì việc luyện tập mất hết tác dụng!
+
+Trong toán học, "tấm bìa che tương lai" này chính là một **ma trận tam giác dưới** (`torch.tril`): nửa dưới bên trái bằng 1 (được nhìn), nửa trên bên phải bằng 0 (bị che).
+
+%% code
+# 📐 Tạo mặt nạ tam giác cho 6 chữ đầu: "Trăm n"
+sample = "Trăm n"
+T = len(sample)
+tril = torch.tril(torch.ones(T, T))               # ma trận tam giác dưới: 1 = được nhìn, 0 = bị che
+print("Mặt nạ tam giác (1 = được phép nhìn, 0 = tương lai bị che):")
+print(tril.int())
+
+# Biến mặt nạ thành điểm trọng số chia đều bằng số âm vô cùng (-inf) + softmax
+wei = torch.zeros(T, T)                           # ban đầu mọi vị trí có điểm chú ý = 0
+wei = wei.masked_fill(tril == 0, float("-inf"))   # chỗ bị che nhận điểm -vô cùng
+wei = F.softmax(wei, dim=-1)                      # đổi điểm thành tỷ lệ % (tổng mỗi hàng = 1)
+print("\nSau khi qua Softmax (tỷ lệ chú ý của mỗi chữ vào các chữ đứng trước):")
+print(np.round(wei.numpy(), 2))
+
+%% md
+### 👀 Bạn vừa thấy gì?
+- Ở hàng thứ 1 (chữ `'T'`), nó chỉ nhìn thấy chính nó → tỷ lệ chú ý là `[1.0, 0, 0, 0, 0, 0]`.
+- Ở hàng thứ 3 (chữ `'ă'`), nó nhìn thấy 3 chữ đầu `'T'`, `'r'`, `'ă'` và chia đều sự chú ý: mỗi chữ `0.33` (tức 33%), còn các chữ tương lai phía sau đều bằng **`0.0`**.
+- **Mẹo `masked_fill(-inf)` rồi `softmax`**: vì $e^{-\infty} = 0$, bất kỳ vị trí nào bị gán `-inf` sau khi qua `softmax` sẽ biến thành **đúng bằng 0%**. Đây là mẹo chuẩn trong mọi mô hình GPT!
+
+%% md
+## 2. Query, Key, Value – Khi mỗi chữ vào thư viện tìm manh mối 📚
+
+Nếu chỉ chia đều sự chú ý (mỗi chữ phía trước đều quan trọng như nhau) thì giống như nghe một cuộc họp ồn ào mà ai nói mình cũng nghe bằng nhau. Con người thông minh hơn: **đọc đến chữ này, ta chọn lọc xem chữ nào phía trước đáng chú ý nhất**.
+
+> 💡 **Ẩn dụ:** Hãy tưởng tượng mỗi chữ khi xuất hiện sẽ bước vào một **thư viện** gồm các chữ đứng trước nó:
+> - **Query (Câu hỏi – $Q$)**: Chữ hiện tại cầm một tờ giấy ghi *"Tôi đang tìm thông tin kiểu này..."*.
+> - **Key (Nhãn gáy sách – $K$)**: Mỗi chữ phía trước dán một nhãn trên gáy sách *"Tôi có chứa thông tin kiểu này!"*.
+> - **Value (Nội dung sách – $V$)**: Khi **Câu hỏi ($Q$)** khớp với **Nhãn gáy sách ($K$)** nào, ta mở cuốn sách đó ra và đọc **Nội dung ($V$)** bên trong!
+
+Độ "khớp" giữa Câu hỏi và Nhãn gáy sách được tính cực kỳ đơn giản: **nhân hai dãy số với nhau rồi cộng lại** (gọi là *tích vô hướng*). Khớp nhiều → điểm cao → được chú ý nhiều!
+
+%% code
+# 🔎 Minh họa 1 bước Query - Key - Value trên câu "Trăm năm"
+torch.manual_seed(1337)
+phrase = "Trăm năm"
+T, n_embd, head_size = len(phrase), 16, 8
+
+emb_demo = nn.Embedding(vocab_size, n_embd)
+x_demo = emb_demo(torch.tensor([encode(phrase)]))   # (1, T, n_embd): tọa độ của 8 chữ
+
+# Ba tấm kính lọc để rút ra Query, Key, Value từ mỗi chữ
+key   = nn.Linear(n_embd, head_size, bias=False)
+query = nn.Linear(n_embd, head_size, bias=False)
+value = nn.Linear(n_embd, head_size, bias=False)
+
+k = key(x_demo)                                     # (1, T, head_size) - nhãn gáy sách
+q = query(x_demo)                                   # (1, T, head_size) - câu hỏi
+wei = (q @ k.transpose(-2, -1)) * (head_size ** -0.5)  # so khớp Q và K, chia căn(head_size) cho êm
+tril = torch.tril(torch.ones(T, T))
+wei = F.softmax(wei.masked_fill(tril == 0, float("-inf")), dim=-1)
+out = wei @ value(x_demo)                           # (1, T, head_size) - gom nội dung V theo tỷ lệ wei
+print("Kích thước bảng chú ý (wei):", tuple(wei.shape), "| Kích thước đầu ra (out):", tuple(out.shape))
+
+%% md
+### 👀 Bạn vừa thấy gì?
+- Từ tọa độ `x_demo` của mỗi chữ, mô hình dùng 3 lớp `Linear` (3 bộ núm vặn) để tạo ra `q` (câu hỏi), `k` (nhãn gáy sách) và `v` (nội dung).
+- Phép nhân `q @ k.transpose(-2, -1)` cho tất cả các chữ **hỏi – đáp cùng lúc**, tạo ra bảng điểm chú ý `wei` kích thước `8 × 8`.
+- Khác với phần 1 (mọi ô đều chia đều `0.33`), giờ đây mỗi chữ có **tỷ lệ chú ý khác nhau** tùy theo độ khớp giữa `q` và `k`!
+
+> 🔍 **Dành cho bạn tò mò:** Tại sao phải nhân với `head_size ** -0.5` (tức chia cho $\sqrt{d_k}$)? Vì khi dãy số dài, tổng tích của chúng dễ bị phình rất lớn, làm hàm `softmax` bị "cực đoan" (dồn 99.9% vào 1 chữ, các chữ khác = 0, khiến mô hình khó học). Chia cho $\sqrt{\text{head\_size}}$ giúp giữ các con số dịu lại!
+
+%% md
+## 3. Lắp ráp lớp `Head` (Một thám tử chú ý) 🕵️‍♂️
+
+Giờ ta đóng gói toàn bộ quy trình trên thành một khối chuẩn tên là **`Head`** – đúng y hệt khối sẽ dùng để lắp **GPT mini** ở bài 07!
+
+> 💡 **Ẩn dụ:** Một `Head` giống như **một thám tử** chuyên tìm một loại manh mối (ví dụ: thám tử này chuyên nhìn xem trước mình là nguyên âm hay phụ âm; thám tử khác lại chuyên tìm dấu cách để đếm chữ trong câu).
+
+%% code
+class Head(nn.Module):
+    """Một 'thám tử' Self-Attention."""
+    def __init__(self, n_embd, head_size, block_size, dropout=0.0):
+        super().__init__()
+        self.key = nn.Linear(n_embd, head_size, bias=False)
+        self.query = nn.Linear(n_embd, head_size, bias=False)
+        self.value = nn.Linear(n_embd, head_size, bias=False)
+        self.register_buffer("tril", torch.tril(torch.ones(block_size, block_size)))
+        self.dropout = nn.Dropout(dropout)
+        self.last_wei = None                              # lưu lại bảng chú ý để lát vẽ hình
+
+    def forward(self, x):
+        B, T, C = x.shape
+        k = self.key(x)                                   # (B, T, head_size)
+        q = self.query(x)                                 # (B, T, head_size)
+        wei = q @ k.transpose(-2, -1) * (k.shape[-1] ** -0.5)
+        wei = wei.masked_fill(self.tril[:T, :T] == 0, float("-inf"))
+        wei = F.softmax(wei, dim=-1)                      # (B, T, T)
+        self.last_wei = wei.detach()                      # nhớ lại bản đồ chú ý vừa tính
+        wei = self.dropout(wei)
+        v = self.value(x)                                 # (B, T, head_size)
+        return wei @ v                                    # (B, T, head_size)
+print("✅ Đã định nghĩa lớp Head!")
+
+%% md
+### 🪑 Thêm "Số ghế ngồi" – Positional Embedding
+
+Có một chi tiết rất thú vị: phép tính Attention chỉ so khớp nội dung chữ mà **không hề biết chữ nào đứng gần, chữ nào đứng xa** (đối với nó, `"ăn cơm"` và `"cơm ăn"` có cùng tập hợp chữ!).
+
+Vì vậy, trước khi đưa vào `Head`, ta phải cộng thêm cho mỗi chữ một **"thẻ số ghế"** gọi là **Positional Embedding (`position_embedding_table`)**: chữ ở ghế số 0 có tọa độ ghế 0, chữ ở ghế số 1 có tọa độ ghế 1…
+
+`Tọa độ đầu vào x = Tọa độ ý nghĩa của chữ (tok_emb) + Tọa độ vị trí ghế ngồi (pos_emb)`
+
+%% md
+## 4. `MultiHeadAttention` – Đội ngũ nhiều thám tử hợp sức 🕵️‍♀️🕵️‍♂️
+
+Một thám tử (`Head`) chỉ chú ý được một khía cạnh. Nếu ta thuê **nhiều thám tử cùng làm việc song song** (ví dụ 4 hoặc 6 thám tử), mỗi người tìm một manh mối rồi **ghép các báo cáo lại**, mô hình sẽ hiểu câu thơ sâu sắc hơn nhiều!
+
+> 💡 **Ẩn dụ:** **Multi-Head Attention** giống như một **ban chuyên án gồm nhiều thám tử**: người chuyên soi vần điệu, người chuyên đếm nhịp 6–8, người chuyên nhìn dấu câu… Cuối buổi họp, trưởng ban (`proj`) tổng hợp tất cả báo cáo lại thành một kết luận chung.
+
+%% code
+class MultiHeadAttention(nn.Module):
+    """Nhiều 'thám tử' Head chạy song song rồi ghép kết quả lại."""
+    def __init__(self, n_embd, num_heads, head_size, block_size, dropout=0.0):
+        super().__init__()
+        self.heads = nn.ModuleList([
+            Head(n_embd, head_size, block_size, dropout) for _ in range(num_heads)
+        ])
+        self.proj = nn.Linear(num_heads * head_size, n_embd)  # trưởng ban tổng hợp báo cáo
+        self.dropout = nn.Dropout(dropout)
+
+    def forward(self, x):
+        out = torch.cat([h(x) for h in self.heads], dim=-1)   # ghép báo cáo của các thám tử
+        return self.dropout(self.proj(out))                   # (B, T, n_embd)
+print("✅ Đã định nghĩa lớp MultiHeadAttention!")
+
+%% md
+## 5. Huấn luyện mô hình Attention trên Truyện Kiều & Vẽ Heatmap 🔥
+
+Bây giờ, ta lắp một mô hình ngôn ngữ dùng `MultiHeadAttention` (nhìn lại **32 chữ**, dùng **4 thám tử**) và train trên Truyện Kiều khoảng 2500 bước.
+
+Sau khi mô hình học xong, ta sẽ đưa câu thơ **"Trăm năm trong cõi người ta"** vào và vẽ **bản đồ nhiệt (heatmap)** xem các thám tử thực sự nhìn vào chữ nào!
+
+%% code
+class AttentionLM(nn.Module):
+    """Mô hình ngôn ngữ dùng Embedding + Positional Embedding + Multi-Head Attention."""
+    def __init__(self, block_size=32, n_embd=64, n_head=4):
+        super().__init__()
+        self.block_size = block_size
+        self.tok_emb = nn.Embedding(vocab_size, n_embd)       # bản đồ ý nghĩa của chữ
+        self.pos_emb = nn.Embedding(block_size, n_embd)       # thẻ số thứ tự ghế ngồi (0..block_size-1)
+        self.sa_heads = MultiHeadAttention(n_embd, n_head, n_embd // n_head, block_size)
+        self.ffwd = nn.Sequential(nn.Linear(n_embd, 4 * n_embd), nn.ReLU(), nn.Linear(4 * n_embd, n_embd))
+        self.lm_head = nn.Linear(n_embd, vocab_size)          # chấm điểm chọn chữ tiếp theo
+
+    def forward(self, idx, targets=None):
+        B, T = idx.shape
+        x = self.tok_emb(idx) + self.pos_emb(torch.arange(T, device=idx.device))
+        x = x + self.sa_heads(x)                              # họp bàn (attention) + giữ gốc (residual)
+        x = x + self.ffwd(x)                                  # suy ngẫm thêm (feed-forward)
+        logits = self.lm_head(x)
+        loss = F.cross_entropy(logits.view(B * T, -1), targets.view(B * T)) if targets is not None else None
+        return logits, loss
+
+%% code
+# 🏋️ Train mô hình AttentionLM (khoảng 15–30 giây trên GPU)
+torch.manual_seed(1337)
+block_size = 32
+attn_model = AttentionLM(block_size=32, n_embd=64, n_head=4).to(device)
+print(f"Số tham số của AttentionLM: {sum(p.numel() for p in attn_model.parameters()):,}")
+attn_loss = train(attn_model, steps=2500, lr=1e-3, print_every=500)
+
+%% md
+### 👀 Bạn vừa thấy gì?
+- Chỉ với 1 tầng Attention đơn giản nhìn 32 chữ, điểm phạt `loss val` đã giảm xuống quanh mức **1.85 – 1.95** (tốt hơn hẳn Bigram ~2.5 và MLP ~2.05 ở bài 05!).
+- Đặc biệt: nhờ cơ chế Attention, mô hình có thể mở rộng `block_size` lên 32, 64, 128 chữ mà không bị phình số tham số như MLP.
+
+Giờ là khoảnh khắc thú vị nhất: **mổ xẻ bộ não của thám tử** bằng bản đồ nhiệt (heatmap)!
+
+%% code
+# 🔥 Vẽ bản đồ nhiệt (Heatmap) Attention trên câu thơ Kiều
+def plot_attention_heatmap(model, sentence="Trăm năm trong cõi người ta", head_idx=0):
+    model.eval()
+    s = sentence[:model.block_size]
+    idx = torch.tensor([encode(s)], dtype=torch.long, device=device)
+    with torch.no_grad():
+        _ = model(idx)
+    wei = model.sa_heads.heads[head_idx].last_wei[0].cpu().numpy()  # (T, T)
+    labels = [c if c != " " else "_" for c in s]
+
+    plt.figure(figsize=(8, 6.5))
+    plt.imshow(wei, cmap="YlOrRd", vmin=0, vmax=max(0.4, wei.max()))
+    plt.colorbar(label="Mức độ chú ý (0 → 1)")
+    plt.xticks(range(len(labels)), labels, fontsize=10)
+    plt.yticks(range(len(labels)), labels, fontsize=10)
+    plt.xlabel("Chữ phía trước được nhìn lại (Key)")
+    plt.ylabel("Chữ đang đọc tới (Query)")
+    plt.title(f"Bản đồ chú ý – Thám tử (Head) số {head_idx + 1}\nCâu: \"{s}\"")
+    plt.tight_layout(); plt.show()
+
+plot_attention_heatmap(attn_model, "Trăm năm trong cõi người ta", head_idx=0)
+
+%% md
+### 👀 Cách đọc bản đồ nhiệt (Heatmap)
+- **Mỗi hàng ngang** là lúc mô hình đọc đến chữ đó (trục dọc bên trái – **Query**).
+- **Các ô màu trên hàng ngang đó** cho biết nó chú ý mạnh hay yếu vào chữ nào đứng trước (trục ngang bên dưới – **Key**). Màu càng **đỏ đậm**, mức độ chú ý càng cao!
+- **Nửa trên bên phải hoàn toàn trắng bệch (bằng 0)**: đó chính là **mặt nạ tam giác** (không được nhìn trộm tương lai)!
+- Bạn sẽ thấy những đường chéo hoặc cột sáng rực: có thám tử chuyên nhìn **ngay chữ sát trước** để ghép vần, có thám tử lại nhìn vào **khoảng trắng `_`** để căn nhịp thơ!
+
+%% md
+## 🧪 Thử nghiệm: Soi từng thám tử trên câu thơ bạn thích
+
+Dùng thanh trượt bên dưới để đổi **số thứ tự thám tử (`head_number` từ 1 đến 4)** hoặc gõ bất kỳ câu thơ nào bạn muốn vào ô `cau_tho`, rồi bấm ▶ chạy ô để so sánh xem 4 thám tử chú ý khác nhau thế nào!
+
+%% code
+cau_tho = "Trăm năm trong cõi người ta"  # @param {type:"string"}
+head_number = 2                          # @param {type:"slider", min:1, max:4, step:1}
+
+plot_attention_heatmap(attn_model, cau_tho, head_idx=head_number - 1)
+
+%% code
+# So sánh cả 4 thám tử cùng lúc trên một đoạn ngắn 14 chữ
+short_s = cau_tho[:14]
+idx = torch.tensor([encode(short_s)], dtype=torch.long, device=device)
+with torch.no_grad(): _ = attn_model(idx)
+labels = [c if c != " " else "_" for c in short_s]
+
+fig, axes = plt.subplots(1, 4, figsize=(14, 3.6))
+for h, ax in enumerate(axes):
+    w = attn_model.sa_heads.heads[h].last_wei[0].cpu().numpy()
+    ax.imshow(w, cmap="YlOrRd", vmin=0, vmax=0.6)
+    ax.set_xticks(range(len(labels))); ax.set_xticklabels(labels, fontsize=8)
+    ax.set_yticks(range(len(labels))); ax.set_yticklabels(labels, fontsize=8)
+    ax.set_title(f"Thám tử {h+1}")
+plt.suptitle(f"So sánh 4 thám tử cùng đọc: \"{short_s}\"", y=1.03, fontsize=12)
+plt.tight_layout(); plt.show()
+
+%% md
+### 👀 Bạn vừa thấy gì?
+Bốn bức tranh của 4 thám tử có **hoa văn khác hẳn nhau**! Dù khởi đầu giống nhau (chỉ khác số ngẫu nhiên ban đầu), trong quá trình giảm loss, các thám tử đã **tự phân công việc**: người nhìn gần, người nhìn xa, người canh dấu cách. Đó chính là sức mạnh của **Multi-Head Attention**.
+
+%% md
+## 🛠 Dự án nhỏ: Tuyển bao nhiêu thám tử là vừa?
+
+Hãy thử thay đổi số lượng thám tử (`so_tham_tu`: 1, 2, 4, 8) và độ dài ngữ cảnh (`do_dai_ngu_canh`: 8, 16, 32) để xem điểm phạt `loss val` và thơ sinh ra thay đổi thế nào.
+
+> 🏋️ **Bài tập:** Thử chạy với `so_tham_tu = 1` (chỉ 1 thám tử) rồi chạy lại với `so_tham_tu = 4` (4 thám tử). Cùng tổng kích thước `n_embd = 64`, bên nào có `loss val` thấp hơn?
+
+%% code
+so_tham_tu = 4        # @param {type:"slider", min:1, max:8, step:1}
+do_dai_ngu_canh = 32  # @param {type:"slider", min:8, max:64, step:8}
+so_buoc_hoc = 2000    # @param {type:"slider", min:500, max:3000, step:500}
+
+torch.manual_seed(1337)
+block_size = do_dai_ngu_canh
+n_embd_exp = 64 - (64 % so_tham_tu)   # đảm bảo chia hết cho số thám tử
+exp_model = AttentionLM(block_size=block_size, n_embd=n_embd_exp, n_head=so_tham_tu).to(device)
+res = train(exp_model, steps=so_buoc_hoc, lr=1e-3, print_every=500)
+
+# Cho mô hình vừa train thử làm thơ
+exp_model.eval()
+idx = torch.tensor([encode("\nTrăm năm ")], dtype=torch.long, device=device)
+for _ in range(200):
+    logits, _ = exp_model(idx[:, -exp_model.block_size:])
+    probs = F.softmax(logits[:, -1, :] / 0.8, dim=-1)
+    idx = torch.cat([idx, torch.multinomial(probs, 1)], dim=1)
+print("\n✍️ Thơ sinh ra từ mô hình của bạn:" + decode(idx[0].tolist()))
+
+%% md
+## ✅ Tóm tắt
+- **Attention (Cơ chế chú ý)** giúp mô hình linh hoạt chọn lọc thông tin từ các chữ đứng trước thay vì nhìn cứng nhắc.
+- **Query ($Q$) – Key ($K$) – Value ($V$)**: Chữ hiện tại đặt **Câu hỏi ($Q$)**, so khớp với **Nhãn gáy sách ($K$)** của các chữ phía trước để lấy ra **Nội dung ($V$)** phù hợp.
+- **Causal Mask (Mặt nạ tam giác)**: Gán `-inf` vào nửa trên ma trận trước khi `softmax` để chữ hiện tại không nhìn trộm tương lai.
+- **Positional Embedding**: Cộng thêm "thẻ số ghế" để mô hình biết thứ tự trước – sau của từng chữ.
+- **Multi-Head Attention**: Nhiều thám tử (`Head`) cùng đọc song song, mỗi người chú ý một kiểu manh mối rồi gộp kết quả lại.
+
+## ➡️ Bài tiếp theo
+**Bài 07 – Lắp ráp & Train GPT mini (Dự án chính!).** Chúng ta đã có đầy đủ mọi mảnh ghép! Ở bài 07, mình sẽ xếp chồng nhiều tầng Attention + FeedForward thành một tòa nhà **Transformer** hoàn chỉnh (`GPTMini`), train nghiêm túc trên Truyện Kiều để tạo ra **"Thi sĩ AI" biết làm thơ lục bát** và lưu lại sản phẩm của riêng bạn! 🎉

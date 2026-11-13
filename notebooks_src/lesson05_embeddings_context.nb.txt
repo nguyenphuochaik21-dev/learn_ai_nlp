@@ -1,0 +1,466 @@
+%% meta {"gpu": true, "title": "Bài 05 – Embedding & Ngữ cảnh"}
+%% md
+# Bài 05 – Embedding & Ngữ cảnh 🗺️
+
+Ở bài 03–04, mô hình **bigram** của chúng ta giống *"người chỉ nhớ được 1 chữ vừa nghe"*. Hôm nay mình sẽ cho mô hình **nhớ nhiều chữ hơn** và cho mỗi chữ một **"tọa độ trên bản đồ ý nghĩa"**.
+
+### 🎯 Mục tiêu bài học
+- Hiểu **embedding (véc-tơ nhúng)** = tọa độ của mỗi chữ trên một "bản đồ ý nghĩa", và tận mắt **vẽ bản đồ** đó.
+- Hiểu **ngữ cảnh / context window (`block_size`)** = số chữ phía trước mô hình được phép nhìn lại.
+- Biết cách cắt dữ liệu thành các cặp *(ngữ cảnh → chữ tiếp theo)* và gom thành **batch (mẻ)**.
+- Tự train mô hình **"nhìn nhiều chữ"** (MLP) và thấy nó **đoán tốt hơn bigram**.
+- Hiểu giới hạn của cách làm này → lý do cần **Attention** (bài 06).
+
+⏱ **Thời gian:** ~60 phút
+
+%% md
+## 🧭 Cách dùng notebook
+- Bấm nút ▶ bên trái mỗi ô code (hoặc nhấn **Shift + Enter**) để chạy ô đó.
+- Chạy **lần lượt từ trên xuống dưới**. Nếu lỡ bị lỗi "chưa định nghĩa…", hãy chạy lại các ô phía trên.
+- Nên bật **GPU** cho nhanh: menu **Runtime / Thời gian chạy → Change runtime type / Thay đổi loại thời gian chạy → T4 GPU**. Không có GPU vẫn chạy được, chỉ chậm hơn một chút.
+- Những ô có thanh trượt 🎚️ là **ô thử nghiệm**: bạn kéo thanh trượt rồi chạy lại ô, không cần sửa code.
+
+%% md
+## ⚙️ Chuẩn bị (chạy là được, không cần hiểu hết)
+
+Tóm tắt nhanh những gì bạn đã học:
+- **Bài 02:** cắt Truyện Kiều thành từng ký tự, mỗi ký tự có một số hiệu trong *cuốn từ điển đánh số* (`stoi`, `itos`, `encode`, `decode`).
+- **Bài 03:** mô hình **bigram** – nhìn 1 chữ, đoán chữ tiếp theo.
+- **Bài 04:** máy học bằng cách giảm **loss (điểm phạt)** từng chút một – *xuống núi trong sương mù*.
+
+Ba ô dưới đây tải lại dữ liệu và định nghĩa lại các công cụ đó (vì mỗi notebook Colab chạy độc lập).
+
+%% code
+# 📥 Tải Truyện Kiều về máy Colab (chỉ mất vài giây)
+import urllib.request, re, unicodedata, os
+
+URLS = [
+    "https://raw.githubusercontent.com/tiepvupsu/ebookMLCB/master/Chapters/01_Overview/11_featureengineering/TruyenKieu.txt",
+    "https://raw.githubusercontent.com/duyet/truyenkieu-word2vec/master/truyen_kieu_data.txt",
+]
+
+def load_truyen_kieu():
+    if os.path.exists("truyen_kieu.txt"):              # nếu bạn đã tự tải file lên Colab
+        raw = open("truyen_kieu.txt", encoding="utf-8").read()
+    else:
+        raw = None
+        for url in URLS:
+            try:
+                raw = urllib.request.urlopen(url, timeout=20).read().decode("utf-8")
+                break
+            except Exception as e:
+                print("⚠️ Không tải được từ", url, "→ thử nguồn khác...")
+        if raw is None:
+            raise RuntimeError("Không tải được dữ liệu. Hãy tải file data/truyen_kieu.txt của khóa học lên Colab (biểu tượng 📁 bên trái).")
+    raw = unicodedata.normalize("NFC", raw.replace("\ufeff", ""))
+    lines = [re.sub(r"^\d+\.\.\s*", "", l).strip() for l in raw.splitlines()]
+    return "\n".join(l for l in lines if l) + "\n"
+
+text = load_truyen_kieu()
+print(f"✅ Đã tải {len(text):,} ký tự, {text.count(chr(10)):,} câu thơ")
+print(text[:200])
+
+%% code
+# 🔤 Tokenizer (bộ cắt chữ) + chia dữ liệu + chọn thiết bị chạy
+import time, math
+import numpy as np
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+import matplotlib.pyplot as plt
+
+torch.manual_seed(1337)                     # cố định "xúc xắc" để kết quả lặp lại được
+
+chars = sorted(set(text))
+vocab_size = len(chars)
+stoi = {ch: i for i, ch in enumerate(chars)}   # chữ -> số
+itos = {i: ch for i, ch in enumerate(chars)}   # số -> chữ
+encode = lambda s: [stoi[c] for c in s]
+decode = lambda ids: "".join(itos[i] for i in ids)
+
+data = torch.tensor(encode(text), dtype=torch.long)
+n = int(0.9 * len(data))
+train_data, val_data = data[:n], data[n:]     # 90% để học, 10% để kiểm tra
+
+device = "cuda" if torch.cuda.is_available() else "cpu"
+if device == "cuda":
+    print("🚀 Đang dùng GPU:", torch.cuda.get_device_name(0))
+else:
+    print("🐢 Đang chạy bằng CPU (vẫn được, chỉ chậm hơn).")
+    print("   Muốn nhanh hơn: Runtime/Thời gian chạy → Change runtime type/Thay đổi loại thời gian chạy → T4 GPU")
+print(f"Từ điển có {vocab_size} ký tự | train: {len(train_data):,} | val: {len(val_data):,}")
+
+%% code
+# 🧰 Các công cụ dùng chung: lấy batch, đo loss, train, sinh thơ
+batch_size = 32
+block_size = 8
+
+def get_batch(split):
+    d = train_data if split == "train" else val_data
+    ix = torch.randint(len(d) - block_size, (batch_size,))
+    x = torch.stack([d[i:i+block_size] for i in ix])
+    y = torch.stack([d[i+1:i+block_size+1] for i in ix])
+    return x.to(device), y.to(device)
+
+@torch.no_grad()
+def estimate_loss(model, iters=50):
+    """Đo điểm phạt trung bình trên dữ liệu train và val (không học, chỉ chấm điểm)."""
+    model.eval()
+    out = {}
+    for split in ["train", "val"]:
+        losses = torch.zeros(iters)
+        for k in range(iters):
+            xb, yb = get_batch(split)
+            _, loss = model(xb, yb)
+            losses[k] = loss.item()
+        out[split] = losses.mean().item()
+    model.train()
+    return out
+
+%% code
+def train(model, steps, lr=1e-3, print_every=500):
+    """Vòng lặp 'xuống núi': lấy batch → tính loss → lùi gradient → bước một bước."""
+    optimizer = torch.optim.AdamW(model.parameters(), lr=lr)
+    t0 = time.time()
+    for step in range(steps + 1):
+        if step % print_every == 0 or step == steps:
+            l = estimate_loss(model)
+            print(f"Bước {step:5d} | loss train {l['train']:.3f} | loss val {l['val']:.3f} | {time.time()-t0:4.0f} giây")
+        if step == steps:
+            break
+        xb, yb = get_batch("train")
+        _, loss = model(xb, yb)
+        optimizer.zero_grad(set_to_none=True)
+        loss.backward()
+        optimizer.step()
+    return l
+
+@torch.no_grad()
+def generate(model, max_new_tokens=300, temperature=1.0, start="\n"):
+    """Cho mô hình viết tiếp từng chữ một."""
+    model.eval()
+    idx = torch.tensor([encode(start)], dtype=torch.long, device=device)
+    for _ in range(max_new_tokens):
+        logits, _ = model(idx[:, -model.block_size:])          # chỉ nhìn tối đa block_size chữ cuối
+        probs = F.softmax(logits[:, -1, :] / temperature, dim=-1)
+        nxt = torch.multinomial(probs, num_samples=1)            # bốc thăm chữ tiếp theo
+        idx = torch.cat([idx, nxt], dim=1)
+    model.train()
+    return decode(idx[0].tolist())
+print("✅ Đã sẵn sàng!")
+
+%% md
+## 1. Ôn nhanh: Bigram – "người chỉ nhớ 1 chữ"
+
+> 💡 **Ẩn dụ:** Bigram giống một người nghe kể chuyện nhưng **chỉ nhớ được đúng 1 chữ vừa nghe**. Nghe "n" thì đoán "g" (vì "ng" hay gặp)… nhưng hoàn toàn không biết mình đang ở câu nào, ý gì.
+
+Mình train lại bigram thật nhanh để có một **con số mốc** (loss) mà so sánh.
+
+%% code
+class BigramLM(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.block_size = 1                                   # chỉ nhìn 1 chữ
+        self.table = nn.Embedding(vocab_size, vocab_size)     # bảng: chữ hiện tại -> điểm cho từng chữ kế tiếp
+    def forward(self, idx, targets=None):
+        logits = self.table(idx)                              # (B, T, vocab_size)
+        loss = None
+        if targets is not None:
+            B, T, V = logits.shape
+            loss = F.cross_entropy(logits.view(B*T, V), targets.view(B*T))
+        return logits, loss
+
+torch.manual_seed(1337)
+bigram = BigramLM().to(device)
+bigram_loss = train(bigram, steps=3000, lr=1e-2)
+print("\n✍️ Bigram làm thơ:\n" + generate(bigram, 200))
+
+%% md
+### 👀 Bạn vừa thấy gì?
+- Loss của bigram dừng ở khoảng **2.4–2.6** và không giảm được nữa dù train thêm.
+- Thơ sinh ra "có vẻ giống tiếng Việt" (có dấu cách, có xuống dòng) nhưng **lộn xộn, vô nghĩa**.
+- Lý do: khi chỉ thấy chữ "n", mô hình không thể biết tiếp theo là "ng", "nh" hay "n " – nó **thiếu ngữ cảnh**.
+
+👉 Hai việc cần làm: (1) cho mỗi chữ một "thẻ căn cước" giàu thông tin hơn – **embedding**; (2) cho mô hình **nhìn nhiều chữ phía trước** – **context**.
+
+%% md
+## 2. Embedding – tọa độ của chữ trên bản đồ ý nghĩa 🗺️
+
+> 💡 **Ẩn dụ:** Hãy tưởng tượng một **tấm bản đồ**, mỗi chữ cái là một **thành phố**. Những chữ "cư xử giống nhau" (ví dụ các nguyên âm `a, á, à, ả`…) nên nằm **gần nhau**; những chữ rất khác (dấu phẩy, phụ âm) nằm xa. Tọa độ (x, y) của mỗi thành phố chính là **embedding** của chữ đó.
+
+Trong máy, embedding chỉ là **một bảng số**: mỗi chữ ứng với một hàng gồm vài con số. Lúc đầu các con số là **ngẫu nhiên**; trong lúc train, máy tự dịch chuyển các "thành phố" sao cho đoán chữ tốt hơn.
+
+Mình bắt đầu với bản đồ **2 chiều** (mỗi chữ 2 con số) để vẽ được lên màn hình.
+
+%% code
+# 🎨 Hàm vẽ bản đồ chữ, tô màu theo nhóm
+GROUP_COLORS = {"Nguyên âm": "tab:red", "Nguyên âm có dấu": "tab:orange",
+                "Phụ âm": "tab:blue", "Chữ hoa": "tab:green", "Dấu câu & khoảng trắng": "tab:gray"}
+
+def char_group(ch):
+    if not ch.isalpha(): return "Dấu câu & khoảng trắng"
+    if ch.isupper(): return "Chữ hoa"
+    nfd = unicodedata.normalize("NFD", ch)                 # tách "á" thành "a" + dấu sắc
+    if nfd[0] in "aeiouy":
+        return "Nguyên âm có dấu" if len(nfd) > 1 else "Nguyên âm"
+    return "Phụ âm"
+
+def show(ch):                                              # cho dễ nhìn: xuống dòng = \n, dấu cách = _
+    return {"\n": "\\n", " ": "_"}.get(ch, ch)
+
+def plot_emb(E2, title):
+    E2 = np.asarray(E2)
+    plt.figure(figsize=(10, 7))
+    for g, col in GROUP_COLORS.items():
+        ids = [i for i, ch in enumerate(chars) if char_group(ch) == g]
+        plt.scatter(E2[ids, 0], E2[ids, 1], c=col, label=g, alpha=0.3, s=120)
+        for i in ids:
+            plt.text(E2[i, 0], E2[i, 1], show(chars[i]), fontsize=9, ha="center", va="center")
+    plt.title(title); plt.legend(); plt.grid(alpha=0.3); plt.show()
+
+%% code
+# Bản đồ LÚC CHƯA HỌC: mỗi chữ được đặt ở một tọa độ 2 chiều ngẫu nhiên
+torch.manual_seed(1337)
+emb_random = nn.Embedding(vocab_size, 2)                   # bảng vocab_size hàng × 2 cột
+print("Tọa độ ngẫu nhiên của chữ 'a':", emb_random.weight[stoi["a"]].tolist())
+print("Tọa độ ngẫu nhiên của chữ 'á':", emb_random.weight[stoi["á"]].tolist())
+plot_emb(emb_random.weight.detach(), "Bản đồ chữ khi CHƯA học (ngẫu nhiên)")
+
+%% md
+### 👀 Bạn vừa thấy gì?
+Các màu **trộn lẫn lung tung** – vì tọa độ được bốc thăm ngẫu nhiên, máy chưa biết gì về tiếng Việt.
+
+Giờ ta sẽ train một mô hình nhỏ dùng embedding **2 chiều** này (mô hình nhìn 3 chữ phía trước – lát nữa mình giải thích kỹ ở phần 4). Sau khi học, hãy xem các "thành phố" tự dời chỗ thế nào!
+
+%% md
+> ⚠️ **Lưu ý:** Ô dưới đây dùng lớp `MLPLM` – "mô hình nhìn nhiều chữ" mà mình sẽ giải thích ở **phần 4**. Bây giờ bạn chỉ cần chạy nó; hãy tập trung vào **bản đồ**.
+
+%% code
+class MLPLM(nn.Module):
+    """Mô hình nhìn block_size chữ phía trước: nối embedding của chúng lại rồi cho qua mạng nơ-ron."""
+    def __init__(self, block_size, n_embd, n_hidden):
+        super().__init__()
+        self.block_size = block_size
+        self.tok = nn.Embedding(vocab_size, n_embd)                  # bản đồ ý nghĩa: mỗi chữ n_embd con số
+        self.net = nn.Sequential(
+            nn.Linear(block_size * n_embd, n_hidden), nn.Tanh(),     # "suy nghĩ" về cả cụm chữ
+            nn.Linear(n_hidden, vocab_size))                         # chấm điểm cho từng chữ kế tiếp
+    def forward(self, idx, targets=None):
+        B, T = idx.shape
+        emb = self.tok(idx)                                   # (B, T, n_embd)
+        emb = F.pad(emb, (0, 0, self.block_size - 1, 0))      # chỗ đầu đoạn chưa đủ chữ thì lấp số 0
+        win = emb.unfold(1, self.block_size, 1)               # cửa sổ trượt: (B, T, n_embd, block_size)
+        win = win.reshape(B, T, -1)                           # nối embedding các chữ trong cửa sổ
+        logits = self.net(win)                                # (B, T, vocab_size)
+        loss = None
+        if targets is not None:
+            loss = F.cross_entropy(logits.view(B*T, -1), targets.view(B*T))
+        return logits, loss
+
+%% code
+# Train mô hình có bản đồ 2 chiều (mất khoảng 10–30 giây)
+torch.manual_seed(1337)
+model2d = MLPLM(block_size=3, n_embd=2, n_hidden=128).to(device)
+_ = train(model2d, steps=3000, lr=3e-3, print_every=1000)
+plot_emb(model2d.tok.weight.detach().cpu(), "Bản đồ chữ SAU khi học (embedding 2 chiều)")
+
+%% md
+### 👀 Bạn vừa thấy gì?
+Chỉ sau vài nghìn bước, các chữ **tự gom thành cụm** dù không ai dạy máy "đâu là nguyên âm":
+- Các **nguyên âm** (đỏ, cam) thường tụ lại một vùng; **phụ âm** (xanh dương) một vùng khác.
+- **Dấu câu, dấu cách, xuống dòng** (xám) thường đứng tách riêng – vì chúng "cư xử" rất khác chữ cái.
+- **Chữ hoa** (xanh lá) hay đứng gần nhau – vì chúng hay xuất hiện ở đầu câu thơ, ngay sau `\n`.
+
+(Bản đồ của bạn có thể xoay/lật khác bạn bè – không sao, điều quan trọng là **ai gần ai**.)
+
+> 🔍 **Dành cho bạn tò mò:** Máy xếp hai chữ gần nhau khi chúng **xuất hiện trong những hoàn cảnh giống nhau**. Đây chính là ý tưởng nổi tiếng *"Hãy cho tôi biết bạn chơi với ai, tôi sẽ nói bạn là người thế nào"* của ngôn ngữ học (J.R. Firth, 1957). ChatGPT dùng embedding hàng nghìn chiều chứ không phải 2 – nhưng ý tưởng y hệt.
+
+%% md
+## 3. Ngữ cảnh (context) – được phép nhìn lại bao nhiêu chữ?
+
+> 💡 **Ẩn dụ:** `block_size` là **số chữ phía trước mà mô hình được phép nhìn lại**. Giống như bạn đọc thơ qua một **khe giấy** chỉ hở đúng 8 chữ: bạn đoán chữ tiếp theo dựa trên những gì lọt qua khe.
+
+Từ **một đoạn 9 chữ**, ta có thể tạo ra **8 câu đố** đoán chữ – ngữ cảnh dài dần từ 1 đến 8 chữ. Xem với câu thơ đầu tiên:
+
+%% code
+block_size = 8
+line = text.split("\n")[0]                    # câu thơ đầu tiên
+print("Câu thơ:", line)
+print("Dạng số :", encode(line[:block_size + 1]))
+print()
+for t in range(block_size):
+    context = line[:t+1]                      # những chữ đã thấy
+    target = line[t+1]                        # chữ cần đoán
+    print(f"Câu đố {t+1}: nhìn thấy {context!r:12} → chữ tiếp theo là {target!r}")
+
+%% md
+### 👀 Bạn vừa thấy gì?
+- Một đoạn 9 chữ cho ra **8 cặp (ngữ cảnh → chữ tiếp theo)**. Nhìn "Trăm n" → đoán "ă"; nhìn "Trăm nă" → đoán "m".
+- Mô hình được luyện với ngữ cảnh **đủ mọi độ dài từ 1 đến `block_size`**, nên khi làm thơ nó bắt đầu được ngay cả khi mới có 1 chữ.
+- Ngữ cảnh càng dài, câu đố càng **dễ đoán hơn** (nhìn "Trăm nă" thì gần như chắc chắn là "m").
+
+%% md
+### 🧪 Thử nghiệm: khe giấy trượt trên câu thơ bạn chọn
+Chọn số thứ tự câu thơ và độ rộng khe (`block_size`) rồi chạy ô. Khe giấy sẽ **trượt** qua 2 câu thơ liền nhau: khi đã đủ rộng, chữ cũ nhất bị "rơi khỏi khe".
+
+%% code
+line_no = 1      # @param {type:"slider", min:1, max:3250, step:1}
+demo_block = 8   # @param {type:"slider", min:1, max:16, step:1}
+
+lines = text.strip("\n").split("\n")
+line_no = min(line_no, len(lines) - 1)
+s = lines[line_no - 1] + "\n" + lines[line_no]          # nối 2 câu thơ liền nhau
+print(s, "\n")
+for t in range(len(s) - 1):
+    context = s[max(0, t + 1 - demo_block): t + 1]     # chỉ giữ tối đa demo_block chữ gần nhất
+    print(f"{context!r:>22} → {s[t+1]!r}")
+
+%% md
+## 4. Batch – học nhiều câu đố cùng lúc 📦
+
+> 💡 **Ẩn dụ:** Thay vì chấm từng bài một, cô giáo **chấm cả xấp bài** rồi rút kinh nghiệm chung – vừa nhanh, vừa ổn định hơn. Một xấp như vậy gọi là **batch (mẻ)**; `batch_size` là số bài trong xấp.
+
+Hàm `get_batch` (đã định nghĩa ở ô ⚙️ Chuẩn bị) làm đúng việc đó:
+1. Bốc ngẫu nhiên `batch_size` vị trí trong Truyện Kiều.
+2. Ở mỗi vị trí cắt ra **`x`** = `block_size` chữ, và **`y`** = cũng đoạn đó nhưng **dịch sang phải 1 chữ** (đáp án).
+
+Như vậy mỗi hàng của `x` chứa sẵn `block_size` câu đố như ở phần 3!
+
+%% code
+batch_size = 4                                  # tạm lấy 4 cho dễ nhìn
+xb, yb = get_batch("train")
+print("Kích thước x:", tuple(xb.shape), "  (số hàng = batch_size, số cột = block_size)")
+print("Kích thước y:", tuple(yb.shape))
+for b in range(batch_size):
+    print(f"\nHàng {b}: x = {decode(xb[b].tolist())!r}")
+    print(f"        y = {decode(yb[b].tolist())!r}")
+batch_size = 32                                 # trả lại giá trị dùng để train
+
+%% md
+### 👀 Bạn vừa thấy gì?
+- `x` và `y` đều là bảng số **4 × 8**: 4 đoạn thơ, mỗi đoạn 8 chữ.
+- `y` chính là `x` **dịch sang trái 1 chữ**: chữ ở cột *t* của `y` là đáp án cho ngữ cảnh "từ đầu đến cột *t*" của `x`.
+- Một batch 4 × 8 chứa **32 câu đố** – máy giải tất cả cùng lúc (GPU đặc biệt giỏi việc này).
+
+%% md
+## 5. Mô hình "nhìn nhiều chữ": MLP 🧠
+
+Đây là ý tưởng của **Yoshua Bengio và cộng sự (2003)** – một trong những mô hình ngôn ngữ dùng mạng nơ-ron đầu tiên:
+
+```
+ 8 chữ phía trước:   T    r    ă    m    _    n    ă    m
+                     ↓    ↓    ↓    ↓    ↓    ↓    ↓    ↓     (tra bản đồ ý nghĩa)
+ embedding:         [..] [..] [..] [..] [..] [..] [..] [..]
+                     └──────────── nối thành 1 hàng dài ───┘
+                                       ↓
+                     lớp ẩn (MLP – "suy nghĩ" về cả cụm)
+                                       ↓
+                     điểm cho từng chữ có thể đứng tiếp theo  →  "_" ?
+```
+
+- **MLP (Multi-Layer Perceptron – mạng nơ-ron nhiều lớp)**: vài phép nhân ma trận xen kẽ một hàm "bẻ cong" (`tanh`), giúp mô hình kết hợp thông tin của nhiều chữ.
+- Lớp `MLPLM` bạn đã chạy ở phần 2 chính là mô hình này. Giờ ta dùng nó "nghiêm túc": nhìn **8 chữ**, mỗi chữ có embedding **24 chiều**.
+
+%% code
+torch.manual_seed(1337)
+block_size = 8
+mlp = MLPLM(block_size=8, n_embd=24, n_hidden=256).to(device)
+n_params = sum(p.numel() for p in mlp.parameters())
+print(f"Mô hình MLP có {n_params:,} tham số (núm vặn)")
+mlp_loss = train(mlp, steps=3000, lr=3e-3)
+
+%% code
+# So sánh điểm phạt trên dữ liệu kiểm tra (val) – thấp hơn là tốt hơn
+names = ["Bigram\n(nhìn 1 chữ)", "MLP\n(nhìn 8 chữ)"]
+vals = [bigram_loss["val"], mlp_loss["val"]]
+plt.figure(figsize=(6, 4))
+bars = plt.bar(names, vals, color=["tab:gray", "tab:blue"])
+for b, v in zip(bars, vals):
+    plt.text(b.get_x() + b.get_width() / 2, v + 0.03, f"{v:.3f}", ha="center")
+plt.ylabel("Loss trên tập val"); plt.title("Nhìn nhiều chữ hơn → đoán tốt hơn")
+plt.show()
+print("✍️ MLP làm thơ:\n" + generate(mlp, 300, temperature=0.8))
+
+%% md
+### 👀 Bạn vừa thấy gì?
+- Loss của MLP **thấp hơn rõ rệt** so với bigram (thường khoảng 2.0–2.1 so với ~2.5). Nhớ rằng loss tính theo thang logarit, nên giảm 0.4 là **một bước tiến lớn**.
+- Thơ sinh ra bắt đầu có **từ tiếng Việt thật** ("người", "lòng", "trong"…), dấu cách hợp lý hơn, đôi khi có nhịp câu.
+- Nhưng ý nghĩa vẫn còn lộn xộn – mô hình mới chỉ nhìn 8 chữ (chưa trọn một câu thơ 6 hoặc 8 tiếng!).
+
+> 🔍 **Dành cho bạn tò mò:** Hàng `win = emb.unfold(...)` tạo **cửa sổ trượt**: ở mỗi vị trí *t*, nó gom embedding của các chữ từ *t − 7* đến *t*. Nhờ vậy một đoạn 8 chữ cho ra 8 câu đố cùng lúc, đúng như phần 3.
+
+%% md
+### 🔍 Soi bản đồ 24 chiều bằng PCA (tùy chọn)
+Embedding của MLP có 24 chiều – không vẽ được trực tiếp. **PCA (Phân tích thành phần chính)** là cách "chụp ảnh" một vật nhiều chiều từ **góc nhìn rõ nhất**, ép xuống còn 2 chiều để vẽ.
+
+%% code
+E = mlp.tok.weight.detach().cpu()                 # (vocab_size, 24)
+E = E - E.mean(dim=0)                             # dời gốc tọa độ về giữa
+U, S, Vh = torch.linalg.svd(E, full_matrices=False)
+E2 = E @ Vh[:2].T                                 # chiếu xuống 2 hướng "rõ nhất"
+plot_emb(E2, "Bản đồ chữ của MLP (24 chiều, chiếu xuống 2 chiều bằng PCA)")
+
+%% md
+### 👀 Bạn vừa thấy gì?
+Dù chỉ là "ảnh chụp" 2 chiều của một không gian 24 chiều, bạn vẫn thường thấy các nhóm (nguyên âm / phụ âm / dấu câu / chữ hoa) tách nhau khá rõ. Mô hình đã **tự khám phá cấu trúc của tiếng Việt** chỉ từ việc chơi trò đoán chữ!
+
+%% md
+## 6. Giới hạn của MLP → cần Attention 🔦
+
+MLP tốt hơn bigram, nhưng có hai điểm yếu lớn:
+
+1. **Cửa sổ cố định.** Muốn nhìn 128 chữ (≈ 4 câu thơ), lớp đầu tiên phải nhận 128 × 24 = 3.072 con số → số tham số **phình to** theo `block_size`, khó train.
+2. **Mọi vị trí bị đối xử "cứng nhắc".** Mỗi ô trong cửa sổ có bộ trọng số riêng: "chữ cách 3 vị trí" luôn được xử lý theo một cách cố định, bất kể đó là chữ gì. Nhưng khi đọc thơ, con người **linh hoạt**: đọc chữ "nàng" thì ta nhớ lại "Kiều" ở câu trên, dù nó cách bao xa.
+
+> 💡 **Ẩn dụ:** MLP giống người đọc **bắt buộc** nhìn mọi chữ trong khe giấy với cùng một mức độ. Điều ta muốn là: *"Đọc đến chữ này, mình nên **chú ý** vào những chữ nào phía trước?"* – đó chính là **Attention**, chủ đề của bài 06.
+
+%% md
+## 🛠 Dự án nhỏ: Kỹ sư điều chỉnh "khe giấy"
+
+Bạn là kỹ sư! Hãy thử các cấu hình khác nhau và ghi lại kết quả:
+- `proj_block`: số chữ nhìn lại (1 = gần như bigram).
+- `proj_embd`: số chiều của bản đồ ý nghĩa.
+- `proj_hidden`: độ lớn lớp "suy nghĩ".
+
+Mỗi lần chạy, kết quả được thêm vào **bảng so sánh**. Gợi ý: thử `proj_block` = 1, 4, 8, 16 với cùng các thông số khác.
+
+> 🏋️ **Bài tập:** Cấu hình nào cho loss val thấp nhất? Tăng `proj_block` mãi có luôn tốt hơn không? Thơ sinh ra thay đổi thế nào?
+
+%% code
+runs = []   # bảng lưu kết quả các lần thử (chạy ô này 1 lần để làm trống bảng)
+
+%% code
+proj_block = 8     # @param {type:"slider", min:1, max:32, step:1}
+proj_embd = 24     # @param {type:"slider", min:2, max:64, step:2}
+proj_hidden = 256  # @param {type:"slider", min:64, max:512, step:64}
+proj_steps = 3000  # @param {type:"slider", min:500, max:6000, step:500}
+
+torch.manual_seed(1337)
+block_size = proj_block                           # get_batch sẽ cắt đoạn dài đúng bằng khe giấy
+m = MLPLM(proj_block, proj_embd, proj_hidden).to(device)
+n_params = sum(p.numel() for p in m.parameters())
+l = train(m, proj_steps, lr=3e-3, print_every=1000)
+runs.append((proj_block, proj_embd, proj_hidden, proj_steps, n_params, l["train"], l["val"]))
+
+print("\n📊 BẢNG SO SÁNH (bigram val ≈ %.3f)" % bigram_loss["val"])
+print(f"{'block':>6}{'embd':>6}{'hidden':>8}{'bước':>7}{'tham số':>10}{'train':>8}{'val':>8}")
+for r in runs:
+    print(f"{r[0]:>6}{r[1]:>6}{r[2]:>8}{r[3]:>7}{r[4]:>10,}{r[5]:>8.3f}{r[6]:>8.3f}")
+print("\n✍️ Thơ của cấu hình này:\n" + generate(m, 300, temperature=0.8))
+
+%% md
+### 👀 Gợi ý nhận xét
+- Từ `block = 1` lên `8` thường cải thiện loss rất rõ. Tăng tiếp lên 16–32 thì cải thiện **chậm lại**, thậm chí loss val có thể tệ đi (mô hình to hơn nhưng khó học, dễ *học vẹt* – **overfitting**).
+- Embedding quá nhỏ (2–4 chiều) thì "bản đồ" quá chật, không đủ chỗ phân biệt các chữ.
+- Đây chính là giới hạn ở phần 6: **chỉ "phóng to" MLP thì không đi xa được** – cần một kiến trúc thông minh hơn.
+
+%% md
+## ✅ Tóm tắt
+- **Embedding** = tọa độ của mỗi chữ trên bản đồ ý nghĩa; máy **tự học** tọa độ sao cho các chữ giống nhau nằm gần nhau.
+- **Context / `block_size`** = số chữ phía trước được nhìn lại. Một đoạn `block_size + 1` chữ cho ra `block_size` câu đố.
+- **Batch** = học nhiều câu đố cùng lúc; `get_batch` trả về `x` và `y` (là `x` dịch 1 chữ).
+- Mô hình **MLP nhìn 8 chữ** đoán tốt hơn bigram rõ rệt.
+- Giới hạn: cửa sổ cố định, mọi vị trí bị xử lý cứng nhắc → cần **Attention**.
+
+## ➡️ Bài tiếp theo
+**Bài 06 – Attention: Trái tim của Transformer.** Ta sẽ dạy mô hình tự hỏi: *"Đọc đến chữ này, mình nên chú ý vào những chữ nào phía trước?"* – và vẽ ra **bản đồ chú ý** trên câu "Trăm năm trong cõi người ta". Hẹn gặp bạn! 🚀

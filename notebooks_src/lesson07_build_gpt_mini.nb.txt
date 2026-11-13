@@ -1,0 +1,441 @@
+%% meta {"gpu": true, "title": "Bài 07 – Lắp ráp & train GPT mini"}
+%% md
+# Bài 07 – Lắp ráp & Train GPT mini (Dự án chính!) 🏗️✨
+
+Chào mừng bạn đến với **bài học quan trọng nhất của toàn khóa học**! Từ bài 00 đến bài 06, bạn đã tự tay chế tạo từng linh kiện: bộ cắt chữ (Tokenizer), bản đồ ý nghĩa (Embedding), thám tử chú ý (Attention) và cách máy học (Gradient Descent).
+
+Hôm nay, chúng ta sẽ **lắp tất cả thành một mô hình `GPTMini` hoàn chỉnh** – có cấu trúc bên trong **giống hệt kiến trúc GPT của OpenAI**, chỉ thu nhỏ kích thước để chạy vừa trên Google Colab. Cuối bài, bạn sẽ có một **"Thi sĩ AI"** biết sáng tác thơ lục bát mang âm hưởng Nguyễn Du!
+
+### 🎯 Mục tiêu bài học
+- Hiểu các mảnh ghép cuối cùng của một tầng **Transformer (`Block`)**: **FeedForward** (suy ngẫm riêng), **Residual** (đường cao tốc tắt), **LayerNorm** (ổn định tín hiệu) và **Dropout** (chống học vẹt).
+- Lắp ráp hoàn chỉnh 5 lớp chuẩn: `Head` → `MultiHeadAttention` → `FeedForward` → `Block` → `GPTMini`.
+- Tự tay **huấn luyện `GPTMini`** (~1.8 triệu tham số) trên toàn bộ Truyện Kiều và vẽ biểu đồ điểm phạt (loss).
+- Thưởng thức thơ lục bát do AI tự sáng tác, điều khiển **"Thi sĩ AI"** bằng bảng điều khiển tương tác và **lưu sản phẩm (`gpt_mini_kieu.pt`)** để dùng tiếp ở bài 08.
+
+⏱ **Thời gian:** ~60–75 phút (riêng bước train trên GPU T4 mất khoảng 4–6 phút)
+
+%% md
+## 🧭 Cách dùng notebook
+- **Bắt buộc nên bật GPU** ở bài này để train nhanh gấp 15 lần: vào menu **Runtime / Thời gian chạy → Change runtime type / Thay đổi loại thời gian chạy → chọn T4 GPU → Save**.
+- Bấm ▶ bên trái mỗi ô code (hoặc **Shift + Enter**) theo thứ tự từ trên xuống dưới.
+- Nếu máy bạn đang ở chế độ CPU, notebook vẫn tự động giảm kích thước mô hình để bạn chạy thử được ngay mà không bị treo.
+
+%% md
+## ⚙️ 1. Chuẩn bị dữ liệu & Siêu tham số (Hyperparameters)
+
+Hai ô đầu tiên tải Truyện Kiều và tạo bộ từ điển ký tự chuẩn như các bài trước.
+
+%% code
+# 📥 Tải Truyện Kiều về máy Colab (chỉ mất vài giây)
+import urllib.request, re, unicodedata, os
+
+URLS = [
+    "https://raw.githubusercontent.com/tiepvupsu/ebookMLCB/master/Chapters/01_Overview/11_featureengineering/TruyenKieu.txt",
+    "https://raw.githubusercontent.com/duyet/truyenkieu-word2vec/master/truyen_kieu_data.txt",
+]
+
+def load_truyen_kieu():
+    if os.path.exists("truyen_kieu.txt"):              # nếu bạn đã tự tải file lên Colab
+        raw = open("truyen_kieu.txt", encoding="utf-8").read()
+    else:
+        raw = None
+        for url in URLS:
+            try:
+                raw = urllib.request.urlopen(url, timeout=20).read().decode("utf-8")
+                break
+            except Exception as e:
+                print("⚠️ Không tải được từ", url, "→ thử nguồn khác...")
+        if raw is None:
+            raise RuntimeError("Không tải được dữ liệu. Hãy tải file data/truyen_kieu.txt của khóa học lên Colab (biểu tượng 📁 bên trái).")
+    raw = unicodedata.normalize("NFC", raw.replace("\ufeff", ""))
+    lines = [re.sub(r"^\d+\.\.\s*", "", l).strip() for l in raw.splitlines()]
+    return "\n".join(l for l in lines if l) + "\n"
+
+text = load_truyen_kieu()
+print(f"✅ Đã tải {len(text):,} ký tự, {text.count(chr(10)):,} câu thơ")
+print(text[:200])
+
+%% code
+# 🔤 Tokenizer chuẩn (character-level) + chia 90% train, 10% val
+import time, math
+import numpy as np
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+import matplotlib.pyplot as plt
+
+torch.manual_seed(1337)
+
+chars = sorted(set(text))
+vocab_size = len(chars)
+stoi = {ch: i for i, ch in enumerate(chars)}   # chữ -> số
+itos = {i: ch for i, ch in enumerate(chars)}   # số -> chữ
+encode = lambda s: [stoi[c] for c in s]
+decode = lambda ids: "".join(itos[i] for i in ids)
+
+data = torch.tensor(encode(text), dtype=torch.long)
+n = int(0.9 * len(data))
+train_data, val_data = data[:n], data[n:]
+print(f"Từ điển: {vocab_size} ký tự | Dữ liệu train: {len(train_data):,} | val: {len(val_data):,}")
+
+%% md
+### 🎛️ Bảng thông số thiết kế của `GPTMini`
+
+Trước khi xây tòa nhà GPT, người kỹ sư cần quyết định "bản vẽ thiết kế" – gọi là các **siêu tham số (hyperparameters)**:
+- `block_size = 128`: Mô hình nhìn lại tối đa **128 ký tự** (khoảng 4 câu thơ lục bát) để đoán chữ tiếp theo.
+- `n_embd = 192`: Mỗi chữ được biểu diễn bằng một tọa độ **192 chiều**.
+- `n_head = 6`: Mỗi tầng có **6 thám tử** chú ý song song (mỗi thám tử phụ trách $192 / 6 = 32$ chiều).
+- `n_layer = 4`: Tòa nhà có **4 tầng (`Block`)** xếp chồng lên nhau.
+- `dropout = 0.2`: Trong lúc học, ngẫu nhiên "tắt" 20% kết nối để bắt mô hình hiểu thật thay vì *học vẹt* (**overfitting**).
+
+%% code
+# 🎛️ Thiết lập siêu tham số chuẩn cho GPT mini (tự động điều chỉnh nếu chạy CPU)
+device = "cuda" if torch.cuda.is_available() else "cpu"
+
+batch_size    = 64
+block_size    = 128     # nhìn lại 128 ký tự ≈ 4 câu thơ
+n_embd        = 192
+n_head        = 6
+n_layer       = 4
+dropout       = 0.2
+learning_rate = 1e-3
+max_iters     = 3000    # ~5–8 phút trên GPU T4
+eval_interval = 300
+eval_iters    = 100
+
+if device == "cuda":
+    print("🚀 Tuyệt vời! Đang dùng GPU:", torch.cuda.get_device_name(0))
+else:
+    print("🐢 Đang chạy bằng CPU! Tự động giảm cấu hình để bạn không phải chờ lâu.")
+    print("   (Mẹo: vào Runtime/Thời gian chạy → Change runtime type/Thay đổi loại thời gian chạy → T4 GPU)")
+    max_iters, eval_interval, eval_iters = 500, 100, 30
+    n_layer, n_embd, n_head = 2, 96, 4
+
+def get_batch(split):
+    d = train_data if split == "train" else val_data
+    ix = torch.randint(len(d) - block_size, (batch_size,))
+    x = torch.stack([d[i:i+block_size] for i in ix])
+    y = torch.stack([d[i+1:i+block_size+1] for i in ix])
+    return x.to(device), y.to(device)
+
+%% md
+## 2. Lắp ráp từng bộ phận của Tòa nhà Transformer 🏢
+
+Một mô hình GPT giống như một **tòa nhà văn phòng nhiều tầng (`Block`)**. Ở mỗi tầng, các chữ cái thực hiện đúng 2 bước:
+1. **Họp bàn trao đổi thông tin (`MultiHeadAttention`)**: Các chữ nhìn lại nhau xem ai liên quan đến ai (như bạn đã học ở bài 06).
+2. **Về bàn suy ngẫm riêng (`FeedForward`)**: Sau khi nghe đồng nghiệp trao đổi, mỗi chữ tự về bàn làm việc của mình để "tiêu hóa" thông tin vừa thu thập được.
+
+Hai ô dưới đây định nghĩa lại `Head` và `MultiHeadAttention` từ bài 06.
+
+%% code
+class Head(nn.Module):
+    """Một 'thám tử' Self-Attention có mặt nạ che tương lai."""
+    def __init__(self, head_size):
+        super().__init__()
+        self.key   = nn.Linear(n_embd, head_size, bias=False)
+        self.query = nn.Linear(n_embd, head_size, bias=False)
+        self.value = nn.Linear(n_embd, head_size, bias=False)
+        self.register_buffer("tril", torch.tril(torch.ones(block_size, block_size)))
+        self.dropout = nn.Dropout(dropout)
+
+    def forward(self, x):
+        B, T, C = x.shape
+        k = self.key(x)                                         # (B, T, head_size)
+        q = self.query(x)                                       # (B, T, head_size)
+        wei = q @ k.transpose(-2, -1) * (k.shape[-1] ** -0.5)   # (B, T, T)
+        wei = wei.masked_fill(self.tril[:T, :T] == 0, float("-inf"))
+        wei = self.dropout(F.softmax(wei, dim=-1))
+        v = self.value(x)                                       # (B, T, head_size)
+        return wei @ v                                          # (B, T, head_size)
+
+%% code
+class MultiHeadAttention(nn.Module):
+    """Nhiều 'thám tử' Head làm việc song song rồi tổng hợp báo cáo."""
+    def __init__(self, num_heads, head_size):
+        super().__init__()
+        self.heads = nn.ModuleList([Head(head_size) for _ in range(num_heads)])
+        self.proj = nn.Linear(num_heads * head_size, n_embd)
+        self.dropout = nn.Dropout(dropout)
+
+    def forward(self, x):
+        out = torch.cat([h(x) for h in self.heads], dim=-1)     # ghép báo cáo của các thám tử
+        return self.dropout(self.proj(out))                     # (B, T, n_embd)
+print("✅ Đã lắp xong Head và MultiHeadAttention!")
+
+%% md
+### 🧠 Bộ phận thứ 3: `FeedForward` – Suy ngẫm riêng sau buổi họp
+
+> 💡 **Ẩn dụ:** Nếu `MultiHeadAttention` là **cuộc họp nhóm** (các chữ hỏi – đáp lẫn nhau), thì `FeedForward` là lúc mỗi chữ **về bàn làm việc riêng để suy ngẫm**. Không gian suy nghĩ được mở rộng gấp 4 lần (`4 * n_embd`) để tính toán thoải mái, rồi thu gọn lại kích thước `n_embd` ban đầu.
+
+### 🛣️ Bộ phận thứ 4: `Block` – Một tầng hoàn chỉnh với "Đường cao tốc tắt"
+
+Khi xếp chồng nhiều tầng, thông tin đi qua quá nhiều lớp dễ bị biến dạng hoặc thất lạc. Để khắc phục, Transformer dùng 2 kỹ thuật cực kỳ thông minh:
+- **Residual connection (`x = x + ...`)**: *"Đường cao tốc tắt giúp thông tin không bị thất lạc"*. Tín hiệu gốc `x` được giữ nguyên trên đường cao tốc, còn kết quả họp bàn/suy ngẫm chỉ được **cộng bồi thêm** vào.
+- **LayerNorm (`nn.LayerNorm`)**: Giống như **bộ ổn áp / chỉnh âm lượng** trước khi vào phòng họp, giữ cho các con số không bị quá to hay quá nhỏ.
+
+%% code
+class FeedForward(nn.Module):
+    """Mạng 'suy ngẫm riêng' cho từng vị trí sau khi đã họp bàn Attention."""
+    def __init__(self, n_embd):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Linear(n_embd, 4 * n_embd),   # mở rộng không gian suy nghĩ gấp 4 lần
+            nn.GELU(),                       # hàm kích hoạt mượt mà (chuẩn GPT-2/GPT-3)
+            nn.Linear(4 * n_embd, n_embd),   # thu gọn về lại kích thước n_embd
+            nn.Dropout(dropout),
+        )
+
+    def forward(self, x):
+        return self.net(x)
+
+class Block(nn.Module):
+    """Một tầng trong tòa nhà Transformer: Họp bàn (Attention) -> Suy ngẫm (FeedForward)."""
+    def __init__(self, n_embd, n_head):
+        super().__init__()
+        head_size = n_embd // n_head
+        self.sa   = MultiHeadAttention(n_head, head_size)
+        self.ffwd = FeedForward(n_embd)
+        self.ln1  = nn.LayerNorm(n_embd)     # ổn định tín hiệu trước khi họp bàn
+        self.ln2  = nn.LayerNorm(n_embd)     # ổn định tín hiệu trước khi suy ngẫm
+
+    def forward(self, x):
+        x = x + self.sa(self.ln1(x))         # đường cao tốc tắt (residual) + họp bàn
+        x = x + self.ffwd(self.ln2(x))       # đường cao tốc tắt (residual) + suy ngẫm
+        return x
+print("✅ Đã lắp xong FeedForward và Block (1 tầng Transformer)!")
+
+%% md
+## 3. Lắp ráp toàn bộ tòa nhà `GPTMini` 🏛️
+
+Giờ ta xếp chồng `n_layer` tầng `Block` lên nhau để tạo thành lớp **`GPTMini`** hoàn chỉnh:
+1. **Tầng trệt (Đầu vào)**: Tra **bản đồ chữ (`token_embedding_table`)** + cộng **thẻ số ghế (`position_embedding_table`)**.
+2. **Các tầng lầu (`blocks`)**: Đi qua lần lượt 4 tầng `Block` (Họp bàn → Suy ngẫm).
+3. **Sân thượng (Đầu ra)**: Đi qua `ln_f` (ổn áp cuối) và `lm_head` để chấm điểm cho toàn bộ 126 ký tự trong từ điển xem chữ nào xứng đáng xuất hiện tiếp theo!
+
+Ta cũng trang bị luôn hàm `generate` có hỗ trợ `temperature` (độ sáng tạo) và `top_k` (chỉ bốc thăm trong $k$ chữ sáng giá nhất).
+
+%% code
+class GPTMini(nn.Module):
+    """Mô hình GPT thu nhỏ – kiến trúc chuẩn Decoder-only Transformer."""
+    def __init__(self):
+        super().__init__()
+        self.token_embedding_table    = nn.Embedding(vocab_size, n_embd)
+        self.position_embedding_table = nn.Embedding(block_size, n_embd)
+        self.blocks  = nn.Sequential(*[Block(n_embd, n_head=n_head) for _ in range(n_layer)])
+        self.ln_f    = nn.LayerNorm(n_embd)
+        self.lm_head = nn.Linear(n_embd, vocab_size)
+
+    def forward(self, idx, targets=None):
+        B, T = idx.shape
+        tok_emb = self.token_embedding_table(idx)                           # (B, T, n_embd)
+        pos_emb = self.position_embedding_table(torch.arange(T, device=idx.device))
+        x = self.ln_f(self.blocks(tok_emb + pos_emb))                       # đi qua các tầng Block
+        logits = self.lm_head(x)                                            # (B, T, vocab_size)
+        loss = F.cross_entropy(logits.view(B * T, -1), targets.view(B * T)) if targets is not None else None
+        return logits, loss
+
+    @torch.no_grad()
+    def generate(self, idx, max_new_tokens, temperature=1.0, top_k=None):
+        self.eval()
+        for _ in range(max_new_tokens):
+            logits, _ = self(idx[:, -block_size:])                          # cắt đúng block_size chữ cuối
+            logits = logits[:, -1, :] / max(temperature, 1e-5)              # chỉnh độ liều lĩnh
+            if top_k is not None:
+                v, _ = torch.topk(logits, min(top_k, logits.size(-1)))
+                logits[logits < v[:, [-1]]] = -float("Inf")                 # loại bỏ các chữ điểm quá thấp
+            probs = F.softmax(logits, dim=-1)
+            idx = torch.cat((idx, torch.multinomial(probs, num_samples=1)), dim=1)
+        self.train()
+        return idx
+
+%% code
+# 🐣 Khởi tạo GPTMini và nghe thử nó "bập bẹ" khi CHƯA HỌC GÌ
+torch.manual_seed(1337)
+model = GPTMini().to(device)
+total_params = sum(p.numel() for p in model.parameters())
+print(f"🎉 Đã khởi tạo GPTMini với {total_params:,} tham số (núm vặn)!")
+
+start_ids = torch.tensor([encode("\n")], dtype=torch.long, device=device)
+untrained_poem = decode(model.generate(start_ids, max_new_tokens=150)[0].tolist())
+print("\n🤪 Thơ của GPTMini khi CHƯA HỌC (hoàn toàn ngẫu nhiên):")
+print(untrained_poem)
+
+%% md
+### 👀 Bạn vừa thấy gì?
+- Mô hình của chúng ta có gần **1.8 triệu núm vặn** (trên GPU)!
+- Khi chưa học, các núm vặn đều ở vị trí ngẫu nhiên nên nó bốc thăm ra một chuỗi ký tự hoàn toàn vô nghĩa, điểm phạt (`loss`) ban đầu khoảng $\ln(126) \approx 4.84$.
+- Giờ hãy bấm chạy phần 4 để dạy nó đọc Truyện Kiều!
+
+%% md
+## 4. Huấn luyện `GPTMini` trên Truyện Kiều 🏋️‍♂️🔥
+
+Trong vòng lặp huấn luyện dưới đây:
+- Mô hình sẽ luyện tập qua `max_iters` bước (3000 bước trên GPU, mất khoảng 4–6 phút).
+- Cứ mỗi `eval_interval` bước, cô giáo `estimate_loss` sẽ chấm điểm trên cả bài tập đã học (`train`) và bài kiểm tra mới (`val`), đồng thời lưu lại lịch sử để vẽ biểu đồ.
+
+%% code
+@torch.no_grad()
+def estimate_loss():
+    out = {}
+    model.eval()
+    for split in ["train", "val"]:
+        losses = torch.zeros(eval_iters)
+        for k in range(eval_iters):
+            X, Y = get_batch(split)
+            _, loss = model(X, Y)
+            losses[k] = loss.item()
+        out[split] = losses.mean().item()
+    model.train()
+    return out
+
+optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate)
+history_steps, history_train, history_val = [], [], []
+t0 = time.time()
+
+for iter_num in range(max_iters + 1):
+    if iter_num % eval_interval == 0 or iter_num == max_iters:
+        losses = estimate_loss()
+        history_steps.append(iter_num)
+        history_train.append(losses["train"])
+        history_val.append(losses["val"])
+        print(f"Bước {iter_num:4d}/{max_iters} | loss train: {losses['train']:.3f} | loss val: {losses['val']:.3f} | {time.time()-t0:5.1f}s")
+    if iter_num == max_iters:
+        break
+    xb, yb = get_batch("train")
+    _, loss = model(xb, yb)
+    optimizer.zero_grad(set_to_none=True)
+    loss.backward()
+    optimizer.step()
+print("🏁 Đã huấn luyện xong GPTMini!")
+
+%% code
+# 📈 Vẽ biểu đồ quá trình học (Loss giảm dần qua từng bước)
+plt.figure(figsize=(8, 4.5))
+plt.plot(history_steps, history_train, "o-", label="Loss trên tập học (Train)", color="#6366f1")
+plt.plot(history_steps, history_val, "s-", label="Loss trên tập kiểm tra (Val)", color="#f59e0b")
+plt.axhline(2.50, color="gray", linestyle="--", alpha=0.6, label="Mốc Bigram (~2.50)")
+plt.axhline(2.05, color="teal", linestyle=":", alpha=0.7, label="Mốc MLP bài 05 (~2.05)")
+plt.xlabel("Số bước luyện tập (Iterations)")
+plt.ylabel("Điểm phạt (Loss - càng thấp càng tốt)")
+plt.title("Quá trình 'xuống núi' của GPTMini trên Truyện Kiều")
+plt.legend(); plt.grid(alpha=0.3); plt.tight_layout(); plt.show()
+
+%% md
+### 👀 Bạn vừa thấy gì?
+- Điểm phạt (`loss`) rơi thẳng đứng từ **~4.8** xuống chỉ còn khoảng **1.4 – 1.6** trên tập `val`! Đây là một bước nhảy vọt so với Bigram (~2.50) và MLP (~2.05).
+- Ở nửa cuối biểu đồ, đường `loss train` tiếp tục giảm sâu hơn đường `loss val` một chút – đó là dấu hiệu mô hình bắt đầu nhớ kỹ các câu trong tập học. Nhờ có `dropout = 0.2`, khoảng cách này được giữ ở mức an toàn.
+
+Hãy xem ngay thành quả: **`GPTMini` làm thơ lục bát!**
+
+%% code
+# ✍️ Cho GPTMini sáng tác một bài thơ mới!
+torch.manual_seed(42)
+prompt = "\nTrăm năm "
+context_ids = torch.tensor([encode(prompt)], dtype=torch.long, device=device)
+poem_ids = model.generate(context_ids, max_new_tokens=400, temperature=0.8, top_k=20)[0].tolist()
+print("📜 THƠ LỤC BÁT DO GPT-MINI SÁNG TÁC:")
+print("=" * 45)
+print(decode(poem_ids).strip())
+print("=" * 45)
+
+%% md
+### 👀 Bạn vừa thấy gì?
+Thật kỳ diệu! Hãy nhớ rằng **chúng ta chưa từng dạy mô hình bất kỳ quy tắc ngữ pháp hay luật thơ lục bát nào**:
+- Mô hìnhเริ่มต้น từ con số 0, chỉ học cách **đoán ký tự tiếp theo**.
+- Thế nhưng nó tự học được cách **ghép âm tiết tiếng Việt chuẩn xác**, tự biết **viết hoa đầu dòng**, **chấm câu cuối dòng**, và đặc biệt là tự bắt nhịp **câu 6 chữ xen kẽ câu 8 chữ** theo đúng thể thơ lục bát của Truyện Kiều!
+
+%% md
+## 5. Lưu bộ não `GPTMini` lại (`gpt_mini_kieu.pt`) 💾
+
+Sau khi mất công huấn luyện, chúng ta không muốn mỗi lần tắt trình duyệt là mô hình quên sạch. Ô dưới đây đóng gói toàn bộ "các núm vặn đã chỉnh xong" (`model.state_dict()`), thông số thiết kế (`config`) và cuốn từ điển (`chars`) vào một file duy nhất tên là **`gpt_mini_kieu.pt`**.
+
+%% code
+# 💾 Lưu checkpoint mô hình vào máy ảo Colab
+checkpoint = {
+    "model": model.state_dict(),
+    "config": {
+        "vocab_size": vocab_size,
+        "block_size": block_size,
+        "n_embd": n_embd,
+        "n_head": n_head,
+        "n_layer": n_layer,
+        "dropout": dropout,
+    },
+    "chars": chars,
+}
+torch.save(checkpoint, "gpt_mini_kieu.pt")
+size_mb = os.path.getsize("gpt_mini_kieu.pt") / (1024 * 1024)
+print(f"✅ Đã lưu thành công file 'gpt_mini_kieu.pt' ({size_mb:.2f} MB)!")
+
+%% code
+# ☁️ (Tùy chọn) Lưu vào Google Drive cá nhân để bài 08 nạp lại siêu nhanh
+luu_vao_google_drive = False  # @param {type:"boolean"}
+
+if luu_vao_google_drive:
+    from google.colab import drive
+    drive.mount("/content/drive")
+    import shutil
+    shutil.copy("gpt_mini_kieu.pt", "/content/drive/MyDrive/gpt_mini_kieu.pt")
+    print("✅ Đã sao lưu vào Google Drive: /content/drive/MyDrive/gpt_mini_kieu.pt")
+else:
+    print("ℹ️ Bỏ qua bước lưu Google Drive (bạn có thể tải file 'gpt_mini_kieu.pt' ở mục 📁 bên trái Colab).")
+
+%% md
+## 🧪 6. Phòng thí nghiệm: "Thi sĩ AI" của riêng bạn 🎭
+
+Giờ bạn là đạo diễn! Hãy nhập **vài chữ mở đầu** (`cau_mo_dau`), chỉnh **độ phiêu/sáng tạo (`temperature`)** và **số chữ muốn viết (`so_ky_tu`)**, rồi bấm ▶ để xem Thi sĩ AI ứng tác:
+- `temperature` thấp (`0.4 – 0.6`): Thi sĩ cẩn thận, chọn từ quen thuộc, câu thơ mượt và chuẩn vần.
+- `temperature` vừa (`0.7 – 0.9`): Cân bằng giữa độ mượt và sự bay bổng (khuyên dùng!).
+- `temperature` cao (`1.2 – 1.8`): Thi sĩ "ngẫu hứng", dùng từ lạ, đôi khi phá cách hoặc nói sảng.
+
+%% code
+# 🎭 BẢNG ĐIỀU KHIỂN THI SĨ AI
+cau_mo_dau  = "Lòng riêng "  # @param {type:"string"}
+temperature = 0.8            # @param {type:"slider", min:0.2, max:1.8, step:0.1}
+top_k       = 25             # @param {type:"slider", min:5, max:80, step:5}
+so_ky_tu    = 350            # @param {type:"slider", min:100, max:600, step:50}
+
+safe_prompt = "".join(c for c in cau_mo_dau if c in stoi) or "\n"
+idx_prompt = torch.tensor([encode(safe_prompt)], dtype=torch.long, device=device)
+out_ids = model.generate(idx_prompt, max_new_tokens=so_ky_tu, temperature=temperature, top_k=top_k)[0].tolist()
+
+print(f"🖋️ Mở đầu: {safe_prompt!r} | temperature={temperature} | top_k={top_k}\n" + "-" * 50)
+print(decode(out_ids))
+
+%% md
+## 🛠 Dự án nhỏ: Đọ sức các cấp độ mô hình từ Bài 03 đến Bài 07
+
+Để thấy rõ chặng đường bạn đã đi qua, ô code dưới đây đặt **cùng một câu mở đầu** cho hai thái cực:
+1. Mô hình khi mới nhìn ngắn (cắt ngữ cảnh chỉ còn 1 chữ như **Bigram** bài 03).
+2. Mô hình **`GPTMini`** nhìn trọn vẹn 128 chữ ngữ cảnh.
+
+> 🏋️ **Bài tập:** Hãy thử nhập tên bạn (hoặc một từ tiếng Việt có trong Truyện Kiều như `"Hoa "`, `"Trăng "`, `"Người "`) vào `tu_khoa_thu` rồi chạy để so sánh!
+
+%% code
+tu_khoa_thu = "Người "  # @param {type:"string"}
+clean_kw = "".join(c for c in tu_khoa_thu if c in stoi) or "Người "
+
+# 1. Nếu chỉ cho mô hình nhìn đúng 1 chữ cuối (như Bigram)
+model.eval()
+idx1 = torch.tensor([encode(clean_kw)], dtype=torch.long, device=device)
+for _ in range(160):
+    logits, _ = model(idx1[:, -1:])                         # bịt mắt: chỉ cho nhìn 1 chữ cuối!
+    probs = F.softmax(logits[:, -1, :] / 0.8, dim=-1)
+    idx1 = torch.cat([idx1, torch.multinomial(probs, 1)], dim=1)
+
+# 2. Cho GPTMini nhìn đủ 128 chữ ngữ cảnh
+idx2 = torch.tensor([encode(clean_kw)], dtype=torch.long, device=device)
+idx2 = model.generate(idx2, max_new_tokens=160, temperature=0.8, top_k=20)
+
+print("🔹 KHI CHỈ NHÌN 1 CHỮ (kiểu Bigram):\n", decode(idx1[0].tolist()))
+print("\n🌟 KHI NHÌN 128 CHỮ (GPTMini đầy đủ):\n", decode(idx2[0].tolist()))
+
+%% md
+## ✅ Tóm tắt
+- Kiến trúc **`GPTMini`** gồm: `Token Embedding` + `Position Embedding` → chuỗi các tầng `Block` → `LayerNorm` → `Linear (lm_head)`.
+- Mỗi tầng **`Block`** có 2 nhịp: **Họp bàn (`MultiHeadAttention`)** và **Suy ngẫm riêng (`FeedForward`)**, được bảo vệ bởi **đường cao tốc tắt (`Residual`)** và **ổn áp (`LayerNorm`)**.
+- Chỉ từ trò chơi "đoán chữ tiếp theo" trên Truyện Kiều, `GPTMini` đã tự học được chính tả tiếng Việt, nhịp thơ lục bát 6–8 và phong cách từ vựng cổ điển.
+- Toàn bộ mô hình đã được đóng gói vào file **`gpt_mini_kieu.pt`**.
+
+## ➡️ Bài tiếp theo
+**Bài 08 – Từ GPT mini đến ChatGPT.** Mô hình `GPTMini` của chúng ta đã biết *viết tiếp văn bản*, nhưng nếu bạn hỏi nó *"Thúy Kiều là ai?"*, nó sẽ không trả lời mà lại… làm thơ tiếp! Làm thế nào OpenAI biến một cỗ máy "đoán chữ tiếp theo" thành một **trợ lý biết trò chuyện, làm theo yêu cầu và từ chối điều xấu** như ChatGPT? Hẹn gặp bạn ở bài cuối cùng! 🚀

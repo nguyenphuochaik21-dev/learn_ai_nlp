@@ -1,0 +1,256 @@
+%% meta {"gpu": false, "title": "Bài 02 – Biến chữ thành số (Tokenization)"}
+%% md
+# 🔢 Bài 02 – Biến chữ thành số (Tokenization)
+
+Chào mừng bạn đến với Bài 02! Ở bài trước, ta đã biết cách xử lý chữ bằng Python. Nhưng có một sự thật bất ngờ: **mọi mô hình AI (kể cả ChatGPT) đều không biết đọc chữ!** Bộ não của máy tính chỉ là một chiếc máy tính bỏ túi khổng lồ: nó chỉ biết nhân, cộng các **con số**.
+
+Vậy làm sao để dạy máy đọc Truyện Kiều? Câu trả lời là: trước tiên phải **dịch toàn bộ chữ thành số** – quá trình đó gọi là **Tokenization**.
+
+## 🎯 Mục tiêu bài học
+- Tải toàn bộ **3.254 câu thơ Truyện Kiều** về máy Colab và khám phá dữ liệu.
+- Hiểu khái niệm **token (mảnh chữ)**, **tokenization** và **vocabulary (bộ từ vựng)**.
+- Tự tay xây dựng bộ **encode (mã hóa chữ → số)** và **decode (giải mã số → chữ)** cho Truyện Kiều.
+- Làm quen với **Tensor** của PyTorch và cách chia dữ liệu thành tập **Train / Validation** để chuẩn bị dạy máy học.
+
+⏱ **Thời gian:** ~35 phút
+%% md
+## 🧭 Cách dùng notebook
+- Bấm **▶** bên trái mỗi ô code (hoặc nhấn **Shift + Enter**) để chạy lần lượt từ trên xuống dưới.
+- Ô code đầu tiên sẽ tải toàn bộ văn bản Truyện Kiều từ Internet về Colab – hãy nhớ chạy ô đó trước tiên nhé!
+%% md
+---
+# Phần 1. Tải toàn bộ Truyện Kiều về máy Colab 📜
+
+Từ bài học này trở đi, chúng ta sẽ làm việc trên **toàn bộ tác phẩm Truyện Kiều** của đại thi hào Nguyễn Du (3.254 câu thơ lục bát). Hãy bấm ▶ ở ô dưới để tải dữ liệu về Colab:
+%% code
+# 📥 Tải Truyện Kiều về máy Colab (chỉ mất vài giây)
+import urllib.request, re, unicodedata, os
+
+URLS = [
+    "https://raw.githubusercontent.com/tiepvupsu/ebookMLCB/master/Chapters/01_Overview/11_featureengineering/TruyenKieu.txt",
+    "https://raw.githubusercontent.com/duyet/truyenkieu-word2vec/master/truyen_kieu_data.txt",
+]
+
+def load_truyen_kieu():
+    if os.path.exists("truyen_kieu.txt"):              # nếu bạn đã tự tải file lên Colab
+        raw = open("truyen_kieu.txt", encoding="utf-8").read()
+    else:
+        raw = None
+        for url in URLS:
+            try:
+                raw = urllib.request.urlopen(url, timeout=20).read().decode("utf-8")
+                break
+            except Exception as e:
+                print("⚠️ Không tải được từ", url, "→ thử nguồn khác...")
+        if raw is None:
+            raise RuntimeError("Không tải được dữ liệu. Hãy tải file data/truyen_kieu.txt của khóa học lên Colab (biểu tượng 📁 bên trái).")
+    raw = unicodedata.normalize("NFC", raw.replace("\ufeff", ""))
+    lines = [re.sub(r"^\d+\.\.\s*", "", l).strip() for l in raw.splitlines()]
+    return "\n".join(l for l in lines if l) + "\n"
+
+text = load_truyen_kieu()
+print(f"✅ Đã tải {len(text):,} ký tự, {text.count(chr(10)):,} câu thơ")
+print(text[:200])
+%% md
+### 👀 Bạn vừa thấy gì?
+- Biến `text` hiện đang chứa toàn bộ Truyện Kiều: hơn **104.000 ký tự** và đúng **3.254 câu thơ**!
+- Hàm `unicodedata.normalize("NFC", ...)` giúp chuẩn hóa dấu tiếng Việt (vì trên mạng đôi khi cùng chữ `"à"` nhưng có 2 cách lưu mã khác nhau).
+- 6 câu thơ đầu tiên đã hiện ra rõ ràng ngay dưới ô code.
+%% md
+---
+# Phần 2. Tokenization & Bộ từ vựng (Vocabulary) là gì? 🧱
+
+Để biến một câu thơ thành dãy số, ta gồm 2 bước:
+1. **Cắt câu thành từng mảnh nhỏ** – mỗi mảnh gọi là một **token (mảnh chữ)**.
+2. **Đánh số hiệu cho từng mảnh** trong một danh sách gọi là **vocabulary (từ vựng / bộ từ điển)**.
+
+> 💡 **Ẩn dụ:**
+> - **Tokenization** giống như **tháo rời một mô hình thành từng viên gạch LEGO**, trên mỗi viên gạch có in một **mã số hiệu**.
+> - **Từ vựng (vocab)** chính là **cuốn каталог (từ điển đánh số)** liệt kê tất cả các loại viên gạch LEGO khác nhau mà bạn có.
+
+Có 3 cách cắt mảnh phổ biến:
+| Cách cắt | Mỗi token là... | Ưu điểm | Nhược điểm |
+|---|---|---|---|
+| **Theo ký tự (Character-level)** | 1 chữ cái / dấu câu (`'T'`, `'r'`, `'ă'`, `'m'`) | Từ điển cực nhỏ (~100–150 mảnh), rất dễ hiểu | Câu biến thành dãy số hơi dài |
+| **Theo từ (Word-level)** | 1 từ nguyên vẹn (`'Trăm'`, `'năm'`) | Ngắn gọn | Từ điển khổng lồ, gặp từ lạ là "bó tay" |
+| **Theo mảnh từ (Subword – BPE)** | Mảnh từ phổ biến (ChatGPT dùng) | Cân bằng cả hai | Phức tạp hơn khi mới học |
+
+Trong khóa học này, ta chọn **Character-level (theo ký tự)** cho GPT mini vì nó **đơn giản, trong suốt 100%** mà vẫn giữ nguyên vẹn toàn bộ cơ chế hoạt động của GPT!
+%% code
+# Tìm tất cả các ký tự khác nhau xuất hiện trong Truyện Kiều
+chars = sorted(set(text))
+vocab_size = len(chars)
+
+print("📚 Kích thước bộ từ vựng (vocab_size):", vocab_size, "ký tự khác nhau")
+print("Danh sách toàn bộ các ký tự (nối liền):")
+print("".join(chars))
+%% md
+### 👀 Bạn vừa thấy gì?
+- Trong Python, `set(text)` giúp **loại bỏ mọi ký tự trùng lặp**, chỉ giữ lại mỗi loại ký tự đúng 1 lần; sau đó `sorted(...)` sắp xếp chúng theo thứ tự bảng chữ cái.
+- Cả cuốn Truyện Kiều dài hơn 100.000 chữ nhưng chỉ được ghép nên từ **`vocab_size` (~120–130) viên gạch ký tự** (gồm chữ thường, chữ hoa, dấu câu, khoảng trắng và ký tự xuống dòng `\n`).
+%% md
+---
+# Phần 3. Xây cầu nối Chữ ↔ Số: `encode` và `decode` 🌉
+
+Giờ ta đánh số thứ tự cho từng ký tự trong `chars` từ `0` đến `vocab_size - 1`, và tạo 2 cuốn sổ tra cứu ngược chiều nhau:
+- `stoi` (*string to integer*): tra **chữ → ra số**.
+- `itos` (*integer to string*): tra **số → ra chữ**.
+
+Từ đó ta có 2 hàm cốt lõi sẽ đi theo suốt khóa học:
+- **`encode(s)`**: nhận một chuỗi chữ → trả về danh sách các con số.
+- **`decode(ids)`**: nhận danh sách các con số → ghép lại thành chuỗi chữ ban đầu.
+%% code
+chars = sorted(set(text))
+vocab_size = len(chars)
+stoi = {ch: i for i, ch in enumerate(chars)}   # chữ -> số
+itos = {i: ch for i, ch in enumerate(chars)}   # số -> chữ
+encode = lambda s: [stoi[c] for c in s]
+decode = lambda ids: "".join(itos[i] for i in ids)
+
+# Thử nghiệm với 1 cụm từ
+mau_thu = "Trăm năm"
+ma_so = encode(mau_thu)
+chu_giai_ma = decode(ma_so)
+
+print("Chuỗi gốc      :", mau_thu)
+print("Sau khi encode :", ma_so)
+print("Sau khi decode :", chu_giai_ma)
+%% md
+### 👀 Bạn vừa thấy gì?
+- Chuỗi `"Trăm năm"` (8 ký tự, tính cả dấu cách ở giữa) đã biến thành một danh sách gồm **8 con số nguyên**!
+- Khi đưa 8 con số đó vào `decode(...)`, ta lấy lại được đúng chữ `"Trăm năm"` không sai một dấu nào.
+- Lưu ý: từ khóa `lambda s: [stoi[c] for c in s]` trong Python chỉ là cách viết hàm ngắn gọn trên 1 dòng (tương đương với viết `def encode(s): return ...`).
+
+Hãy in thử vài mục trong cuốn từ điển `stoi` để xem mặt mũi các mã số:
+%% code
+# Xem mã số của các ký tự trong câu "Trăm năm"
+for ky_tu in "Trăm năm":
+    print(f"Ký tự '{ky_tu}'  --->  mã số: {stoi[ky_tu]}")
+%% md
+### 👀 Bạn vừa thấy gì?
+- Hai chữ `'ă'` và `'m'` ở từ `"Trăm"` và từ `"năm"` có **cùng mã số**!
+- Nhờ vậy, khi máy nhìn thấy cùng một con số lặp lại, nó biết đó chính là cùng một ký tự.
+
+> 🔍 **Dành cho bạn tò mò:** ChatGPT (GPT-4 / GPT-4o) dùng bộ tokenizer tên là `tiktoken` với khoảng **100.000–200.000 token** (mỗi token thường là một âm tiết hoặc một từ ngắn). Tuy từ điển của ChatGPT lớn hơn từ điển ~126 ký tự của chúng ta, nhưng bước đầu tiên vẫn y hệt: **biến câu chữ của bạn thành một dãy số nguyên**!
+%% md
+---
+## 🧪 Thử nghiệm: Mã hóa câu chữ bất kỳ của bạn
+
+Hãy gõ tên bạn hoặc một câu thơ vào ô `cau_cua_ban` bên phải rồi bấm ▶ để xem nó biến thành dãy số mật mã như thế nào!
+%% code
+cau_cua_ban = "Chữ tài chữ mệnh khéo là ghét nhau"  # @param {type:"string"}
+
+# Chỉ giữ những ký tự có trong từ điển Truyện Kiều để tránh lỗi nếu bạn gõ emoji
+cau_hop_le = "".join(c for c in cau_cua_ban if c in stoi)
+day_so = encode(cau_hop_le)
+
+print(f"🔤 Văn bản ({len(cau_hop_le)} ký tự): {cau_hop_le}")
+print(f"🔢 Dãy mã số ({len(day_so)} token): {day_so}")
+print(f"🔄 Giải mã ngược lại      : {decode(day_so)}")
+%% md
+### 👀 Bạn vừa thấy gì?
+- Bất kỳ câu tiếng Việt nào của bạn cũng được dịch sang một dãy số nguyên và dịch ngược lại chính xác 100%.
+- Tại sao phải có dòng lọc `if c in stoi`? Vì nếu bạn gõ một ký tự chưa từng xuất hiện trong Truyện Kiều (ví dụ chữ `'w'`, `'z'` hoặc emoji `'🌸'`), cuốn từ điển `stoi` sẽ không tìm thấy! Trong NLP, lỗi này gọi là **Out-Of-Vocabulary (OOV – từ ngoài từ điển)**.
+%% md
+---
+# Phần 4. Đưa toàn bộ Truyện Kiều vào Tensor (PyTorch) 🧮
+
+Hiện tại `encode(text)` tạo ra một `list` Python thông thường. Để tính toán siêu tốc trên CPU/GPU và huấn luyện AI, ta chuyển danh sách số này thành một **Tensor** của thư viện **PyTorch**.
+
+> 💡 **Ẩn dụ:** Nếu `list` của Python giống như **xếp từng viên gạch vào túi nilon**, thì **Tensor** của PyTorch giống như **đóng gạch vào khay nhựa chuẩn công nghiệp** – giúp cánh tay robot (GPU) có thể nhấc và tính toán hàng nghìn viên cùng một lúc!
+%% code
+import torch  # thư viện làm AI số 1 hiện nay
+
+# Mã hóa toàn bộ Truyện Kiều thành một Tensor chứa các số nguyên (torch.long)
+data = torch.tensor(encode(text), dtype=torch.long)
+
+print("Kiểu dữ liệu của data :", type(data))
+print("Kích thước (shape)    :", data.shape)
+print("Kiểu số bên trong     :", data.dtype)
+print("25 con số đầu tiên    :", data[:25].tolist())
+print("Giải mã 25 số đầu     :", repr(decode(data[:25].tolist())))
+%% md
+### 👀 Bạn vừa thấy gì?
+- `data.shape` báo `torch.Size([104...])`: nghĩa là một dãy 1 chiều gồm hơn 104 nghìn con số nối đuôi nhau.
+- Toàn bộ Truyện Kiều giờ đây đối với máy tính chỉ là một dãy số dài `data`.
+%% md
+---
+# Phần 5. Chia dữ liệu Train / Validation & Cặp học `(x, y)` 🎓
+
+Trước khi dạy máy học làm thơ, ta không bao giờ đưa cả 100% cuốn sách cho máy học, mà luôn chia làm 2 phần:
+- **90% đầu (`train_data` – tập huấn luyện)**: như **sách bài tập** để máy học.
+- **10% cuối (`val_data` – tập kiểm tra)**: như **đề thi thật** giấu kín, chỉ đem ra chấm để biết máy thực sự hiểu luật thơ hay chỉ đang **học vẹt thuộc lòng (overfitting)**.
+
+> 💡 **Ẩn dụ:** Nếu thầy giáo cho học sinh biết trước 100% câu hỏi trong đề thi cuối kỳ, học sinh chỉ cần học thuộc lòng đáp án mà không cần hiểu bài. Giấu đi 10% cuối giúp ta kiểm tra năng lực thật sự của máy!
+%% code
+# Chia 90% đầu làm tập học (train), 10% cuối làm tập thi (val)
+n = int(0.9 * len(data))
+train_data = data[:n]
+val_data = data[n:]
+
+print(f"📘 Tập Train (90%): {len(train_data):,} ký tự (~{int(3254*0.9)} câu thơ đầu)")
+print(f"📙 Tập Val   (10%): {len(val_data):,} ký tự (~{int(3254*0.1)} câu thơ cuối)")
+%% md
+### 👀 Bạn vừa thấy gì?
+- Chỉ bằng phép cắt lát `data[:n]` và `data[n:]` đã học ở Bài 01, ta tách gọn gàng tập huấn luyện và tập kiểm tra.
+
+### 🎯 Máy học "đoán chữ tiếp theo" từ dãy số như thế nào?
+Giả sử ta lấy một đoạn nhỏ gồm `block_size = 8` ký tự liên tiếp. Trong đoạn nhỏ đó chứa liền **8 bài tập đoán chữ** cho máy! Hãy chạy ô dưới để thấy rõ:
+%% code
+block_size = 8  # độ dài đoạn chữ mẫu
+x = train_data[:block_size]          # 8 ký tự đầu vào
+y = train_data[1 : block_size + 1]   # dịch sang phải 1 vị trí -> chính là ký tự tiếp theo!
+
+for t in range(block_size):
+    ngu_canh = x[: t + 1].tolist()
+    muc_tieu = y[t].item()
+    print(f"Khi nhìn thấy {ngu_canh} ({repr(decode(ngu_canh))})  -->  cần đoán số {muc_tieu} ({repr(itos[muc_tieu])})")
+%% md
+### 👀 Bạn vừa thấy gì?
+- Hãy nhìn kỹ từng dòng in ra:
+  - Nhìn thấy `'T'` → phải đoán `'r'`
+  - Nhìn thấy `'Tr'` → phải đoán `'ă'`
+  - Nhìn thấy `'Tră'` → phải đoán `'m'`
+  - ...
+- Chỉ bằng cách lấy `y` là `x` **dịch sang phải 1 bước** (`train_data[1 : block_size + 1]`), ta đã tự động tạo ra hàng trăm nghìn câu hỏi trắc nghiệm *"nhìn đoạn trước `x`, đoán chữ tiếp theo `y`"* mà không cần người ngồi gán nhãn thủ công!
+%% md
+---
+# 🛠 Dự án nhỏ: "Thám tử giải mật thư Truyện Kiều"
+
+Giả sử bạn nhận được một dãy số bí mật trích từ một vị trí nào đó trong `train_data`. Hãy viết công cụ vừa khám phá một đoạn bất kỳ trong Truyện Kiều dưới dạng số, vừa vẽ biểu đồ phân bố các mã token!
+%% code
+vi_tri_bat_dau = 0  # @param {type:"slider", min:0, max:5000, step:10}
+do_dai_doan = 28    # @param {type:"slider", min:5, max:60, step:1}
+
+doan_so = train_data[vi_tri_bat_dau : vi_tri_bat_dau + do_dai_doan].tolist()
+doan_chu = decode(doan_so)
+
+print(f"📍 Đoạn trích từ ký tự thứ {vi_tri_bat_dau}:")
+print("Chữ :", repr(doan_chu))
+print("Số  :", doan_so)
+print("-" * 60)
+print("Bảng đối chiếu từng vị trí (Chữ -> Số -> Chữ tiếp theo cần đoán):")
+for i in range(min(8, len(doan_so) - 1)):
+    ch_hien_tai = itos[doan_so[i]]
+    ch_tiep_theo = itos[doan_so[i + 1]]
+    print(f"  Bước {i+1}: đang ở {repr(ch_hien_tai)} (mã {doan_so[i]:3d})  -->  đoán tiếp {repr(ch_tiep_theo)} (mã {doan_so[i+1]:3d})")
+%% md
+### 👀 Bạn vừa thấy gì?
+- Kéo thanh trượt `vi_tri_bat_dau` sang vị trí bất kỳ, bạn sẽ thấy mọi câu thơ Kiều đều đã biến thành các cặp `(mã hiện tại --> mã tiếp theo)`.
+- Ở dòng cuối cùng, nếu máy **chỉ nhìn vào 1 ký tự hiện tại** để đoán ký tự tiếp theo, đó chính là mô hình **Bigram** mà ta sẽ xây dựng ở Bài 03!
+
+> 🏋️ **Bài tập:**
+> 1. Dùng hàm `decode(...)` để giải mã thông điệp bí ẩn sau xem là câu thơ nào nhé:
+>    `encode("Trăm năm trong cõi người ta")` – hãy thử tạo một ô code mới và gọi `decode(encode("Tài mệnh tương đố"))`.
+> 2. Kiểm tra xem ký tự xuống dòng `"\n"` có mã số bao nhiêu trong từ điển `stoi` (gợi ý: `print(stoi["\n"])`).
+%% md
+---
+## ✅ Tóm tắt
+- Máy tính không hiểu chữ, chỉ hiểu số → cần **Tokenization** (cắt văn bản thành các mảnh **token** và đánh mã số).
+- Với bộ tokenizer theo ký tự (**character-level**), Truyện Kiều có bộ từ vựng **`vocab_size` ≈ 126 ký tự**.
+- Hai cuốn từ điển `stoi` (chữ → số) và `itos` (số → chữ) giúp ta viết hàm **`encode`** và **`decode`** đảo chiều hoàn hảo.
+- Toàn bộ văn bản được đóng gói vào `torch.tensor` và chia **90% `train_data`** (để học) + **10% `val_data`** (để kiểm tra chống học vẹt).
+- Dịch dãy số sang phải 1 vị trí (`y = data[i+1]`) tự động tạo ra bài toán **"đoán chữ tiếp theo"**.
+
+## ➡️ Bài tiếp theo
+**Bài 03 – Mô hình đoán chữ đơn giản nhất: Bigram**: Giờ đã có dãy số `data`, ta sẽ xây dựng mô hình ngôn ngữ đầu tiên trên toàn bộ Truyện Kiều bằng cách lập một **bảng đếm xác suất 2 chiều** và cho máy tự sáng tác những dòng thơ đầu tiên! Hẹn gặp bạn ở Bài 03! 👋

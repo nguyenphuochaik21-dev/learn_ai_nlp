@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bài 07 – Lắp ráp &amp; Train GPT mini</title>
+  <link rel="stylesheet" href="assets/engine.css?v=4">
+</head>
+<body>
+  <div class="deck" data-lesson="07">
+
+    <!-- 1. Bìa -->
+    <section class="slide title-slide">
+      <div class="badge">Bài 07 · Đỉnh cao thực hành</div>
+      <div class="big-emoji">🏗️🚀</div>
+      <h1>Lắp ráp &amp; Train GPT mini</h1>
+      <p class="subtitle">Xây dựng trọn vẹn tòa tháp Transformer ~1,8 triệu tham số và huấn luyện làm thơ lục bát trên GPU T4</p>
+    </section>
+
+    <!-- 2. Đủ linh kiện rồi! -->
+    <section class="slide">
+      <h2>Điểm danh đủ mọi mảnh ghép LEGO trước giờ lắp ráp! 🧩</h2>
+      <div class="cards">
+        <div class="card center">🔤 <b>Tokenization</b><br>Đổi 126 ký tự ↔ mã số nguyên (Bài 02)</div>
+        <div class="card center">🗺️ <b>Embedding</b><br>Tọa độ chữ + ghế ngồi 192 chiều (Bài 05–06)</div>
+        <div class="card center">🔦 <b>Multi-Head Attention</b><br>Đội 6 thám tử gom ngữ cảnh (Bài 06)</div>
+        <div class="card center">⛰️ <b>AdamW &amp; Loss</b><br>Đạo hàm tự động vặn núm (Bài 04)</div>
+      </div>
+      <p class="center">Hôm nay: Ráp tất cả thành <b><code>class GPTMini</code> hoàn chỉnh</b> giống 95% kiến trúc GPT-2 của OpenAI!</p>
+    </section>
+
+    <!-- 3. Sơ đồ tổng thể GPTMini -->
+    <section class="slide">
+      <h2>Bản vẽ tổng thể tòa tháp <code>GPTMini</code> từ đáy lên đỉnh 🏛️</h2>
+      <div class="flow">
+        <div class="step">Đầu vào <code>idx</code><br><small><code>(B=64, T=128)</code></small></div>
+        <div class="step">Token Emb<br>+ Pos Emb<br><small><code>(B, T, 192)</code></small></div>
+        <div class="step">4 × <code>Block</code><br><small>Attention + FFN</small></div>
+        <div class="step"><code>ln_f</code> + <code>lm_head</code><br><small>Chiếu ra 126 chữ</small></div>
+        <div class="step">Logits &amp; Loss<br><small><code>(B, T, 126)</code></small></div>
+      </div>
+      <div class="analogy">Dữ liệu đi từ đáy tháp lên đỉnh tháp qua <b>4 tầng <code>Block</code></b>: tầng thấp học ghép âm tiết, tầng giữa học từ vựng, tầng cao học nhịp thơ 6–8!</div>
+    </section>
+
+    <!-- 4. Transformer Block = 1 tầng nhà -->
+    <section class="slide">
+      <h2>Bên trong 1 tầng <code>Transformer Block</code>: Họp bàn &amp; Suy ngẫm 🏢</h2>
+      <div class="two-col">
+        <div class="card center">
+          <div class="big-emoji">🗣️</div>
+          <h3>1. Họp bàn (Multi-Head Attention)</h3>
+          <p>Các chữ trong câu quay lại nhìn nhau, trao đổi thông tin để gom ngữ cảnh vần điệu phía trước.</p>
+        </div>
+        <div class="card center">
+          <div class="big-emoji">🤔</div>
+          <h3>2. Suy ngẫm riêng (Feed-Forward)</h3>
+          <p>Mỗi chữ mang thông tin vừa nghe được về bàn riêng, mở rộng gấp 4 lần (<code>192 → 768 → 192</code>) để suy luận sâu.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Code-walk 1: Giải phẫu class FeedForward -->
+    <section class="slide">
+      <h2>Giải phẫu code: Bộ não suy ngẫm <code>class FeedForward</code> 💻</h2>
+      <div class="code-walk" data-analogy="Nếu Multi-Head Attention là 'cuộc họp nhóm' nơi các chữ cái trao đổi thông tin với nhau, thì FeedForward là lúc mỗi chữ cái 'về bàn làm việc riêng' để tự suy ngẫm: nó mở rộng tờ giấy nháp ra gấp 4 lần (từ 192 lên 768 chiều) để tính toán sâu, rồi tóm tắt gọn lại về 192 chiều!" data-intro="Chúng ta cùng bấm qua từng dòng trong hộp giải phẫu code của lớp FeedForward (Bài 07) — căn phòng suy ngẫm riêng của từng chữ cái sau khi đã họp bàn Attention nhé!" data-intro-spoken="Chúng ta cùng bấm qua từng dòng trong hộp giải phẫu cốt của lớp Phít Pho-guốt Bài không bảy, căn phòng suy ngẫm riêng của từng chữ cái sau khi đã họp bàn Ờ-ten-sừn nhé!">
+        <pre class="code"><span class="code-line" data-exp="Ở dòng số 1: Khai báo lớp mạng suy ngẫm FeedForward kế thừa từ nn.Module của PyTorch." data-spoken="Ở dòng số một: Khai báo lớp mạng suy ngẫm Phít Pho-guốt kế thừa từ en-en chấm Mô-đun của Pai-tót." data-sim-in="📥 Khuôn mẫu nn.Module" data-sim-op="🧠 Mở bản thiết kế bộ não suy ngẫm tại chỗ (Position-wise MLP)" data-sim-out="✅ Khởi tạo lớp FeedForward" data-vars="Nhận vào n_embd = 192 chiều"><span class="ln-num">1</span>class FeedForward(nn.Module):</span>
+<span class="code-line" data-exp="Ở dòng số 2: Trong hàm __init__, ta dùng nn.Sequential(...) để đóng gói một dây chuyền gồm các tầng xử lý nối đuôi nhau tự động." data-spoken="Ở dòng số hai: Trong hàm i-nít, ta dùng en-en chấm Xê-quen-sồ để đóng gói một dây chuyền gồm các tầng xử lý nối đuôi nhau tự động." data-sim-in="📥 Kích thước chuẩn n_embd = 192" data-sim-op="⛓️ Tạo ống dẫn tuần tự self.net = nn.Sequential(...)" data-sim-out="💾 Chuẩn bị lắp các tầng vào bên trong self.net" data-vars="Gồm: Phóng rộng -&gt; Kích hoạt phi tuyến -&gt; Nén lại -&gt; Dropout"><span class="ln-num">2</span>    def __init__(self, n_embd):
+        super().__init__()
+        self.net = nn.Sequential(</span>
+<span class="code-line" data-exp="Ở dòng số 3: Tầng đầu tiên nn.Linear(n_embd, 4 * n_embd) phóng rộng véc-tơ từ 192 chiều lên gấp 4 lần (768 chiều), đi kèm hàm phi tuyến nn.ReLU() (giữ số dương, biến số âm thành 0) để học quy luật phức tạp." data-spoken="Ở dòng số ba: Tầng đầu tiên en-en chấm Li-ni-ơ phóng rộng véc-tơ từ một trăm chín mươi hai chiều lên gấp bốn lần, tức bảy trăm sáu mươi tám chiều, đi kèm hàm phi tuyến Rê-Lu, giữ số dương biến số âm thành không, để học quy luật phức tạp." data-sim-in="📥 Véc-tơ 192 chiều của mỗi chữ" data-sim-op="🔍 Phóng rộng gấp 4 lần: 192 ➔ 768 chiều ➔ lọc qua ReLU()" data-sim-out="💾 Không gian suy ngẫm mở rộng lên 768 chiều" data-vars="Linear(192 -&gt; 768) + ReLU() tạo không gian suy ngẫm rộng rãi"><span class="ln-num">3</span>            nn.Linear(n_embd, 4 * n_embd),
+            nn.ReLU(),</span>
+<span class="code-line" data-exp="Ở dòng số 4: Tầng thứ hai nn.Linear(4 * n_embd, n_embd) nén kết quả từ 768 chiều về lại đúng kích thước chuẩn 192 chiều, đi kèm lớp Dropout chống học vẹt." data-spoken="Ở dòng số bốn: Tầng thứ hai en-en chấm Li-ni-ơ nén kết quả từ bảy trăm sáu mươi tám chiều về lại đúng kích thước chuẩn một trăm chín mươi hai chiều, đi kèm lớp Đờ-róp ao chống học vẹt." data-sim-in="📥 Véc-tơ 768 chiều sau khi suy ngẫm" data-sim-op="🗜️ Nén gọn từ 768 ➔ 192 chiều ➔ qua lớp Dropout" data-sim-out="💾 Đầu ra khớp chuẩn 192 chiều của tòa tháp" data-vars="Linear(768 -&gt; 192) + Dropout(0.2)"><span class="ln-num">4</span>            nn.Linear(4 * n_embd, n_embd),
+            nn.Dropout(dropout),
+        )</span>
+<span class="code-line" data-exp="Và ở dòng số 5: Hàm forward(self, x) chỉ cần gọi return self.net(x) để đưa dữ liệu x chạy xuyên qua toàn bộ dây chuyền phóng rộng và nén gọn vừa lắp!" data-spoken="Và ở dòng số năm: Hàm pho-guốt chỉ cần gọi ri-tơn seo chấm nét của ích để đưa dữ liệu ích chạy xuyên qua toàn bộ dây chuyền phóng rộng và nén gọn vừa lắp!" data-sim-in="📥 Đầu vào x kích thước (B, T, 192)" data-sim-op="⚡ Chạy qua self.net: (B,T,192) ➔ (B,T,768) ➔ ReLU ➔ (B,T,192)" data-sim-out="📤 Trả về Tensor (B, T, 192) đã suy ngẫm sâu!" data-vars="Đầu vào x: (B, T, 192) -&gt; Đầu ra: (B, T, 192)"><span class="ln-num">5</span>    def forward(self, x):
+        return self.net(x)</span></pre>
+        <div class="trace-panel">
+          <div class="trace-header"><span>🔍 Giải phẫu từng dòng code</span><button type="button" class="trace-step-btn">▶ Bước tiếp</button></div>
+          <div class="trace-explain">Bấm vào từng dòng code hoặc nút Bước tiếp...</div>
+          <div class="trace-vars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Residual = Đường cao tốc tắt -->
+    <section class="slide">
+      <h2>Residual Connection = Đường cao tốc tắt cứu đạo hàm 🛣️</h2>
+      <div class="diagram">
+        <svg viewBox="0 0 860 250" width="100%" height="240" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+          <line x1="80" y1="160" x2="760" y2="160" stroke="#94a3b8" stroke-width="4"/>
+          <rect x="260" y="120" width="240" height="80" rx="14" fill="#6366f1"/>
+          <text x="380" y="167" text-anchor="middle" font-size="20" font-weight="bold" fill="#ffffff">Attention / FeedForward</text>
+
+          <path d="M170,160 L170,50 L600,50 L600,135" fill="none" stroke="#10b981" stroke-width="5"/>
+          <text x="385" y="36" text-anchor="middle" font-size="20" font-weight="bold" fill="#10b981">Đường cao tốc tắt: giữ nguyên x (đạo hàm truyền thẳng!)</text>
+
+          <circle cx="600" cy="160" r="24" fill="#fef3c7" stroke="#f59e0b" stroke-width="3"/>
+          <text x="600" y="169" text-anchor="middle" font-size="28" font-weight="bold" fill="#b45309">+</text>
+          <text x="115" y="145" font-size="22" fill="#0f172a">x</text>
+          <text x="705" y="145" font-size="22" font-weight="bold" fill="#0f172a">x + f(x)</text>
+        </svg>
+      </div>
+      <p class="center muted">Nhờ phép cộng <code>x = x + f(x)</code>, đạo hàm có đường cao tốc truyền thẳng từ đỉnh xuống đáy mà không bị triệt tiêu!</p>
+    </section>
+
+    <!-- 7. LayerNorm & Dropout -->
+    <section class="slide">
+      <h2>Hai trợ thủ giữ tòa tháp luôn ổn định: LayerNorm &amp; Dropout 🛡️</h2>
+      <div class="two-col">
+        <div class="card">
+          <h3>⚖️ Pre-LayerNorm (Ổn áp đầu vào)</h3>
+          <p>• Chuẩn hóa mỗi vector 192 chiều về <b>trung bình = 0, độ lệch chuẩn = 1</b> ngay trước khi vào Attention và FeedForward.</p>
+          <p>• Ngăn các con số phình nổ hoặc teo nhỏ khi đi qua nhiều tầng.</p>
+        </div>
+        <div class="card">
+          <h3>🎲 Dropout = 0.2 (Chống học vẹt)</h3>
+          <p>• Trong lúc train, ngẫu nhiên tắt <b>20% nơ-ron</b> ở mỗi bước.</p>
+          <p>• Bắt cả mạng lưới phải hiểu luật thơ chung chứ không được ỷ lại học thuộc lòng một vài kết nối.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Code-walk 2: Giải phẫu class Block(nn.Module) -->
+    <section class="slide">
+      <h2>Giải phẫu code: 1 tầng nhà hoàn chỉnh <code>class Block</code> 💻</h2>
+      <div class="code-walk" data-analogy="Mỗi tầng nhà Block trong tòa tháp GPT có đúng 2 căn phòng: Phòng họp nhóm (MultiHeadAttention - self.sa) và Phòng tự suy ngẫm (FeedForward - self.ffwd). Trước cửa mỗi phòng đều lắp 1 chiếc ổn áp (LayerNorm), và bên ngoài có một làn đường cao tốc chạy thẳng (cộng tắt x = x + ...) để tín hiệu gốc không bao giờ bị tắc nghẽn!" data-intro="Hãy bấm qua từng dòng code của lớp Block để chiêm ngưỡng vẻ đẹp súc tích của 1 tầng nhà Transformer hoàn chỉnh: kết hợp Họp bàn, Suy ngẫm, Ổn áp và Đường cao tốc tắt!" data-intro-spoken="Hãy bấm qua từng dòng cốt của lớp Bờ-lốc để chiêm ngưỡng vẻ đẹp súc tích của một tầng nhà Tran-pho-mơ hoàn chỉnh: kết hợp Họp bàn, Suy ngẫm, Ổn áp và Đường cao tốc tắt!">
+        <pre class="code"><span class="code-line" data-exp="Ở dòng số 1: Khai báo lớp Block nhận vào kích thước véc-tơ n_embd (192) và số thám tử n_head (6), rồi chia đều head_size = 192 // 6 = 32 chiều cho mỗi thám tử." data-spoken="Ở dòng số một: Khai báo lớp Bờ-lốc nhận vào kích thước véc-tơ một trăm chín mươi hai và số thám tử bằng sáu, rồi chia đều một trăm chín mươi hai chia sáu bằng ba mươi hai chiều cho mỗi thám tử." data-sim-in="📥 n_embd = 192, n_head = 6" data-sim-op="➗ Tính kích thước mỗi đầu chú ý: head_size = 192 ÷ 6 = 32" data-sim-out="💾 head_size = 32" data-vars="Chia đều: head_size = 192 // 6 = 32 chiều mỗi thám tử"><span class="ln-num">1</span>class Block(nn.Module):
+    def __init__(self, n_embd, n_head):
+        super().__init__()
+        head_size = n_embd // n_head</span>
+<span class="code-line" data-exp="Ở dòng số 2: Lắp đặt Phòng họp nhóm self.sa = MultiHeadAttention(n_head, head_size) và Phòng suy ngẫm riêng self.ffwd = FeedForward(n_embd)." data-spoken="Ở dòng số hai: Lắp đặt Phòng họp nhóm seo chấm ét-ây bằng Măn-ti Hét Ờ-ten-sừn và Phòng suy ngẫm riêng seo chấm ép-ép-đắp-bồ-diu-đi bằng Phít Pho-guốt." data-sim-in="📥 Thiết bị cho 2 căn phòng chính" data-sim-op="🏢 Lắp phòng họp nhóm (sa) và phòng suy ngẫm cá nhân (ffwd)" data-sim-out="💾 self.sa và self.ffwd đã sẵn sàng" data-vars="self.sa (giao tiếp) + self.ffwd (suy ngẫm)"><span class="ln-num">2</span>        self.sa = MultiHeadAttention(n_head, head_size)
+        self.ffwd = FeedForward(n_embd)</span>
+<span class="code-line" data-exp="Ở dòng số 3: Lắp 2 bộ ổn áp chuẩn hóa nn.LayerNorm(n_embd) đặt tên là self.ln1 (trước phòng họp) và self.ln2 (trước phòng suy ngẫm) để giữ các con số luôn cân bằng ổn định." data-spoken="Ở dòng số ba: Lắp hai bộ ổn áp chuẩn hóa Lây-ơ Nom đặt tên là eo-en một, đặt trước phòng họp, và eo-en hai, đặt trước phòng suy ngẫm, để giữ các con số luôn cân bằng ổn định." data-sim-in="📥 Kích thước chuẩn n_embd = 192" data-sim-op="🛡️ Lắp 2 bộ ổn áp Pre-LayerNorm: self.ln1 và self.ln2" data-sim-out="💾 Đảm bảo các con số không bị vọt lên quá lớn hay tắt lịm" data-vars="self.ln1 = LayerNorm(192), self.ln2 = LayerNorm(192)"><span class="ln-num">3</span>        self.ln1 = nn.LayerNorm(n_embd)
+        self.ln2 = nn.LayerNorm(n_embd)</span>
+<span class="code-line" data-exp="Ở dòng số 4: Trong hàm forward, bước 1 cho x đi qua ổn áp ln1 rồi vào phòng họp sa, sau đó CỘNG TRỰC TIẾP với x ban đầu: x = x + self.sa(self.ln1(x)) (Đường cao tốc tắt Residual thứ nhất!)." data-spoken="Ở dòng số bốn: Trong hàm pho-guốt, bước một cho ích đi qua ổn áp eo-en một rồi vào phòng họp ét-ây, sau đó cộng trực tiếp với ích ban đầu, tạo nên Đường cao tốc tắt Ri-gi-đu-ồ thứ nhất!" data-sim-in="📥 Dữ liệu đầu vào tầng x (B, T, 192)" data-sim-op="🛣️ Nhánh chính giữ nguyên x + Nhánh phụ họp bàn self.sa(self.ln1(x))" data-sim-out="💾 x đã được bồi đắp thêm thông tin giao tiếp giữa các chữ" data-vars="x = x + self.sa(self.ln1(x)) -&gt; giữ nguyên shape (B, T, 192)"><span class="ln-num">4</span>    def forward(self, x):
+        x = x + self.sa(self.ln1(x))</span>
+<span class="code-line" data-exp="Và ở dòng số 5: Bước 2 cho x đi qua ổn áp ln2 rồi vào phòng suy ngẫm ffwd và tiếp tục cộng vào đường cao tốc tắt: x = x + self.ffwd(self.ln2(x)) trước khi trả kết quả lên tầng trên!" data-spoken="Và ở dòng số năm: Bước hai cho ích đi qua ổn áp eo-en hai rồi vào phòng suy ngẫm và tiếp tục cộng vào đường cao tốc tắt trước khi trả kết quả lên tầng trên!" data-sim-in="📥 Véc-tơ x sau khi họp bàn" data-sim-op="🛣️ Nhánh chính giữ nguyên x + Nhánh phụ suy ngẫm self.ffwd(self.ln2(x))" data-sim-out="📤 Trả về x (B, T, 192) hoàn tất 1 tầng Transformer Block!" data-vars="x = x + self.ffwd(self.ln2(x)) -&gt; trả về (B, T, 192)"><span class="ln-num">5</span>        x = x + self.ffwd(self.ln2(x))
+        return x</span></pre>
+        <div class="trace-panel">
+          <div class="trace-header"><span>🔍 Giải phẫu từng dòng code</span><button type="button" class="trace-step-btn">▶ Bước tiếp</button></div>
+          <div class="trace-explain">Bấm vào từng dòng code hoặc nút Bước tiếp...</div>
+          <div class="trace-vars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Code-walk 3: Giải phẫu toàn bộ class GPTMini -->
+    <section class="slide">
+      <h2>Giải phẫu code: Lắp ráp toàn bộ <code>class GPTMini</code> 💻</h2>
+      <div class="code-walk" data-analogy="Hãy hình dung class GPTMini là một tòa tháp 4 tầng hoàn chỉnh: Sảnh tầng trệt (Dòng 1) phát thẻ tọa độ chữ và số ghế ngồi; Thân tòa tháp (Dòng 2) chồng 4 tầng Block liên tiếp lên nhau, trên sân thượng đặt bộ ổn áp cuối ln_f và ống loa phát thanh lm_head để đọc to điểm số của 126 chữ cái!" data-intro="Bây giờ chúng ta lắp toàn bộ các mảnh ghép từ Bài 02 đến Bài 07 vào trong bản thiết kế tổng thể class GPTMini — kiến trúc lõi của dòng họ GPT!" data-intro-spoken="Bây giờ chúng ta lắp toàn bộ các mảnh ghép từ Bài không hai đến Bài không bảy vào trong bản thiết kế tổng thể cờ-lát Gờ-Pê-Tê mi-ni, kiến trúc lõi của dòng họ Gờ-Pê-Tê!">
+        <pre class="code"><span class="code-line" data-exp="Ở dòng số 1: Tại sảnh tầng trệt (__init__), ta lắp bảng tra tọa độ chữ cái token_embedding_table (126×192) và bảng tra tọa độ ghế ngồi position_embedding_table (128×192)." data-spoken="Ở dòng số một: Tại sảnh tầng trệt i-nít, ta lắp bảng tra tọa độ chữ cái tô-kừn em-bét-đinh thây-bồ và bảng tra tọa độ ghế ngồi pơ-gi-sừn em-bét-đinh thây-bồ." data-sim-in="📥 vocab_size=126, block_size=128, n_embd=192" data-sim-op="🏛️ Lắp 2 bảng tra ở tầng trệt: Chữ cái (126×192) &amp; Ghế ngồi (128×192)" data-sim-out="💾 Sảnh tiếp nhận văn bản đã sẵn sàng" data-vars="token_embedding_table & position_embedding_table"><span class="ln-num">1</span>class GPTMini(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.token_embedding_table = nn.Embedding(vocab_size, n_embd)
+        self.position_embedding_table = nn.Embedding(block_size, n_embd)</span>
+<span class="code-line" data-exp="Ở dòng số 2: Ta xếp chồng n_layer = 4 tầng Block nối tiếp nhau trong self.blocks, đặt thêm bộ ổn áp sân thượng self.ln_f và tầng đầu ra self.lm_head chiếu từ 192 chiều ra 126 điểm số từ điển." data-spoken="Ở dòng số hai: Ta xếp chồng bốn tầng Bờ-lốc nối tiếp nhau trong seo chấm bờ-lốc, đặt thêm bộ ổn áp sân thượng eo-en ép và tầng đầu ra eo-em hét chiếu từ một trăm chín mươi hai chiều ra một trăm hai mươi sáu điểm số từ điển." data-sim-in="📥 n_layer = 4 tầng, n_head = 6 thám tử" data-sim-op="🏢 Chồng 4 tầng Block ➔ lắp ổn áp cuối ln_f ➔ lắp đầu ra lm_head (192➔126)" data-sim-out="💾 Tòa tháp GPTMini (~1.85 triệu tham số) hoàn tất lắp đặt!" data-vars="blocks: 4 tầng Block | lm_head: Linear(192 -&gt; 126)"><span class="ln-num">2</span>        self.blocks = nn.Sequential(*[Block(n_embd, n_head) for _ in range(n_layer)])
+        self.ln_f = nn.LayerNorm(n_embd)
+        self.lm_head = nn.Linear(n_embd, vocab_size)</span>
+<span class="code-line" data-exp="Ở dòng số 3: Trong hàm forward, câu thơ idx đi từ tầng trệt (cộng tọa độ chữ + vị trí ghế), leo xuyên qua 4 tầng self.blocks(x), qua ổn áp ln_f rồi qua lm_head để xuất ra bảng điểm dự đoán logits!" data-spoken="Ở dòng số ba: Trong hàm pho-guốt, câu thơ ai-đi-ích đi từ tầng trệt, cộng tọa độ chữ và vị trí ghế, leo xuyên qua bốn tầng bờ-lốc, qua ổn áp eo-en ép rồi qua eo-em hét để xuất ra bảng điểm dự đoán lô-gít!" data-sim-in="📥 Lô câu thơ idx kích thước (B, T)" data-sim-op="🚀 Tầng trệt (B,T,192) ➔ Qua 4 tầng Block ➔ ln_f ➔ lm_head" data-sim-out="💾 logits có kích thước (B, T, 126)" data-vars="x: (B,T,192) -&gt; logits: (B, T, 126)"><span class="ln-num">3</span>    def forward(self, idx, targets=None):
+        B, T = idx.shape
+        x = self.token_embedding_table(idx) + self.position_embedding_table(torch.arange(T, device=device))
+        logits = self.lm_head(self.ln_f(self.blocks(x)))</span>
+<span class="code-line" data-exp="Và ở dòng số 4: Nếu đang trong giờ học (có đáp án targets), máy duỗi phẳng bảng điểm thành (B*T, 126) để hàm F.cross_entropy chấm điểm phạt loss rồi trả về cả (logits, loss)!" data-spoken="Và ở dòng số bốn: Nếu đang trong giờ học, tức có đáp án ta-gét, máy duỗi phẳng bảng điểm để hàm cờ-rót en-trô-pi chấm điểm phạt lót rồi trả về cả lô-gít và lót!" data-sim-in="📥 Bảng điểm logits (B,T,126) và đáp án targets (B,T)" data-sim-op="📏 Duỗi phẳng thành (B*T, 126) ➔ tính điểm phạt Cross-Entropy" data-sim-out="📤 Trả về (logits, loss) cho vòng lặp huấn luyện" data-vars="loss: 1 con số thực đo độ sai lệch dự đoán"><span class="ln-num">4</span>        loss = None if targets is None else F.cross_entropy(logits.view(B*T, -1), targets.view(B*T))
+        return logits, loss</span></pre>
+        <div class="trace-panel">
+          <div class="trace-header"><span>🔍 Giải phẫu từng dòng code</span><button type="button" class="trace-step-btn">▶ Bước tiếp</button></div>
+          <div class="trace-explain">Bấm vào từng dòng code hoặc nút Bước tiếp...</div>
+          <div class="trace-vars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. Hand-calc: Tự tay cộng tổng số tham số ~1.8M -->
+    <section class="slide">
+      <h2>Tính nhẩm bằng tay: Con số ~1,8 triệu tham số ở đâu ra? 🧮</h2>
+      <div class="hand-calc">
+        <h3>✍️ Kiểm toán từng núm vặn với <code>vocab=126, block_size=128, n_embd=192, n_layer=4</code></h3>
+        <p><b>1. Tầng đáy &amp; Tầng đỉnh (Embedding + Đầu ra):</b><br>
+        • Token Emb: <code>126 × 192 = 24.192</code> &nbsp;|&nbsp; Pos Emb: <code>128 × 192 = 24.576</code> &nbsp;|&nbsp; <code>lm_head</code>: <code>192 × 126 + 126 = 24.318</code> &nbsp;→&nbsp; <b><code>73.086</code></b></p>
+        <p style="margin-top:8px;"><b>2. Bên trong 1 tầng <code>Block</code>:</b><br>
+        • Đội Attention (Q, K, V + Proj): <code>4 × (192 × 192) + 192 = <b>147.648</b></code> tham số<br>
+        • Mạng FeedForward (<code>192→768→192</code>): <code>2 × (192 × 768) + 768 + 192 = <b>295.872</b></code> tham số<br>
+        • 2 bộ LayerNorm: <code>4 × 192 = 768</code> &nbsp;→&nbsp; Tổng 1 tầng Block = <b><code>444.288</code></b> tham số</p>
+        <p style="margin-top:8px;"><b>3. Tổng toàn tòa tháp 4 tầng:</b> <code>73.086 + 4 × 444.288 + 384 = <b>1.850.622 tham số (~1,85M)</b></code>!</p>
+      </div>
+    </section>
+
+    <!-- 11. Bảng so sánh GPTMini vs GPT-2 vs GPT-3 -->
+    <section class="slide">
+      <h2>Đặt <code>GPTMini</code> của bạn cạnh GPT-2 và GPT-3 của OpenAI 🌍</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Thông số kiến trúc</th>
+            <th>🐣 GPTMini (Của bạn)</th>
+            <th>🦅 GPT-2 Small (OpenAI)</th>
+            <th>🐋 GPT-3 (OpenAI)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>Số tầng (<code>n_layer</code>)</b></td>
+            <td class="hot">4 tầng</td>
+            <td>12 tầng</td>
+            <td>96 tầng</td>
+          </tr>
+          <tr>
+            <td><b>Số chiều (<code>n_embd</code>)</b></td>
+            <td class="hot">192 chiều</td>
+            <td>768 chiều</td>
+            <td>12.288 chiều</td>
+          </tr>
+          <tr>
+            <td><b>Số thám tử (<code>n_head</code>)</b></td>
+            <td class="hot">6 heads</td>
+            <td>12 heads</td>
+            <td>96 heads</td>
+          </tr>
+          <tr>
+            <td><b>Tầm nhìn (<code>block_size</code>)</b></td>
+            <td class="hot">128 ký tự</td>
+            <td>1.024 token</td>
+            <td>2.048 token</td>
+          </tr>
+          <tr>
+            <td><b>Tổng số tham số</b></td>
+            <td class="hot">~1,85 triệu</td>
+            <td>124 triệu</td>
+            <td>175 tỷ</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="center muted">Công thức toán học bên trong <code>Block</code> giống nhau tới 95% — chỉ khác độ cao của tòa tháp!</p>
+    </section>
+
+    <!-- 12. Bật GPU T4 trên Google Colab -->
+    <section class="slide">
+      <h2>Bật động cơ tên lửa GPU T4 trên Google Colab ⚡</h2>
+      <div class="flow">
+        <div class="step">Menu <b>Runtime</b><br><small>(Thời gian chạy)</small></div>
+        <div class="step"><b>Change runtime type</b><br><small>(Đổi loại thời gian chạy)</small></div>
+        <div class="step">Chọn <b>T4 GPU</b><br><small>rồi bấm <b>Save</b></small></div>
+      </div>
+      <div class="warning" style="margin-top:14px;">Mỗi bước train xử lý <code>64 × 128 = 8.192</code> ký tự qua 1,85 triệu tham số. Có <b>GPU T4 (2.560 nhân song song)</b> chỉ mất <b>~4 phút</b> (trên CPU mất hơn 1 tiếng!).</div>
+    </section>
+
+    <!-- 13. Code-walk 4: Vòng lặp huấn luyện 3000 bước & estimate_loss -->
+    <section class="slide">
+      <h2>Giải phẫu code: Vòng lặp huấn luyện 3.000 bước trên GPU 💻</h2>
+      <div class="code-walk" data-analogy="Quá trình huấn luyện giống như việc ôn luyện có kiểm tra định kỳ: Hàm estimate_loss (Dòng 1-2) là giám khảo định kỳ tạm dừng việc học để chấm điểm trung bình trên 100 đề thi thử; còn Dòng 3-5 là guồng quay rèn luyện 3.000 bước giúp tòa tháp 1.85 triệu núm vặn thuộc làu nhịp điệu lục bát!" data-intro="Chúng ta cùng giải phẫu 5 cụm code điều khiển toàn bộ quá trình huấn luyện tòa tháp GPTMini qua 3.000 bước trên card đồ họa GPU T4 nhé!" data-intro-spoken="Chúng ta cùng giải phẫu năm cụm cốt điều khiển toàn bộ quá trình huấn luyện tòa tháp Gờ-Pê-Tê mi-ni qua ba nghìn bước trên cạc đồ họa Gờ-Pê-U Tê bốn nhé!">
+        <pre class="code"><span class="code-line" data-exp="Ở dòng số 1: Nhãn @torch.no_grad() và lệnh model.eval() báo cho PyTorch biết hàm estimate_loss chỉ dùng để chấm điểm thi thử (không cần lưu đạo hàm và tắt Dropout) giúp chạy nhanh gấp đôi và tiết kiệm RAM." data-spoken="Ở dòng số một: Nhãn tót chấm nô gờ-rát và lệnh mô-đồ chấm ê-van báo cho Pai-tót biết hàm ét-ti-mết lót chỉ dùng để chấm điểm thi thử, không cần lưu đạo hàm và tắt Đờ-róp ao, giúp chạy nhanh gấp đôi và tiết kiệm bộ nhớ." data-sim-in="📥 Chế độ chấm điểm định kỳ estimate_loss()" data-sim-op="⏸️ Tắt ghi nhớ đạo hàm (no_grad) &amp; chuyển sang chế độ thi cử (eval)" data-sim-out="✅ Sẵn sàng chấm điểm khách quan, nhẹ bộ nhớ" data-vars="Tắt bộ nhớ đệm đạo hàm khi đánh giá"><span class="ln-num">1</span>@torch.no_grad()
+def estimate_loss():
+    model.eval()</span>
+<span class="code-line" data-exp="Ở dòng số 2: Máy rút 100 lô đề thi ngẫu nhiên trên cả tập học ('train') và tập thi thử ('val'), tính điểm phạt trung bình .mean() rồi bật lại chế độ học model.train() và trả kết quả về." data-spoken="Ở dòng số hai: Máy rút một trăm lô đề thi ngẫu nhiên trên cả tập học trên và tập thi thử van, tính điểm phạt trung bình bằng hàm min rồi bật lại chế độ học mô-đồ chấm trên và trả kết quả về." data-sim-in="📥 100 lô đề từ 'train' và 100 lô đề từ 'val'" data-sim-op="📊 Chấm điểm 100 lần rồi lấy trung bình cộng ➔ bật lại model.train()" data-sim-out="📤 Trả về {'train': điểm_TB_học, 'val': điểm_TB_thi}" data-vars="Trả về {'train': ..., 'val': ...} chính xác, khách quan"><span class="ln-num">2</span>    out = {s: torch.tensor([model(*get_batch(s))[1].item() for _ in range(100)]).mean() for s in ['train','val']}
+    model.train(); return out</span>
+<span class="code-line" data-exp="Ở dòng số 3: Ta khởi tạo chuyên gia vặn núm AdamW quản lý toàn bộ 1.850.622 tham số của GPTMini với tốc độ học chuẩn vàng cho Transformer là lr = 3e-4 (tức 0.0003)." data-spoken="Ở dòng số ba: Ta khởi tạo chuyên gia vặn núm A-đam đắp-bồ-diu quản lý toàn bộ một triệu tám trăm năm mươi nghìn sáu trăm hai mươi hai tham số của Gờ-Pê-Tê mi-ni với tốc độ học chuẩn vàng là không phẩy không không không ba." data-sim-in="📥 1.850.622 tham số mô hình và lr = 0.0003" data-sim-op="🎛️ Gắn bộ tối ưu AdamW vào toàn bộ 1.85 triệu núm vặn" data-sim-out="💾 optimizer sẵn sàng điều phối quá trình học" data-vars="optimizer quản lý 1.850.622 tham số của GPTMini"><span class="ln-num">3</span>optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4)</span>
+<span class="code-line" data-exp="Ở dòng số 4: Trong mỗi bước của vòng lặp 3.000 bước, máy bốc 1 lô gồm 64 đoạn thơ dài 128 ký tự (xb, yb) rồi đưa vào model(xb, yb) để tính điểm phạt loss." data-spoken="Ở dòng số bốn: Trong mỗi bước của vòng lặp ba nghìn bước, máy bốc một lô gồm sáu mươi tư đoạn thơ dài một trăm hai mươi tám ký tự rồi đưa vào mô-đồ để tính điểm phạt lót." data-sim-in="📥 Lô dữ liệu xb, yb kích thước (64 câu, 128 chữ)" data-sim-op="🏹 Đưa qua tòa tháp 4 tầng tính điểm dự đoán và chấm điểm phạt loss" data-sim-out="📉 Loss giảm dần từ 4.84 (đoán mò) xuống ~1.48 (thuộc luật thơ)" data-vars="xb, yb: (64, 128) -&gt; loss giảm dần từ 4.84 xuống 1.48"><span class="ln-num">4</span>for iter in range(3000):
+    xb, yb = get_batch('train')
+    logits, loss = model(xb, yb)</span>
+<span class="code-line" data-exp="Và ở dòng số 5: Bộ ba thần chú xóa đạo hàm cũ (zero_grad), truyền ngược đo độ dốc qua 4 tầng tháp (backward) và đồng loạt vặn 1.85 triệu núm (step) chỉ trong 80 mili-giây mỗi bước!" data-spoken="Và ở dòng số năm: Bộ ba thần chú xóa đạo hàm cũ di-rô gờ-rát, truyền ngược đo độ dốc qua bốn tầng tháp bách-guốt và đồng loạt vặn một phẩy tám mươi lăm triệu núm bằng lệnh sờ-tép chỉ trong tám mươi mi-li giây mỗi bước!" data-sim-in="📥 Điểm phạt loss của lô hiện tại" data-sim-op="🧹 Xóa dốc cũ ➔ 🧭 Truyền ngược 4 tầng ➔ 🎚️ Vặn 1.85 triệu núm" data-sim-out="🎉 Sau ~4 phút trên GPU T4, GPTMini biết làm thơ lục bát!" data-vars="Cập nhật toàn bộ trọng số trong ~80 mili-giây/bước"><span class="ln-num">5</span>    optimizer.zero_grad(set_to_none=True)
+    loss.backward()
+    optimizer.step()</span></pre>
+        <div class="trace-panel">
+          <div class="trace-header"><span>🔍 Giải phẫu từng dòng code</span><button type="button" class="trace-step-btn">▶ Bước tiếp</button></div>
+          <div class="trace-explain">Bấm vào từng dòng code hoặc nút Bước tiếp...</div>
+          <div class="trace-vars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 14. Hành trình 3000 bước tiến hóa -->
+    <section class="slide">
+      <h2>Nhật ký 3.000 bước tiến hóa: Từ ký tự rác đến thơ lục bát 📈</h2>
+      <div class="cards">
+        <div class="card">
+          <b>Bước 0 (Loss ~4.84)</b>
+          <pre class="code">x?9ẠăpL,ộư!tĐg...</pre>
+          <span class="muted">Chưa học gì: đoán mò giữa 126 ký tự.</span>
+        </div>
+        <div class="card">
+          <b>Bước 600 (Loss ~2.08)</b>
+          <pre class="code">Chàng người trăng của
+Tình duyên lòng những...</pre>
+          <span class="muted">Thuộc luật ghép âm tiết tiếng Việt &amp; xuống dòng.</span>
+        </div>
+        <div class="card">
+          <b>Bước 3000 (Loss ~1.48)</b>
+          <pre class="code">Lòng đâu sẵn mối thương tâm,
+Thoắt nghe Kiều đã đầm đầm châu sa.</pre>
+          <span class="muted">Chuẩn nhịp lục bát 6–8, gieo vần mượt mà!</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 15. Code-walk 5: Giải phẫu hàm tự hồi quy generate() -->
+    <section class="slide">
+      <h2>Giải phẫu code: Hàm sáng tác thơ tự hồi quy <code>generate()</code> 💻</h2>
+      <div class="code-walk" data-analogy="Hàm generate() hoạt động giống như một nhà thơ vừa viết vừa nhẩm đọc lại: Muốn viết thêm 200 chữ mới, ở mỗi bước nhà thơ nhìn lại tối đa 128 chữ vừa viết gần nhất (Dòng 2), đưa vào bộ não cân nhắc (Dòng 3), rút thăm chọn 1 chữ hợp vần nhất (Dòng 4) rồi viết nối vào cuối tờ giấy (Dòng 5) để làm đà nghĩ chữ tiếp theo!" data-intro="Làm sao tòa tháp GPTMini đẻ ra từng chữ thơ mới? Hãy giải phẫu từng dòng hàm sáng tác thơ tự hồi quy generate() nhé!" data-intro-spoken="Làm sao tòa tháp Gờ-Pê-Tê mi-ni đẻ ra từng chữ thơ mới? Hãy giải phẫu từng dòng hàm sáng tác thơ tự hồi quy gien-nơ-rết nhé!">
+        <pre class="code"><span class="code-line" data-exp="Ở dòng số 1: Hàm generate nhận vào chuỗi mồi ban đầu idx và số lượng ký tự mới cần sáng tác thêm max_new_tokens, rồi mở vòng lặp for chạy đúng bấy nhiêu bước." data-spoken="Ở dòng số một: Hàm gien-nơ-rết nhận vào chuỗi mồi ban đầu ai-đi-ích và số lượng ký tự mới cần sáng tác thêm mắc niu tô-kừn, rồi mở vòng lặp pho chạy đúng bấy nhiêu bước." data-sim-in="📥 Chuỗi mồi idx (ví dụ 'Trăm năm') và max_new_tokens = 200" data-sim-op="🔁 Mở vòng lặp tự động sinh lần lượt từng ký tự một" data-sim-out="⚡ Bắt đầu chu trình tự hồi quy (Autoregressive)" data-vars="idx ban đầu: (B=1, T) chứa câu mồi"><span class="ln-num">1</span>def generate(self, idx, max_new_tokens):
+    for _ in range(max_new_tokens):</span>
+<span class="code-line" data-exp="Ở dòng số 2: Cú pháp cắt lát idx[:, -block_size:] chỉ giữ lại tối đa 128 ký tự cuối cùng của chuỗi đang viết — vì bảng ghế ngồi Positional Embedding của tòa tháp chỉ có đúng 128 ghế!" data-spoken="Ở dòng số hai: Cú pháp cắt lát âm bờ-lốc sai chỉ giữ lại tối đa một trăm hai mươi tám ký tự cuối cùng của chuỗi đang viết, vì bảng ghế ngồi của tòa tháp chỉ có đúng một trăm hai mươi tám ghế!" data-sim-in="📥 Chuỗi idx đang dài dần lên (ví dụ đã dài 150 chữ)" data-sim-op="✂️ Cắt lấy đúng 128 chữ gần nhất ở cuối chuỗi (idx_cond)" data-sim-out="💾 idx_cond luôn dài &lt;= 128 chữ để vừa khít số ghế" data-vars="idx_cond: (1, min(T, 128))"><span class="ln-num">2</span>        idx_cond = idx[:, -block_size:]</span>
+<span class="code-line" data-exp="Ở dòng số 3: Đưa đoạn ngữ cảnh idx_cond vào tòa tháp self(idx_cond) để nhận bảng điểm logits, rồi dùng logits[:, -1, :] chỉ trích lấy véc-tơ 126 điểm số ở vị trí thời gian cuối cùng (-1) để đoán chữ kế tiếp." data-spoken="Ở dòng số ba: Đưa đoạn ngữ cảnh vào tòa tháp để nhận bảng điểm lô-gít, rồi chỉ trích lấy véc-tơ một trăm hai mươi sáu điểm số ở vị trí thời gian cuối cùng âm một để đoán chữ kế tiếp." data-sim-in="📥 Ngữ cảnh idx_cond đi qua tòa tháp 4 tầng" data-sim-op="🎯 Lấy điểm dự đoán tại chữ cuối cùng vừa viết: logits[:, -1, :]" data-sim-out="💾 logits có kích thước (1, 126) — 126 điểm cho chữ tiếp theo" data-vars="logits[:, -1, :] có shape (1, 126)"><span class="ln-num">3</span>        logits, _ = self(idx_cond)
+        logits = logits[:, -1, :]</span>
+<span class="code-line" data-exp="Ở dòng số 4: Đưa 126 điểm số qua hàm F.softmax để đổi thành tỷ lệ phần trăm probs, rồi dùng vòng quay torch.multinomial rút thăm chọn ra 1 mã số ký tự mới idx_next." data-spoken="Ở dòng số bốn: Đưa một trăm hai mươi sáu điểm số qua hàm Sóp-mắc để đổi thành tỷ lệ phần trăm, rồi dùng vòng quay măn-ti-nô-mi-ồ rút thăm chọn ra một mã số ký tự mới." data-sim-in="📥 126 điểm số logits" data-sim-op="📊 Softmax đổi ra % ➔ 🎲 multinomial quay trúng 1 mã số chữ mới" data-sim-out="💾 idx_next kích thước (1, 1) chứa mã số chữ vừa sinh" data-vars="probs: (1, 126) -&gt; idx_next: (1, 1) mã số chữ mới"><span class="ln-num">4</span>        probs = F.softmax(logits, dim=-1)
+        idx_next = torch.multinomial(probs, num_samples=1)</span>
+<span class="code-line" data-exp="Và ở dòng số 5: Hàm torch.cat((idx, idx_next), dim=1) dán ký tự mới vừa sinh vào đuôi chuỗi idx để làm đà đoán chữ tiếp theo; hết vòng lặp thì trả về bài thơ hoàn chỉnh!" data-spoken="Và ở dòng số năm: Hàm tót chấm cát dán ký tự mới vừa sinh vào đuôi chuỗi ai-đi-ích để làm đà đoán chữ tiếp theo; hết vòng lặp thì trả về bài thơ hoàn chỉnh!" data-sim-in="📥 Chuỗi cũ idx và chữ mới idx_next" data-sim-op="🔗 Nối chữ mới vào đuôi chuỗi cũ (dài thêm 1 chữ sau mỗi vòng)" data-sim-out="📤 Trả về chuỗi mã số bài thơ lục bát hoàn chỉnh!" data-vars="idx dài thêm 1 ký tự sau mỗi vòng lặp"><span class="ln-num">5</span>        idx = torch.cat((idx, idx_next), dim=1)
+    return idx</span></pre>
+        <div class="trace-panel">
+          <div class="trace-header"><span>🔍 Giải phẫu từng dòng code</span><button type="button" class="trace-step-btn">▶ Bước tiếp</button></div>
+          <div class="trace-explain">Bấm vào từng dòng code hoặc nút Bước tiếp...</div>
+          <div class="trace-vars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 16. Lưu mô hình (Checkpoint) -->
+    <section class="slide">
+      <h2>Đóng gói bộ não 1,85 triệu tham số vào file <code>.pt</code> 💾</h2>
+      <div class="two-col">
+        <pre class="code">checkpoint = {
+    "model": model.state_dict(),
+    "config": {
+        "block_size": 128,
+        "n_embd": 192,
+        "n_head": 6,
+        "n_layer": 4,
+    },
+    "chars": chars,
+}
+torch.save(checkpoint, "gpt_mini_kieu.pt")</pre>
+        <div class="card">
+          <h3>📦 Bên trong file <code>.pt</code> (~7 MB) có gì?</h3>
+          <p>• <code>model.state_dict()</code>: Toàn bộ 1,85 triệu con số thập phân đã tinh chỉnh xong.</p>
+          <p>• <code>config</code> &amp; <code>chars</code>: Bản vẽ kích thước tháp và bảng từ điển 126 ký tự.</p>
+          <p class="muted small" style="margin-top:8px;">Lưu vào Google Drive để Bài 08 nạp lên chỉ mất 1 giây!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 17. Quiz -->
+    <section class="slide">
+      <h2>Câu hỏi nhanh 🧠</h2>
+      <div class="quiz">
+        <p class="q">Trong công thức vàng của mỗi tầng <code>Block</code>: <code>x = x + self.sa(self.ln1(x))</code>, phép cộng <code>x + ...</code> ở ngoài cùng đóng vai trò gì?</p>
+        <ol>
+          <li>Tăng gấp đôi chiều dài câu thơ đầu vào</li>
+          <li data-correct>Tạo đường cao tốc tắt (Residual Connection) giúp giữ lại thông tin gốc và truyền đạo hàm xuyên suốt nhiều tầng mà không bị triệt tiêu</li>
+          <li>Xóa bớt các ký tự xuống dòng trong Truyện Kiều</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 18. Tóm tắt -->
+    <section class="slide summary">
+      <h2>✅ Tóm tắt Bài 07 – Xây dựng &amp; Huấn luyện GPTMini</h2>
+      <ul class="bullets">
+        <li><b>Transformer Block</b>: Kết hợp Họp bàn (<code>MultiHeadAttention</code>) + Suy ngẫm mở rộng gấp 4 lần (<code>FeedForward 192→768→192</code>).</li>
+        <li><b>Residual (<code>x + f(x)</code>) &amp; Pre-LayerNorm</b>: Đường cao tốc truyền đạo hàm và bộ ổn áp giúp tháp nhiều tầng học ổn định.</li>
+        <li><b>Huấn luyện &amp; Sinh thơ</b>: 3.000 bước với <code>AdamW</code> trên GPU T4 đưa Loss về ~1.48; lưu trọn bộ não vào <code>gpt_mini_kieu.pt</code>.</li>
+      </ul>
+      <div class="tip">📓 Mở <code>notebooks/lesson07_build_gpt_mini.ipynb</code> trên Colab (nhớ bật GPU T4!) để tự tay train GPTMini của riêng bạn!</div>
+    </section>
+
+  </div>
+  <script src="../narration/lesson07.js?v=4"></script>
+  <script src="assets/engine.js?v=4"></script>
+</body>
+</html>

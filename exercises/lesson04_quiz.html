@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>📝 Quiz Bài 04 – Máy học như thế nào? (Loss & Gradient Descent)</title>
+  <style>
+    :root {
+      --primary: #6366f1; --primary-soft: #eef2ff; --success: #10b981; --success-soft: #ecfdf5;
+      --danger: #ef4444; --danger-soft: #fef2f2; --bg: #0f172a; --card: #ffffff; --text: #0f172a;
+    }
+    * { box-sizing: border-box; font-family: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif; }
+    body { margin: 0; background: #f1f5f9; color: var(--text); line-height: 1.6; }
+    header { background: linear-gradient(135deg, #0f172a, #1e1b4b); color: #fff; padding: 32px 20px; text-align: center; }
+    header h1 { margin: 8px 0; font-size: 1.8rem; }
+    header a { color: #a5b4fc; text-decoration: none; font-weight: 600; }
+    .wrap { max-width: 860px; margin: 28px auto 60px; padding: 0 18px; }
+    .q-card { background: var(--card); border-radius: 16px; padding: 22px 24px; margin-bottom: 18px; box-shadow: 0 4px 16px rgba(15,23,42,.06); border: 1px solid #e2e8f0; }
+    .q-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 14px; }
+    .q-badge { display: inline-block; background: var(--primary); color: #fff; padding: 3px 10px; border-radius: 99px; font-size: .85rem; margin-right: 6px; }
+    .q-badge.essay { background: #f59e0b; }
+    .q-opts { display: grid; gap: 10px; }
+    .q-opt { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 16px; border: 2px solid #e2e8f0; border-radius: 12px; background: #f8fafc; font-size: 1rem; cursor: pointer; transition: all .15s; }
+    .q-opt:hover { border-color: #a5b4fc; background: #fff; }
+    .opt-let { width: 32px; height: 32px; border-radius: 8px; background: var(--primary-soft); color: var(--primary); font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .q-opt.correct { background: var(--success-soft); border-color: var(--success); }
+    .q-opt.correct .opt-let { background: var(--success); color: #fff; }
+    .q-opt.wrong { background: var(--danger-soft); border-color: var(--danger); }
+    .q-opt.wrong .opt-let { background: var(--danger); color: #fff; }
+    .q-feedback { margin-top: 10px; font-weight: 600; font-size: .95rem; display: none; }
+    textarea { width: 100%; padding: 12px; border: 2px solid #cbd5e1; border-radius: 10px; font-size: 1rem; resize: vertical; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 24px 0; }
+    .btn { padding: 12px 22px; border-radius: 12px; border: none; font-weight: 700; font-size: 1rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-outline { background: #fff; color: #334155; border: 2px solid #cbd5e1; }
+    .exp-box { background: #fff; border: 2px solid #10b981; border-radius: 16px; padding: 24px; display: none; margin-top: 20px; }
+    .exp-box.show { display: block; }
+    .exp-item { padding: 12px 0; border-bottom: 1px dashed #e2e8f0; }
+    .exp-item:last-child { border-bottom: 0; }
+    code { background: #eef2ff; color: #4338ca; padding: 2px 6px; border-radius: 6px; font-family: Consolas, monospace; }
+  </style>
+</head>
+<body>
+  <header>
+    <div><a href="../index.html">← Quay lại Trang chủ khóa học</a></div>
+    <h1>📝 Quiz Bài 04 – Máy học như thế nào? (Loss & Gradient Descent)</h1>
+    <p>Bấm chọn đáp án trực tiếp để kiểm tra kết quả ngay lập tức!</p>
+  </header>
+  <div class="wrap">
+    
+      <div class="q-card" data-q="1" data-correct="B">
+        <div class="q-title"><span class="q-badge">Câu 1</span> Trong huấn luyện AI, con số **Loss (điểm phạt)** có ý nghĩa gì?</div>
+        <div class="q-opts">
+          
+            <button type="button" class="q-opt" data-opt="A">
+              <span class="opt-let">A</span>
+              <span>Loss càng **cao** nghĩa là mô hình đoán càng giỏi.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="B">
+              <span class="opt-let">B</span>
+              <span>Loss là "điểm phạt" đo mức độ sai lệch của dự đoán: mô hình đoán càng sai thì Loss càng cao; mô hình trao xác suất càng cao cho đáp án đúng thì **Loss càng nhỏ (tiến dần về 0)**.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="C">
+              <span class="opt-let">C</span>
+              <span>Loss là số lượng câu thơ bị xóa khỏi bộ dữ liệu.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="D">
+              <span class="opt-let">D</span>
+              <span>Loss luôn luôn cố định không bao giờ thay đổi trong suốt quá trình học.</span>
+            </button>
+          
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+      <div class="q-card" data-q="2" data-correct="B">
+        <div class="q-title"><span class="q-badge">Câu 2</span> Với bộ từ vựng `vocab_size ≈ 126` ký tự của Truyện Kiều, một mô hình mới khởi tạo (đoán mò hoàn toàn ngẫu nhiên, chia đều xác suất `1/126` cho mọi ký tự) sẽ có điểm phạt Cross-Entropy Loss khoảng bao nhiêu?</div>
+        <div class="q-opts">
+          
+            <button type="button" class="q-opt" data-opt="A">
+              <span class="opt-let">A</span>
+              <span>`0.00`</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="B">
+              <span class="opt-let">B</span>
+              <span>Khoảng `4.84` (tức $-\ln(1/126)$)</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="C">
+              <span class="opt-let">C</span>
+              <span>`126.0`</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="D">
+              <span class="opt-let">D</span>
+              <span>`-100.0`</span>
+            </button>
+          
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+      <div class="q-card" data-q="3" data-correct="B">
+        <div class="q-title"><span class="q-badge">Câu 3</span> Trong ẩn dụ **"Xuống núi trong sương mù"** về thuật toán **Gradient Descent**, hai khái niệm **Gradient** và **Learning rate** lần lượt đóng vai trò gì?</div>
+        <div class="q-opts">
+          
+            <button type="button" class="q-opt" data-opt="A">
+              <span class="opt-let">A</span>
+              <span>Gradient là chiều cao ngọn núi; Learning rate là cân nặng của người leo núi.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="B">
+              <span class="opt-let">B</span>
+              <span>Gradient là **hướng dốc và độ dốc** dưới chân (cho biết vặn núm theo chiều nào thì Loss giảm); còn Learning rate là **độ dài bước chân** trong mỗi lượt cập nhật.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="C">
+              <span class="opt-let">C</span>
+              <span>Cả hai đều là số câu thơ trong Truyện Kiều.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="D">
+              <span class="opt-let">D</span>
+              <span>Gradient là đích đến; Learning rate là thời gian nghỉ ngơi.</span>
+            </button>
+          
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+      <div class="q-card" data-q="4" data-correct="B">
+        <div class="q-title"><span class="q-badge">Câu 4</span> Điều gì thường xảy ra nếu ta đặt **Learning rate (tốc độ học / độ dài bước chân)** quá lớn (ví dụ `lr = 10.0`)?</div>
+        <div class="q-opts">
+          
+            <button type="button" class="q-opt" data-opt="A">
+              <span class="opt-let">A</span>
+              <span>Mô hình luôn luôn học xong ngay sau 1 bước duy nhất với độ chính xác 100%.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="B">
+              <span class="opt-let">B</span>
+              <span>Bước chân quá dài khiến mô hình **bước hụt văng qua lại hai bên sườn núi**, làm điểm phạt Loss nhảy loạn xạ hoặc tăng vọt thay vì hội tụ về đáy thung lũng.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="C">
+              <span class="opt-let">C</span>
+              <span>Máy tính sẽ tự động giảm `lr` về `0`.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="D">
+              <span class="opt-let">D</span>
+              <span>Không ảnh hưởng gì đến quá trình học.</span>
+            </button>
+          
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+      <div class="q-card" data-q="5" data-correct="B">
+        <div class="q-title"><span class="q-badge">Câu 5</span> Trong vòng lặp huấn luyện PyTorch, bộ ba câu lệnh nào thực hiện quy trình: *(1) Xóa độ dốc cũ → (2) Tự động dò hướng dốc → (3) Vặn các núm tham số một bước nhỏ*?</div>
+        <div class="q-opts">
+          
+            <button type="button" class="q-opt" data-opt="A">
+              <span class="opt-let">A</span>
+              <span>`model.encode()` → `model.decode()` → `model.print()`</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="B">
+              <span class="opt-let">B</span>
+              <span>`optimizer.zero_grad()` → `loss.backward()` → `optimizer.step()`</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="C">
+              <span class="opt-let">C</span>
+              <span>`torch.zeros()` → `torch.ones()` → `torch.rand()`</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="D">
+              <span class="opt-let">D</span>
+              <span>`plt.plot()` → `plt.title()` → `plt.show()`</span>
+            </button>
+          
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+      <div class="q-card essay">
+        <div class="q-title"><span class="q-badge essay">Tự luận · Câu 6</span> Ở cuối Bài 04, mô hình Bigram bằng mạng nơ-ron (sau 3.000 lượt tự học từ bảng số ngẫu nhiên) cho ra kết quả dự đoán giống hệt như bảng đếm thủ công ở Bài 03. Vậy **tại sao ở Bài 04 ta lại mất công dạy máy tự học bằng Gradient Descent thay vì cứ dùng bảng đếm như Bài 03?**</div>
+        <textarea rows="3" placeholder="Gõ câu trả lời ngắn của bạn vào đây để tự suy ngẫm trước khi xem gợi ý..."></textarea>
+      </div>
+    <div class="actions">
+      <button class="btn btn-primary" id="btnShowAns">👁️ Xem toàn bộ Đáp án &amp; Giải thích chi tiết</button>
+      <button class="btn btn-outline" id="btnDownloadMd">⬇️ Tải file bài tập (.md)</button>
+      <a class="btn btn-outline" href="../index.html">🏠 Về Trang chủ</a>
+    </div>
+    <div class="exp-box" id="expBox">
+      <h3>✅ Đáp án &amp; Giải thích chi tiết</h3>
+      <div class="exp-item">1. <b>Đáp án đúng: B</b><br>• <i>Giải thích:</i> Loss (cụ thể là Cross-Entropy Loss $= -\ln(p_{\text{đúng}})$) phạt nặng khi mô hình trao xác suất thấp cho đáp án đúng. Toàn bộ mục tiêu của quá trình training là điều chỉnh các tham số để <b>giảm thiểu Loss</b>.
+</div><div class="exp-item">2. <b>Đáp án đúng: B</b><br>• <i>Giải thích:</i> Khi đoán mò đều giữa 126 ký tự, xác suất dành cho ký tự đúng là $1/126 \approx 0.0079$. Điểm phạt là $-\ln(1/126) = \ln(126) \approx 4.836$. Nhờ con số chuẩn này, khi bắt đầu train bất kỳ mô hình nào trên Truyện Kiều (từ Bigram đến GPT mini ở Bài 07), thấy Loss ban đầu quanh mức <code>4.8 – 5.2</code> là ta biết mô hình được khởi tạo đúng!
+</div><div class="exp-item">3. <b>Đáp án đúng: B</b><br>• <i>Giải thích:</i> Lệnh <code>loss.backward()</code> tính <b>Gradient</b> (đạo hàm) cho từng tham số để biết hướng nào làm điểm phạt tăng/giảm; sau đó mô hình bước ngược chiều dốc một đoạn có độ dài tỉ lệ với <b>Learning rate</b>.
+</div><div class="exp-item">4. <b>Đáp án đúng: B</b><br>• <i>Giải thích:</i> Nếu bước chân (<code>learning_rate</code>) quá nhỏ thì máy đi rất chậm; nhưng nếu quá lớn thì mỗi bước nhảy sẽ vọt qua đáy thung lũng sang tận sườn dốc đối diện, làm Loss dao động mạnh và không thể ổn định ở điểm thấp nhất.
+</div><div class="exp-item">5. <b>Đáp án đúng: B</b><br>• <i>Giải thích:</i> Đây là "câu thần chú" 3 bước kinh điển trong mọi chương trình huấn luyện AI bằng PyTorch:
+     1. <code>optimizer.zero_grad(set_to_none=True)</code>: xóa độ dốc của lượt trước.
+     2. <code>loss.backward()</code>: lan truyền ngược để tính độ dốc (gradient) cho mọi núm vặn.
+     3. <code>optimizer.step()</code>: cập nhật (vặn) tất cả các núm theo hướng giảm Loss.
+</div><div class="exp-item">6. <b>Gợi ý trả lời câu tự luận (Câu 6):</b><br>• Với trường hợp chỉ nhìn 1 ký tự (Bigram), cả hai cách đều cho ra cùng một đáp án, giúp ta <b>kiểm chứng rằng phương pháp học bằng Gradient Descent hoạt động hoàn toàn chính xác</b>.<br>• Nhưng điểm mạnh quyết định là: <b>Bảng đếm không thể mở rộng</b> khi nhìn lại hàng chục hay hàng trăm ký tự trước đó (vì bùng nổ kích thước ô nhớ), trong khi <b>vòng lặp tự học bằng Gradient Descent giữ nguyên không đổi</b>! Từ Bài 05 đến Bài 07, ta dùng đúng quy trình tự học này để huấn luyện mạng Transformer (GPT mini) nhìn lại 128 ký tự cùng lúc.</div>
+    </div>
+  </div>
+  <script>
+    document.querySelectorAll('.q-card[data-correct]').forEach(function(card) {
+      var corr = card.getAttribute('data-correct');
+      var fb = card.querySelector('.q-feedback');
+      card.querySelectorAll('.q-opt').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var pick = btn.getAttribute('data-opt');
+          card.querySelectorAll('.q-opt').forEach(function(b) {
+            if (b.getAttribute('data-opt') === corr) b.classList.add('correct');
+          });
+          fb.style.display = 'block';
+          if (pick === corr) {
+            btn.classList.add('correct');
+            fb.style.color = '#047857';
+            fb.textContent = '🎉 Chính xác! Đáp án đúng là ' + corr + '.';
+          } else {
+            btn.classList.add('wrong');
+            fb.style.color = '#b91c1c';
+            fb.textContent = '💡 Chưa đúng rồi! Đáp án đúng là ' + corr + ' (xem giải thích ở dưới).';
+          }
+        });
+      });
+    });
+    document.getElementById('btnShowAns').addEventListener('click', function() {
+      document.getElementById('expBox').classList.toggle('show');
+    });
+    var rawMd = "# 📝 Quiz Bài 04 – Máy học như thế nào? (Loss & Gradient Descent)\n\nHãy chọn đáp án đúng nhất cho 5 câu trắc nghiệm dưới đây và trả lời câu hỏi tự luận ngắn ở cuối. Sau khi làm xong, hãy đối chiếu với phần **Đáp án & Giải thích** ở cuối trang nhé!\n\n---\n\n## Phần 1. Trắc nghiệm (5 câu)\n\n### Câu 1. Trong huấn luyện AI, con số **Loss (điểm phạt)** có ý nghĩa gì?\n- **A.** Loss càng **cao** nghĩa là mô hình đoán càng giỏi.\n- **B.** Loss là \"điểm phạt\" đo mức độ sai lệch của dự đoán: mô hình đoán càng sai thì Loss càng cao; mô hình trao xác suất càng cao cho đáp án đúng thì **Loss càng nhỏ (tiến dần về 0)**.\n- **C.** Loss là số lượng câu thơ bị xóa khỏi bộ dữ liệu.\n- **D.** Loss luôn luôn cố định không bao giờ thay đổi trong suốt quá trình học.\n\n### Câu 2. Với bộ từ vựng `vocab_size ≈ 126` ký tự của Truyện Kiều, một mô hình mới khởi tạo (đoán mò hoàn toàn ngẫu nhiên, chia đều xác suất `1/126` cho mọi ký tự) sẽ có điểm phạt Cross-Entropy Loss khoảng bao nhiêu?\n- **A.** `0.00`\n- **B.** Khoảng `4.84` (tức $-\\ln(1/126)$)\n- **C.** `126.0`\n- **D.** `-100.0`\n\n### Câu 3. Trong ẩn dụ **\"Xuống núi trong sương mù\"** về thuật toán **Gradient Descent**, hai khái niệm **Gradient** và **Learning rate** lần lượt đóng vai trò gì?\n- **A.** Gradient là chiều cao ngọn núi; Learning rate là cân nặng của người leo núi.\n- **B.** Gradient là **hướng dốc và độ dốc** dưới chân (cho biết vặn núm theo chiều nào thì Loss giảm); còn Learning rate là **độ dài bước chân** trong mỗi lượt cập nhật.\n- **C.** Cả hai đều là số câu thơ trong Truyện Kiều.\n- **D.** Gradient là đích đến; Learning rate là thời gian nghỉ ngơi.\n\n### Câu 4. Điều gì thường xảy ra nếu ta đặt **Learning rate (tốc độ học / độ dài bước chân)** quá lớn (ví dụ `lr = 10.0`)?\n- **A.** Mô hình luôn luôn học xong ngay sau 1 bước duy nhất với độ chính xác 100%.\n- **B.** Bước chân quá dài khiến mô hình **bước hụt văng qua lại hai bên sườn núi**, làm điểm phạt Loss nhảy loạn xạ hoặc tăng vọt thay vì hội tụ về đáy thung lũng.\n- **C.** Máy tính sẽ tự động giảm `lr` về `0`.\n- **D.** Không ảnh hưởng gì đến quá trình học.\n\n### Câu 5. Trong vòng lặp huấn luyện PyTorch, bộ ba câu lệnh nào thực hiện quy trình: *(1) Xóa độ dốc cũ → (2) Tự động dò hướng dốc → (3) Vặn các núm tham số một bước nhỏ*?\n- **A.** `model.encode()` → `model.decode()` → `model.print()`\n- **B.** `optimizer.zero_grad()` → `loss.backward()` → `optimizer.step()`\n- **C.** `torch.zeros()` → `torch.ones()` → `torch.rand()`\n- **D.** `plt.plot()` → `plt.title()` → `plt.show()`\n\n---\n\n## Phần 2. Tự luận ngắn (1 câu)\n\n### Câu 6. Ở cuối Bài 04, mô hình Bigram bằng mạng nơ-ron (sau 3.000 lượt tự học từ bảng số ngẫu nhiên) cho ra kết quả dự đoán giống hệt như bảng đếm thủ công ở Bài 03. Vậy **tại sao ở Bài 04 ta lại mất công dạy máy tự học bằng Gradient Descent thay vì cứ dùng bảng đếm như Bài 03?**\n\n---\n---\n\n## ✅ Đáp án & Giải thích chi tiết\n\n1. **Đáp án đúng: B**\n   - *Giải thích:* Loss (cụ thể là Cross-Entropy Loss $= -\\ln(p_{\\text{đúng}})$) phạt nặng khi mô hình trao xác suất thấp cho đáp án đúng. Toàn bộ mục tiêu của quá trình training là điều chỉnh các tham số để **giảm thiểu Loss**.\n\n2. **Đáp án đúng: B**\n   - *Giải thích:* Khi đoán mò đều giữa 126 ký tự, xác suất dành cho ký tự đúng là $1/126 \\approx 0.0079$. Điểm phạt là $-\\ln(1/126) = \\ln(126) \\approx 4.836$. Nhờ con số chuẩn này, khi bắt đầu train bất kỳ mô hình nào trên Truyện Kiều (từ Bigram đến GPT mini ở Bài 07), thấy Loss ban đầu quanh mức `4.8 – 5.2` là ta biết mô hình được khởi tạo đúng!\n\n3. **Đáp án đúng: B**\n   - *Giải thích:* Lệnh `loss.backward()` tính **Gradient** (đạo hàm) cho từng tham số để biết hướng nào làm điểm phạt tăng/giảm; sau đó mô hình bước ngược chiều dốc một đoạn có độ dài tỉ lệ với **Learning rate**.\n\n4. **Đáp án đúng: B**\n   - *Giải thích:* Nếu bước chân (`learning_rate`) quá nhỏ thì máy đi rất chậm; nhưng nếu quá lớn thì mỗi bước nhảy sẽ vọt qua đáy thung lũng sang tận sườn dốc đối diện, làm Loss dao động mạnh và không thể ổn định ở điểm thấp nhất.\n\n5. **Đáp án đúng: B**\n   - *Giải thích:* Đây là \"câu thần chú\" 3 bước kinh điển trong mọi chương trình huấn luyện AI bằng PyTorch:\n     1. `optimizer.zero_grad(set_to_none=True)`: xóa độ dốc của lượt trước.\n     2. `loss.backward()`: lan truyền ngược để tính độ dốc (gradient) cho mọi núm vặn.\n     3. `optimizer.step()`: cập nhật (vặn) tất cả các núm theo hướng giảm Loss.\n\n6. **Gợi ý trả lời câu tự luận (Câu 6):**\n   - Với trường hợp chỉ nhìn 1 ký tự (Bigram), cả hai cách đều cho ra cùng một đáp án, giúp ta **kiểm chứng rằng phương pháp học bằng Gradient Descent hoạt động hoàn toàn chính xác**.\n   - Nhưng điểm mạnh quyết định là: **Bảng đếm không thể mở rộng** khi nhìn lại hàng chục hay hàng trăm ký tự trước đó (vì bùng nổ kích thước ô nhớ), trong khi **vòng lặp tự học bằng Gradient Descent giữ nguyên không đổi**! Từ Bài 05 đến Bài 07, ta dùng đúng quy trình tự học này để huấn luyện mạng Transformer (GPT mini) nhìn lại 128 ký tự cùng lúc.\n";
+    document.getElementById('btnDownloadMd').addEventListener('click', function() {
+      var blob = new Blob([rawMd], {type: 'text/markdown;charset=utf-8'});
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = "lesson04_quiz.md";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    });
+  </script>
+</body>
+</html>

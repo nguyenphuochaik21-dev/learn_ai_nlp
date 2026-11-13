@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bài tập trắc nghiệm & tự luận – Bài 08: Từ GPT mini đến ChatGPT 🤖💬</title>
+  <style>
+    :root {
+      --primary: #6366f1; --primary-soft: #eef2ff; --success: #10b981; --success-soft: #ecfdf5;
+      --danger: #ef4444; --danger-soft: #fef2f2; --bg: #0f172a; --card: #ffffff; --text: #0f172a;
+    }
+    * { box-sizing: border-box; font-family: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif; }
+    body { margin: 0; background: #f1f5f9; color: var(--text); line-height: 1.6; }
+    header { background: linear-gradient(135deg, #0f172a, #1e1b4b); color: #fff; padding: 32px 20px; text-align: center; }
+    header h1 { margin: 8px 0; font-size: 1.8rem; }
+    header a { color: #a5b4fc; text-decoration: none; font-weight: 600; }
+    .wrap { max-width: 860px; margin: 28px auto 60px; padding: 0 18px; }
+    .q-card { background: var(--card); border-radius: 16px; padding: 22px 24px; margin-bottom: 18px; box-shadow: 0 4px 16px rgba(15,23,42,.06); border: 1px solid #e2e8f0; }
+    .q-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 14px; }
+    .q-badge { display: inline-block; background: var(--primary); color: #fff; padding: 3px 10px; border-radius: 99px; font-size: .85rem; margin-right: 6px; }
+    .q-badge.essay { background: #f59e0b; }
+    .q-opts { display: grid; gap: 10px; }
+    .q-opt { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 16px; border: 2px solid #e2e8f0; border-radius: 12px; background: #f8fafc; font-size: 1rem; cursor: pointer; transition: all .15s; }
+    .q-opt:hover { border-color: #a5b4fc; background: #fff; }
+    .opt-let { width: 32px; height: 32px; border-radius: 8px; background: var(--primary-soft); color: var(--primary); font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .q-opt.correct { background: var(--success-soft); border-color: var(--success); }
+    .q-opt.correct .opt-let { background: var(--success); color: #fff; }
+    .q-opt.wrong { background: var(--danger-soft); border-color: var(--danger); }
+    .q-opt.wrong .opt-let { background: var(--danger); color: #fff; }
+    .q-feedback { margin-top: 10px; font-weight: 600; font-size: .95rem; display: none; }
+    textarea { width: 100%; padding: 12px; border: 2px solid #cbd5e1; border-radius: 10px; font-size: 1rem; resize: vertical; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 24px 0; }
+    .btn { padding: 12px 22px; border-radius: 12px; border: none; font-weight: 700; font-size: 1rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-outline { background: #fff; color: #334155; border: 2px solid #cbd5e1; }
+    .exp-box { background: #fff; border: 2px solid #10b981; border-radius: 16px; padding: 24px; display: none; margin-top: 20px; }
+    .exp-box.show { display: block; }
+    .exp-item { padding: 12px 0; border-bottom: 1px dashed #e2e8f0; }
+    .exp-item:last-child { border-bottom: 0; }
+    code { background: #eef2ff; color: #4338ca; padding: 2px 6px; border-radius: 6px; font-family: Consolas, monospace; }
+  </style>
+</head>
+<body>
+  <header>
+    <div><a href="../index.html">← Quay lại Trang chủ khóa học</a></div>
+    <h1>Bài tập trắc nghiệm & tự luận – Bài 08: Từ GPT mini đến ChatGPT 🤖💬</h1>
+    <p>Bấm chọn đáp án trực tiếp để kiểm tra kết quả ngay lập tức!</p>
+  </header>
+  <div class="wrap">
+    
+      <div class="q-card" data-q="1" data-correct="B">
+        <div class="q-title"><span class="q-badge">Câu 1</span> Khi sinh văn bản bằng hàm `generate`, nếu bạn giảm `temperature` xuống rất thấp (ví dụ `temperature = 0.2`), hành vi của mô hình sẽ thay đổi như thế nào?</div>
+        <div class="q-opts">
+          
+            <button type="button" class="q-opt" data-opt="A">
+              <span class="opt-let">A</span>
+              <span>Mô hình trở nên "liều lĩnh", san phẳng xác suất và hay chọn các chữ hiếm gặp, kỳ lạ.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="B">
+              <span class="opt-let">B</span>
+              <span>Mô hình trở nên "cẩn trọng / an toàn", dồn gần như toàn bộ xác suất vào chữ có điểm cao nhất, nên câu văn ổn định, ít sai chính tả nhưng ít bất ngờ.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="C">
+              <span class="opt-let">C</span>
+              <span>Mô hình sẽ viết nhanh gấp 5 lần.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="D">
+              <span class="opt-let">D</span>
+              <span>Mô hình ngừng hoạt động vì nhiệt độ quá lạnh.</span>
+            </button>
+          
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+      <div class="q-card" data-q="2" data-correct="B">
+        <div class="q-title"><span class="q-badge">Câu 2</span> Tham số `top_k = 10` khi bốc thăm chữ tiếp theo có tác dụng gì?</div>
+        <div class="q-opts">
+          
+            <button type="button" class="q-opt" data-opt="A">
+              <span class="opt-let">A</span>
+              <span>Bắt mô hình chỉ được viết câu trả lời dài đúng 10 chữ.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="B">
+              <span class="opt-let">B</span>
+              <span>Chỉ giữ lại 10 ký tự/từ có điểm số cao nhất để đưa vào vòng quay bốc thăm, loại bỏ toàn bộ các ký tự điểm thấp còn lại nhằm tránh bốc nhầm chữ vô lý.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="C">
+              <span class="opt-let">C</span>
+              <span>Tăng số tầng (`Block`) của mô hình lên 10 tầng.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="D">
+              <span class="opt-let">D</span>
+              <span>Nhân điểm phạt (`loss`) lên 10 lần.</span>
+            </button>
+          
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+      <div class="q-card" data-q="3" data-correct="B">
+        <div class="q-title"><span class="q-badge">Câu 3</span> Tại sao khi hỏi mô hình `GPTMini` gốc (mới chỉ train trên thơ Truyện Kiều ở Bài 07) câu *"Hỏi: Thúy Kiều là ai? Đáp: "*, mô hình lại làm thơ tiếp chứ không trả lời câu hỏi?</div>
+        <div class="q-opts">
+          
+            <button type="button" class="q-opt" data-opt="A">
+              <span class="opt-let">A</span>
+              <span>Vì mô hình bị lỗi code ở hàm `forward`.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="B">
+              <span class="opt-let">B</span>
+              <span>Vì ở giai đoạn Pre-training, mô hình mới chỉ học thói quen "viết tiếp văn bản giống tài liệu gốc (thơ lục bát)" chứ chưa từng được học các mẫu hội thoại `Hỏi → Đáp`.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="C">
+              <span class="opt-let">C</span>
+              <span>Vì `block_size` quá lớn.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="D">
+              <span class="opt-let">D</span>
+              <span>Vì trong Truyện Kiều không có nhân vật Thúy Kiều.</span>
+            </button>
+          
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+      <div class="q-card" data-q="4" data-correct="B">
+        <div class="q-title"><span class="q-badge">Câu 4</span> Quy trình 3 giai đoạn chuẩn để biến một mô hình ngôn ngữ từ con số 0 thành trợ lý ChatGPT theo đúng thứ tự là gì?</div>
+        <div class="q-opts">
+          
+            <button type="button" class="q-opt" data-opt="A">
+              <span class="opt-let">A</span>
+              <span>RLHF → SFT → Pre-training.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="B">
+              <span class="opt-let">B</span>
+              <span>**Pre-training** (đọc cả thư viện để học ngôn ngữ & kiến thức nền) → **SFT / Supervised Fine-Tuning** (học nghề trợ lý qua các cặp mẫu Hỏi – Đáp) → **RLHF** (được người thật chấm điểm, góp ý để trả lời hữu ích và an toàn).</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="C">
+              <span class="opt-let">C</span>
+              <span>Tokenization → Bigram → MLP.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="D">
+              <span class="opt-let">D</span>
+              <span>Chỉ cần tăng `temperature` lên 2.0 là tự biến thành ChatGPT.</span>
+            </button>
+          
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+      <div class="q-card" data-q="5" data-correct="B">
+        <div class="q-title"><span class="q-badge">Câu 5</span> Hiện tượng "Ảo giác" (Hallucination) của AI – khi ChatGPT hoặc `ChatKiều-Mini` trả lời một thông tin sai sự thật bằng giọng văn rất trôi chảy, tự tin – xuất phát từ nguyên nhân gốc rễ nào?</div>
+        <div class="q-opts">
+          
+            <button type="button" class="q-opt" data-opt="A">
+              <span class="opt-let">A</span>
+              <span>Do AI cố tình nói dối để trêu đùa người dùng.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="B">
+              <span class="opt-let">B</span>
+              <span>Do bản chất cốt lõi của mô hình vẫn là **đoán và bốc thăm chữ tiếp theo có xác suất hợp lý nhất về mặt ngôn từ**, chứ bản thân mô hình không có khái niệm kiểm chứng "đúng/sai ngoài đời thực".</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="C">
+              <span class="opt-let">C</span>
+              <span>Do màn hình máy tính bị lỗi hiển thị.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="D">
+              <span class="opt-let">D</span>
+              <span>Do người dùng gõ câu hỏi quá ngắn.</span>
+            </button>
+          
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+      <div class="q-card essay">
+        <div class="q-title"><span class="q-badge essay">Tự luận · Câu 6</span> Sau khi tự tay chế tạo `GPTMini` và hiểu rõ cơ chế **Attention** (mô hình dựa vào các chữ trong cửa sổ ngữ cảnh phía trước để chọn chữ tiếp theo) cũng như giới hạn **Hallucination**, bạn rút ra được 2–3 bí quyết thực tế nào khi viết câu lệnh (Prompt) giao việc cho ChatGPT trong công việc hằng ngày?</div>
+        <textarea rows="3" placeholder="Gõ câu trả lời ngắn của bạn vào đây để tự suy ngẫm trước khi xem gợi ý..."></textarea>
+      </div>
+    <div class="actions">
+      <button class="btn btn-primary" id="btnShowAns">👁️ Xem toàn bộ Đáp án &amp; Giải thích chi tiết</button>
+      <button class="btn btn-outline" id="btnDownloadMd">⬇️ Tải file bài tập (.md)</button>
+      <a class="btn btn-outline" href="../index.html">🏠 Về Trang chủ</a>
+    </div>
+    <div class="exp-box" id="expBox">
+      <h3>✅ Đáp án &amp; Giải thích chi tiết</h3>
+      <div class="exp-item"></div>
+    </div>
+  </div>
+  <script>
+    document.querySelectorAll('.q-card[data-correct]').forEach(function(card) {
+      var corr = card.getAttribute('data-correct');
+      var fb = card.querySelector('.q-feedback');
+      card.querySelectorAll('.q-opt').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var pick = btn.getAttribute('data-opt');
+          card.querySelectorAll('.q-opt').forEach(function(b) {
+            if (b.getAttribute('data-opt') === corr) b.classList.add('correct');
+          });
+          fb.style.display = 'block';
+          if (pick === corr) {
+            btn.classList.add('correct');
+            fb.style.color = '#047857';
+            fb.textContent = '🎉 Chính xác! Đáp án đúng là ' + corr + '.';
+          } else {
+            btn.classList.add('wrong');
+            fb.style.color = '#b91c1c';
+            fb.textContent = '💡 Chưa đúng rồi! Đáp án đúng là ' + corr + ' (xem giải thích ở dưới).';
+          }
+        });
+      });
+    });
+    document.getElementById('btnShowAns').addEventListener('click', function() {
+      document.getElementById('expBox').classList.toggle('show');
+    });
+    var rawMd = "# Bài tập trắc nghiệm & tự luận – Bài 08: Từ GPT mini đến ChatGPT 🤖💬\n\nChúc mừng bạn đã hoàn thành bài học cuối cùng! Hãy làm bài kiểm tra ngắn dưới đây để tổng kết kiến thức về cách điều khiển mô hình và quy trình biến một mô hình GPT thành ChatGPT nhé!\n\n---\n\n## Phần 1: Câu hỏi trắc nghiệm (5 câu)\n\n### Câu 1: Khi sinh văn bản bằng hàm `generate`, nếu bạn giảm `temperature` xuống rất thấp (ví dụ `temperature = 0.2`), hành vi của mô hình sẽ thay đổi như thế nào?\n- **A.** Mô hình trở nên \"liều lĩnh\", san phẳng xác suất và hay chọn các chữ hiếm gặp, kỳ lạ.\n- **B.** Mô hình trở nên \"cẩn trọng / an toàn\", dồn gần như toàn bộ xác suất vào chữ có điểm cao nhất, nên câu văn ổn định, ít sai chính tả nhưng ít bất ngờ.\n- **C.** Mô hình sẽ viết nhanh gấp 5 lần.\n- **D.** Mô hình ngừng hoạt động vì nhiệt độ quá lạnh.\n\n### Câu 2: Tham số `top_k = 10` khi bốc thăm chữ tiếp theo có tác dụng gì?\n- **A.** Bắt mô hình chỉ được viết câu trả lời dài đúng 10 chữ.\n- **B.** Chỉ giữ lại 10 ký tự/từ có điểm số cao nhất để đưa vào vòng quay bốc thăm, loại bỏ toàn bộ các ký tự điểm thấp còn lại nhằm tránh bốc nhầm chữ vô lý.\n- **C.** Tăng số tầng (`Block`) của mô hình lên 10 tầng.\n- **D.** Nhân điểm phạt (`loss`) lên 10 lần.\n\n### Câu 3: Tại sao khi hỏi mô hình `GPTMini` gốc (mới chỉ train trên thơ Truyện Kiều ở Bài 07) câu *\"Hỏi: Thúy Kiều là ai? Đáp: \"*, mô hình lại làm thơ tiếp chứ không trả lời câu hỏi?\n- **A.** Vì mô hình bị lỗi code ở hàm `forward`.\n- **B.** Vì ở giai đoạn Pre-training, mô hình mới chỉ học thói quen \"viết tiếp văn bản giống tài liệu gốc (thơ lục bát)\" chứ chưa từng được học các mẫu hội thoại `Hỏi → Đáp`.\n- **C.** Vì `block_size` quá lớn.\n- **D.** Vì trong Truyện Kiều không có nhân vật Thúy Kiều.\n\n### Câu 4: Quy trình 3 giai đoạn chuẩn để biến một mô hình ngôn ngữ từ con số 0 thành trợ lý ChatGPT theo đúng thứ tự là gì?\n- **A.** RLHF → SFT → Pre-training.\n- **B.** **Pre-training** (đọc cả thư viện để học ngôn ngữ & kiến thức nền) → **SFT / Supervised Fine-Tuning** (học nghề trợ lý qua các cặp mẫu Hỏi – Đáp) → **RLHF** (được người thật chấm điểm, góp ý để trả lời hữu ích và an toàn).\n- **C.** Tokenization → Bigram → MLP.\n- **D.** Chỉ cần tăng `temperature` lên 2.0 là tự biến thành ChatGPT.\n\n### Câu 5: Hiện tượng \"Ảo giác\" (Hallucination) của AI – khi ChatGPT hoặc `ChatKiều-Mini` trả lời một thông tin sai sự thật bằng giọng văn rất trôi chảy, tự tin – xuất phát từ nguyên nhân gốc rễ nào?\n- **A.** Do AI cố tình nói dối để trêu đùa người dùng.\n- **B.** Do bản chất cốt lõi của mô hình vẫn là **đoán và bốc thăm chữ tiếp theo có xác suất hợp lý nhất về mặt ngôn từ**, chứ bản thân mô hình không có khái niệm kiểm chứng \"đúng/sai ngoài đời thực\".\n- **C.** Do màn hình máy tính bị lỗi hiển thị.\n- **D.** Do người dùng gõ câu hỏi quá ngắn.\n\n---\n\n## Phần 2: Câu hỏi tự luận ngắn (1 câu)\n\n### Câu 6: Sau khi tự tay chế tạo `GPTMini` và hiểu rõ cơ chế **Attention** (mô hình dựa vào các chữ trong cửa sổ ngữ cảnh phía trước để chọn chữ tiếp theo) cũng như giới hạn **Hallucination**, bạn rút ra được 2–3 bí quyết thực tế nào khi viết câu lệnh (Prompt) giao việc cho ChatGPT trong công việc hằng ngày?\n\n---\n---\n\n## 💡 Đáp án & Giải thích chi tiết\n\n| Câu | Đáp án đúng | Giải thích ngắn gọn |\n| :---: | :---: | :--- |\n| **1** | **B** | Chia `logits` cho một số nhỏ (`0.2`) làm chênh lệch điểm số được phóng đại trước khi qua `softmax`: chữ đứng đầu chiếm gần 100% cơ hội, giúp văn bản rất chuẩn mực và ổn định. |\n| **2** | **B** | `top_k = 10` cắt bỏ \"cái đuôi dài\" gồm hàng trăm chữ có xác suất nhỏ nhưng khác 0, đảm bảo mô hình không bao giờ bốc trúng một ký tự lạc quẻ. |\n| **3** | **B** | Mô hình nền (**Base Model** sau Pre-training) chỉ là cỗ máy hoàn thành văn bản (text completion). Muốn nó đóng vai trợ lý trả lời câu hỏi, cần bước **SFT (Supervised Fine-Tuning)** trên dữ liệu hội thoại. |\n| **4** | **B** | Đúng theo ẩn dụ xuyên suốt khóa học: **Pre-training** (*đọc cả thư viện*) → **SFT** (*học nghề trợ lý qua mẫu Hỏi – Đáp*) → **RLHF** (*được người thật chấm điểm, góp ý*). |\n| **5** | **B** | Khi gặp câu hỏi nằm ngoài kiến thức đã học, vòng quay xác suất của GPT vẫn tiếp tục ghép những từ ngữ \"nghe quen tai và đúng ngữ pháp nhất\", dẫn đến câu trả lời mượt mà nhưng sai sự thật (**Hallucination**). |\n\n### Gợi ý trả lời Câu 6 (Tự luận ngắn):\nHiểu cách GPT và Attention hoạt động giúp ta dùng ChatGPT hiệu quả hơn hẳn nhờ 3 bí quyết:\n1. **Cung cấp đầy đủ ngữ cảnh và dữ liệu thật ngay trong Prompt**: Thay vì bắt AI tự nhớ lại thông tin (dễ gây ảo giác), hãy dán đoạn tài liệu/số liệu cần xử lý vào câu lệnh để các \"thám tử Attention\" nhìn trực tiếp vào đó mà trích xuất.\n2. **Đưa ví dụ mẫu (Few-shot prompting)**: Giống như cách mô hình nhìn các dòng trước để bắt nhịp, nếu bạn cho AI xem 1–2 mẫu `Đầu vào → Đầu ra` mong muốn ngay trong prompt, nó sẽ bắt chước định dạng cực kỳ chính xác.\n3. **Yêu cầu suy nghĩ từng bước & luôn kiểm chứng**: Với bài toán phức tạp, hãy bảo AI *\"hãy phân tích từng bước trước khi kết luận\"* (để các chữ phân tích trở thành ngữ cảnh tốt cho câu kết luận), và luôn tự kiểm tra lại các số liệu/thông tin quan trọng.\n";
+    document.getElementById('btnDownloadMd').addEventListener('click', function() {
+      var blob = new Blob([rawMd], {type: 'text/markdown;charset=utf-8'});
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = "lesson08_quiz.md";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bài 00 – Chào mừng! AI, ChatGPT &amp; Google Colab</title>
+  <link rel="stylesheet" href="assets/engine.css?v=4">
+</head>
+<body>
+  <div class="deck" data-lesson="00">
+
+    <!-- Slide 1: Bìa -->
+    <section class="slide title-slide">
+      <div class="badge">Bài 00 · Khởi động</div>
+      <div class="big-emoji">🚀🤖</div>
+      <h1>Chào mừng! AI, ChatGPT &amp; Google Colab</h1>
+      <p class="subtitle">Mở nắp ca-pô của ChatGPT từ con số 0 và tự tay gõ những dòng code AI đầu tiên</p>
+    </section>
+
+    <!-- Slide 2: Khóa học dành cho ai -->
+    <section class="slide">
+      <h2>Bạn hoàn toàn không cần là dân IT!</h2>
+      <div class="cards">
+        <div class="card center">
+          <div class="big-emoji">🌱</div>
+          <h3>Chưa từng lập trình</h3>
+          <p>Cầm tay chỉ việc từng dòng code, giải thích như tiếng Việt đời thường.</p>
+        </div>
+        <div class="card center">
+          <div class="big-emoji">🧮</div>
+          <h3>Toán phổ thông</h3>
+          <p>Chỉ dùng cộng, trừ, nhân, chia và tính phần trăm quen thuộc.</p>
+        </div>
+        <div class="card center">
+          <div class="big-emoji">☁️</div>
+          <h3>Không cài đặt gì cả</h3>
+          <p>Mọi thứ chạy trực tiếp trên trình duyệt web qua Google Colab.</p>
+        </div>
+      </div>
+      <div class="tip">Mục tiêu cuối khóa: Tự tay huấn luyện mô hình <b>GPT mini</b> biết sáng tác thơ lục bát!</div>
+    </section>
+
+    <!-- Slide 3: Bức tranh lớn AI -> ML -> NLP -> LLM -->
+    <section class="slide">
+      <h2>Bức tranh lớn: AI, ML, NLP, LLM là gì?</h2>
+      <div class="diagram">
+        <svg viewBox="0 0 880 360" width="100%" height="340" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="440" cy="180" rx="410" ry="165" fill="#eef2ff" stroke="#6366f1" stroke-width="3"/>
+          <text x="440" y="46" text-anchor="middle" font-size="22" font-weight="700" fill="#4338ca">AI (Trí tuệ nhân tạo) – Máy móc làm việc thông minh</text>
+          <ellipse cx="440" cy="198" rx="320" ry="130" fill="#ecfeff" stroke="#06b6d4" stroke-width="3"/>
+          <text x="440" y="96" text-anchor="middle" font-size="21" font-weight="700" fill="#0e7490">ML (Học máy) – Máy tự rút quy luật từ dữ liệu mẫu</text>
+          <ellipse cx="440" cy="216" rx="230" ry="95" fill="#fffbeb" stroke="#f59e0b" stroke-width="3"/>
+          <text x="440" y="150" text-anchor="middle" font-size="20" font-weight="700" fill="#b45309">NLP (Xử lý ngôn ngữ) – Máy đọc hiểu chữ viết</text>
+          <ellipse cx="440" cy="236" rx="140" ry="56" fill="#ecfdf5" stroke="#10b981" stroke-width="3"/>
+          <text x="440" y="232" text-anchor="middle" font-size="22" font-weight="800" fill="#047857">LLM / GPT</text>
+          <text x="440" y="258" text-anchor="middle" font-size="18" fill="#047857">Mô hình ngôn ngữ lớn</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Slide 4: Lập trình truyền thống vs Học máy -->
+    <section class="slide">
+      <h2>Máy "học" khác gì lập trình truyền thống?</h2>
+      <div class="two-col">
+        <div class="card">
+          <h3>📏 Lập trình truyền thống</h3>
+          <p>Con người phải tự nghĩ và viết ra <b>từng luật lệ cứng nhắc</b>.</p>
+          <p class="muted">Bất khả thi khi muốn viết luật "làm sao để câu thơ lục bát có hồn"!</p>
+        </div>
+        <div class="card">
+          <h3>🧠 Học máy (Machine Learning)</h3>
+          <p>Đưa cho máy đọc <b>hàng nghìn câu thơ mẫu</b>.</p>
+          <p class="muted">Máy tự thống kê và tìm ra quy luật vần điệu ẩn bên trong.</p>
+        </div>
+      </div>
+      <div class="analogy">Giống hệt trẻ nhỏ tập nói: nghe ông bà bố mẹ nói chuyện hàng ngày rồi tự ngấm ngữ pháp!</div>
+    </section>
+
+    <!-- Slide 5: Bí mật của ChatGPT: Đoán chữ tiếp theo -->
+    <section class="slide">
+      <h2>Bí mật cốt lõi đằng sau ChatGPT</h2>
+      <p class="center">Mọi khả năng kỳ diệu của AI ngôn ngữ đều quy về <b>một trò chơi duy nhất</b>:</p>
+      <div class="flow">
+        <div class="step">1. Đọc cụm từ đang dở<br><code>"Trăm năm trong cõi"</code></div>
+        <div class="step">2. Chấm điểm xác suất<br>mọi chữ trong từ điển</div>
+        <div class="step">3. Bốc chữ hợp lý nhất<br><span class="token green">người</span></div>
+      </div>
+      <div class="analogy">ChatGPT thực chất là <b>bàn phím gợi ý từ trên điện thoại</b> nhưng được nâng cấp lên quy mô khổng lồ!</div>
+    </section>
+
+    <!-- Slide 6: Tính nhẩm bằng tay bảng xác suất đoán chữ tiếp theo -->
+    <section class="slide">
+      <h2>Tính tay: Máy chấm điểm chữ tiếp theo thế nào?</h2>
+      <div class="hand-calc">
+        <h3>✍️ Làm thử bằng tay với câu: <code>"Trăm năm trong cõi ..."</code></h3>
+        <p>Giả sử trong kho dữ liệu cụm <code>"trong cõi"</code> xuất hiện <b>100 lần</b>, máy đếm chữ đi ngay sau nó:</p>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Ứng viên chữ tiếp theo</th>
+            <th>Số lần xuất hiện</th>
+            <th>Phép tính xác suất</th>
+            <th>Tỷ lệ %</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="token green">người</span></td>
+            <td>72 lần</td>
+            <td><code>72 / 100</code></td>
+            <td class="hot">72% (Cao nhất → Chọn!)</td>
+          </tr>
+          <tr>
+            <td><span class="token alt">đời</span></td>
+            <td>18 lần</td>
+            <td><code>18 / 100</code></td>
+            <td>18%</td>
+          </tr>
+          <tr>
+            <td><span class="token amber">nhân</span></td>
+            <td>7 lần</td>
+            <td><code>7 / 100</code></td>
+            <td>7%</td>
+          </tr>
+          <tr>
+            <td>Các chữ khác</td>
+            <td>3 lần</td>
+            <td><code>3 / 100</code></td>
+            <td>3%</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Slide 7: Sinh văn bản từng bước (Autoregressive) -->
+    <section class="slide">
+      <h2>Vòng lặp nối đuôi: Ghép từng chữ thành bài thơ</h2>
+      <div class="flow vertical">
+        <div class="step"><span class="token">Trăm</span> <span class="token">năm</span> <span class="token">trong</span> → máy đoán ra <span class="token alt">cõi</span></div>
+        <div class="step"><span class="token">Trăm</span> <span class="token">năm</span> <span class="token">trong</span> <span class="token alt">cõi</span> → máy đoán ra <span class="token amber">người</span></div>
+        <div class="step"><span class="token">Trăm</span> <span class="token">năm</span> <span class="token">trong</span> <span class="token alt">cõi</span> <span class="token amber">người</span> → máy đoán ra <span class="token green">ta</span></div>
+      </div>
+      <p class="center muted">Kỹ thuật lấy chữ vừa sinh ra nối vào đuôi đầu vào để đoán tiếp gọi là <b>Autoregressive</b> (Tự hồi quy).</p>
+    </section>
+
+    <!-- Slide 8: Vì sao chọn Truyện Kiều -->
+    <section class="slide">
+      <h2>Dữ liệu xuyên suốt khóa học: Truyện Kiều 📜</h2>
+      <div class="two-col">
+        <div>
+          <ul class="bullets">
+            <li><b>3.254 câu thơ</b> lục bát (6–8 chữ) giàu nhạc điệu</li>
+            <li>Tổng cộng <b>~104.000 ký tự</b>, bộ chữ chỉ <b>126 ký tự</b></li>
+            <li>Đủ nhỏ gọn để huấn luyện xong chỉ trong <b>vài phút</b></li>
+          </ul>
+        </div>
+        <div class="card center">
+          <div class="big-emoji">🪶</div>
+          <p><i>"Trăm năm trong cõi người ta,<br>Chữ tài chữ mệnh khéo là ghét nhau."</i></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 9: Lộ trình 9 bài học -->
+    <section class="slide">
+      <h2>Lộ trình 9 bài: Từ con số 0 đến GPT mini</h2>
+      <div class="cards">
+        <div class="card">
+          <h3>Chặng 1 · Nền tảng</h3>
+          <p><b>Bài 00–02:</b> Làm chủ Colab, 6 viên gạch Python, cắt chữ thành mã số (Tokenization).</p>
+        </div>
+        <div class="card">
+          <h3>Chặng 2 · Máy tập học</h3>
+          <p><b>Bài 03–05:</b> Mô hình đếm Bigram, hàm phạt Loss &amp; đạo hàm, tọa độ từ vựng Embedding.</p>
+        </div>
+        <div class="card">
+          <h3>Chặng 3 · Xây dựng GPT</h3>
+          <p><b>Bài 06–08:</b> Cơ chế Attention, lắp ráp hoàn chỉnh GPT mini, tiến lên ChatGPT.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 10: Google Colab là gì -->
+    <section class="slide">
+      <h2>Google Colab – Phòng thí nghiệm AI miễn phí</h2>
+      <div class="two-col">
+        <div>
+          <ul class="bullets">
+            <li>Cuốn vở điện tử kết hợp <b>lời giảng</b> và <b>ô chạy code trực tiếp</b></li>
+            <li>Chạy trên siêu máy chủ đám mây của Google</li>
+            <li>Tặng kèm card đồ họa <b>GPU T4 miễn phí</b> trị giá hàng chục triệu đồng</li>
+          </ul>
+        </div>
+        <div class="card center">
+          <div class="big-emoji">📓⚡</div>
+          <p>Chỉ cần có tài khoản Gmail là mở trình duyệt lên code được ngay!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 11: Quy trình 4 bước mở Colab & Lưu vào Drive -->
+    <section class="slide">
+      <h2>4 bước chuẩn bị trước khi gõ code trên Colab</h2>
+      <div class="flow">
+        <div class="step">1. Mở file<br><small><code>.ipynb</code> trên Colab</small></div>
+        <div class="step">2. Vào <b>File</b><br><small>→ <b>Save a copy in Drive</b></small></div>
+        <div class="step">3. Bấm nút <b>▶</b><br><small>hoặc <code>Shift + Enter</code></small></div>
+        <div class="step">4. Xem kết quả<br><small>hiện ngay dưới ô</small></div>
+      </div>
+      <div class="warning">Nhớ chọn <b>Save a copy in Drive</b> để lưu lại mọi dòng code bạn tự sửa vào Google Drive cá nhân!</div>
+    </section>
+
+    <!-- Slide 12: Code-walk 1 - Lệnh print() và máy tính bỏ túi -->
+    <section class="slide">
+      <h2>Tự tay gõ code 1: Lệnh <code>print()</code> &amp; Phép tính</h2>
+      <div class="code-walk" data-analogy="Hãy hình dung ô code này giống như bạn đang trò chuyện với một chiếc máy tính bỏ túi biết nói: dòng nào có dấu # là tờ giấy nháp dán bên ngoài nên máy lướt qua; dòng nào có chữ print(...) là bạn bấm nút bảo máy đọc to kết quả lên màn hình!" data-intro="Bây giờ, chúng ta hãy cùng giải phẫu từng dòng trong ô code đầu tiên để xem máy tính đọc và chạy lệnh từ trên xuống dưới như thế nào nhé!" data-intro-spoken="Bây giờ, chúng ta hãy cùng giải phẫu từng dòng trong ô cốt đầu tiên để xem máy tính đọc và chạy lệnh từ trên xuống dưới như thế nào nhé!">
+        <pre class="code"><span class="code-line" data-exp="Ở dòng số 1: Dấu thăng (#) ở đầu dòng báo cho Python biết đây chỉ là lời ghi chú dành cho con người đọc hiểu, nên máy tính sẽ lướt qua mà không thực thi dòng này." data-spoken="Ở dòng số một: Dấu thăng ở đầu dòng báo cho Pai-thơn biết đây chỉ là lời ghi chú dành cho con người đọc hiểu, nên máy tính sẽ lướt qua mà không thực thi dòng này." data-sim-in="📝 Dòng có dấu # ở đầu" data-sim-op="🤖 Máy nhận diện: 'Đây là ghi chú cho người đọc' ➔ Bỏ qua" data-sim-out="⚡ Không tốn bộ nhớ, chuyển ngay xuống Dòng 2" data-vars="(Máy bỏ qua dòng ghi chú)"><span class="ln-num">1</span># Dòng code Python đầu tiên của bạn</span>
+<span class="code-line" data-exp="Sang dòng số 2: Lệnh print(...) nghĩa là 'in ra màn hình'. Khi bạn đặt câu chữ nằm giữa cặp dấu nháy kép, máy sẽ chép nguyên vẹn câu chào đó hiển thị lên màn hình kết quả." data-spoken="Sang dòng số hai: Lệnh pờ-rin nghĩa là in ra màn hình. Khi bạn đặt câu chữ nằm giữa cặp dấu nháy kép, máy sẽ chép nguyên vẹn câu chào đó hiển thị lên màn hình kết quả." data-sim-in="📥 Chuỗi chữ &quot;Xin chào GPT mini!&quot;" data-sim-op="🖨️ Lệnh print() bê nguyên nội dung giữa 2 dấu nháy kép" data-sim-out="🖥️ Màn hình hiện: Xin chào GPT mini!" data-vars="Màn hình in ra:&#10;Xin chào GPT mini!"><span class="ln-num">2</span>print("Xin chào GPT mini!")</span>
+<span class="code-line" data-exp="Ở dòng số 3: Dấu sao (*) là phép nhân trong lập trình. Máy tự động lấy 3254 câu thơ nhân với 14 chữ mỗi cặp lục bát (6 cộng 8 bằng 14) để tính ra ngay 45556 chữ rồi in lên màn hình." data-spoken="Ở dòng số ba: Dấu sao là phép nhân trong lập trình. Máy tự động lấy ba nghìn hai trăm năm mươi tư câu thơ nhân với mười bốn chữ mỗi cặp lục bát, sáu cộng tám bằng mười bốn, để tính ra ngay bốn mươi lăm nghìn năm trăm năm mươi sáu chữ rồi in lên màn hình." data-sim-in="📥 Phép tính 3254 * 14" data-sim-op="🧮 Máy tính nhẩm: 3254 × 14 = 45556 rồi ghép sau câu chữ" data-sim-out="🖥️ Tổng số chữ ước tính: 45556" data-vars="Màn hình in ra:&#10;Tổng số chữ ước tính: 45556"><span class="ln-num">3</span>print("Tổng số chữ ước tính:", 3254 * 14)</span>
+<span class="code-line" data-exp="Và ở dòng số 4: Dấu gạch chéo (/) là phép chia. Máy lấy 72 lần chữ 'người' xuất hiện chia cho tổng 100 lần rồi nhân 100 để báo cáo xác suất dự đoán là 72.0%!" data-spoken="Và ở dòng số bốn: Dấu gạch chéo là phép chia. Máy lấy bảy mươi hai lần chữ người xuất hiện chia cho tổng một trăm lần rồi nhân một trăm để báo cáo xác suất dự đoán là bảy mươi hai phần trăm!" data-sim-in="📥 Biểu thức (72 / 100) * 100" data-sim-op="🧮 Tính trong ngoặc trước: 72 ÷ 100 = 0.72 ➔ × 100 = 72.0" data-sim-out="🖥️ Xác suất chữ người: 72.0 %" data-vars="Màn hình in ra:&#10;Xác suất chữ người: 72.0 %"><span class="ln-num">4</span>print("Xác suất chữ người:", (72 / 100) * 100, "%")</span></pre>
+        <div class="trace-panel">
+          <div class="trace-header"><span>🔍 Giải phẫu từng dòng code</span><button type="button" class="trace-step-btn">▶ Bước tiếp</button></div>
+          <div class="trace-explain">Bấm vào từng dòng code hoặc nút Bước tiếp...</div>
+          <div class="trace-vars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 13: Code-walk 2 - Lưu tên vào biến và ghép f-string -->
+    <section class="slide">
+      <h2>Tự tay gõ code 2: Cất dữ liệu vào Biến &amp; <code>f-string</code></h2>
+      <div class="code-walk" data-analogy="Hãy tưởng tượng bộ nhớ RAM của máy tính là một chiếc tủ nhiều ngăn kéo. Khi viết ten_ban = &quot;Minh&quot;, bạn dán nhãn 'ten_ban' lên ngăn kéo rồi cất tờ giấy ghi chữ 'Minh' vào trong. Còn chữ f đứng trước câu văn giống như tờ mẫu đơn có chừa ô trống {ten_ban} để máy tự bốc chữ trong ngăn kéo điền vào!" data-intro="Sang bài thực hành code số 2, mình sẽ chỉ bạn cách dạy máy tính nhớ dữ liệu vào các chiếc hộp Biến và tự động điền vào câu văn bằng kỹ thuật f-string!" data-intro-spoken="Sang bài thực hành cốt số hai, mình sẽ chỉ bạn cách dạy máy tính nhớ dữ liệu vào các chiếc hộp Biến và tự động điền vào câu văn bằng kỹ thuật ép sờ-trinh!">
+        <pre class="code"><span class="code-line" data-exp="Ở dòng số 1: Dấu bằng (=) trong lập trình là hành động 'cất vào hộp'. Máy tạo một chiếc hộp nhớ dán nhãn ten_ban và cất chuỗi chữ 'Minh' ở bên phải vào trong hộp." data-spoken="Ở dòng số một: Dấu bằng trong lập trình là hành động cất vào hộp. Máy tạo một chiếc hộp nhớ dán nhãn tên bạn và cất chuỗi chữ Minh ở bên phải vào trong hộp." data-sim-in="📥 Giá trị chữ &quot;Minh&quot;" data-sim-op="📦 Tạo hộp nhớ [ten_ban] trong RAM ➔ bỏ &quot;Minh&quot; vào hộp" data-sim-out="💾 RAM đang giữ: ten_ban = 'Minh'" data-vars="ten_ban = 'Minh'"><span class="ln-num">1</span>ten_ban = "Minh"</span>
+<span class="code-line" data-exp="Ở dòng số 2: Tương tự, máy tạo thêm chiếc hộp thứ hai mang tên so_cau và cất con số nguyên 3254 (tổng số câu Truyện Kiều) vào hộp này." data-spoken="Ở dòng số hai: Tương tự, máy tạo thêm chiếc hộp thứ hai mang tên số câu và cất con số nguyên ba nghìn hai trăm năm mươi tư, tổng số câu Truyện Kiều, vào hộp này." data-sim-in="📥 Con số 3254" data-sim-op="📦 Tạo hộp nhớ [so_cau] ➔ bỏ số 3254 vào hộp" data-sim-out="💾 RAM giữ 2 hộp: ten_ban='Minh', so_cau=3254" data-vars="ten_ban = 'Minh'&#10;so_cau = 3254"><span class="ln-num">2</span>so_cau = 3254</span>
+<span class="code-line" data-exp="Ở dòng số 3: Đặt chữ f ngay trước dấu nháy kép tạo ra mẫu câu thông minh f-string. Gặp cặp ngoặc nhọn {ten_ban} và {so_cau}, Python tự mở hai hộp lấy chữ 'Minh' và số 3254 điền thẳng vào câu!" data-spoken="Ở dòng số ba: Đặt chữ ép ngay trước dấu nháy kép tạo ra mẫu câu thông minh ép sờ-trinh. Gặp cặp ngoặc nhọn tên bạn và số câu, Pai-thơn tự mở hai hộp lấy chữ Minh và số ba nghìn hai trăm năm mươi tư điền thẳng vào câu!" data-sim-in="📥 Mẫu f&quot;Chào {ten_ban}... {so_cau}...&quot;" data-sim-op="🔄 Thế {ten_ban} ➔ Minh, thế {so_cau} ➔ 3254 rồi cất vào cau_chao" data-sim-out="💾 cau_chao = 'Chào Minh, cùng dạy AI học 3254 câu Kiều nhé!'" data-vars="cau_chao = 'Chào Minh, cùng dạy AI học 3254 câu Kiều nhé!'"><span class="ln-num">3</span>cau_chao = f"Chào {ten_ban}, cùng dạy AI học {so_cau} câu Kiều nhé!"</span>
+<span class="code-line" data-exp="Cuối cùng ở dòng số 4: Lệnh print(cau_chao) mở chiếc hộp cau_chao ra và in toàn bộ câu chào hoàn chỉnh lên màn hình." data-spoken="Cuối cùng ở dòng số bốn: Lệnh pờ-rin câu chào mở chiếc hộp câu chào ra và in toàn bộ câu chào hoàn chỉnh lên màn hình." data-sim-in="📥 Hộp cau_chao" data-sim-op="🖨️ Mở hộp lấy câu văn đã ghép hoàn chỉnh đưa ra màn hình" data-sim-out="🖥️ Chào Minh, cùng dạy AI học 3254 câu Kiều nhé!" data-vars="Màn hình in ra:&#10;Chào Minh, cùng dạy AI học 3254 câu Kiều nhé!"><span class="ln-num">4</span>print(cau_chao)</span></pre>
+        <div class="trace-panel">
+          <div class="trace-header"><span>🔍 Giải phẫu từng dòng code</span><button type="button" class="trace-step-btn">▶ Bước tiếp</button></div>
+          <div class="trace-explain">Bấm vào từng dòng code hoặc nút Bước tiếp...</div>
+          <div class="trace-vars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 14: Code-walk 3 - Mô hình đoán chữ tiếp theo tí hon -->
+    <section class="slide">
+      <h2>Tự tay gõ code 3: Mô hình đoán chữ tí hon đầu tiên!</h2>
+      <div class="code-walk" data-analogy="Đoạn code này mô phỏng chính xác cơ chế nối đuôi (Autoregressive) của ChatGPT thu nhỏ: Bạn đưa cho máy một cuốn sổ tra cứu (Từ điển goi_y) và chữ mồi đầu tiên 'Trăm'. Cứ mỗi vòng lặp, máy nhìn chữ cuối cùng đang có, tra sổ tìm chữ kế tiếp rồi dán nối đuôi vào câu thơ!" data-intro="Ở bài code số 3 này, chỉ với 6 dòng lệnh đơn giản, bạn sẽ tận mắt thấy máy tính tự động tra sổ và ghép từng từ một để viết ra câu thơ lục bát đầu tiên!" data-intro-spoken="Ở bài cốt số ba này, chỉ với sáu dòng lệnh đơn giản, bạn sẽ tận mắt thấy máy tính tự động tra sổ và ghép từng từ một để viết ra câu thơ lục bát đầu tiên!">
+        <pre class="code"><span class="code-line" data-exp="Ở dòng số 1: Cặp ngoặc nhọn { } tạo ra cuốn sổ Từ điển goi_y. Quy tắc đọc rất dễ: cứ nhìn thấy chữ bên trái dấu hai chấm (:) thì máy sẽ đoán chữ bên phải, ví dụ thấy 'Trăm' đoán 'năm', thấy 'năm' đoán 'trong'." data-spoken="Ở dòng số một: Cặp ngoặc nhọn tạo ra cuốn sổ Từ điển gợi ý. Quy tắc đọc rất dễ: cứ nhìn thấy chữ bên trái dấu hai chấm thì máy sẽ đoán chữ bên phải, ví dụ thấy Trăm đoán năm, thấy năm đoán trong." data-sim-in="📥 4 cặp từ gợi ý trong ngoặc nhọn { }" data-sim-op="📖 Đóng thành sổ tra cứu: 'Trăm'➔'năm', 'năm'➔'trong', 'trong'➔'cõi', 'cõi'➔'người'" data-sim-out="💾 Sổ goi_y gồm 4 mục tra cứu sẵn sàng" data-vars="goi_y = {'Trăm': 'năm', 'năm': 'trong', 'trong': 'cõi', 'cõi': 'người'}"><span class="ln-num">1</span>goi_y = {"Trăm": "năm", "năm": "trong", "trong": "cõi", "cõi": "người"}</span>
+<span class="code-line" data-exp="Ở dòng số 2: Ta đặt từ mồi ban đầu vào hộp tu_hien_tai là chữ 'Trăm', và hộp kết quả cau_tho lúc mới bắt đầu cũng chỉ có đúng chữ 'Trăm'." data-spoken="Ở dòng số hai: Ta đặt từ mồi ban đầu vào hộp từ hiện tại là chữ Trăm, và hộp kết quả câu thơ lúc mới bắt đầu cũng chỉ có đúng chữ Trăm." data-sim-in="📥 Từ mồi ban đầu: &quot;Trăm&quot;" data-sim-op="📦 Khởi tạo: tu_hien_tai = 'Trăm' và cau_tho = 'Trăm'" data-sim-out="💾 cau_tho đang có: 'Trăm'" data-vars="tu_hien_tai = 'Trăm'&#10;cau_tho = 'Trăm'"><span class="ln-num">2</span>tu_hien_tai = "Trăm"; cau_tho = "Trăm"</span>
+<span class="code-line" data-exp="Ở dòng số 3: Lệnh for buoc in range(4): ra lệnh cho máy tự động lặp đi lặp lại 4 vòng liên tiếp (Vòng 1, Vòng 2, Vòng 3, Vòng 4) đối với các dòng lệnh thụt lề bên dưới." data-spoken="Ở dòng số ba: Lệnh pho bước in rên bốn ra lệnh cho máy tự động lặp đi lặp lại bốn vòng liên tiếp, Vòng một, Vòng hai, Vòng ba, Vòng bốn, đối với các dòng lệnh thụt lề bên dưới." data-sim-in="📥 range(4) tạo 4 lượt chạy: 0, 1, 2, 3" data-sim-op="🔁 Bật băng chuyền tự động lặp lại Dòng 4 và Dòng 5 đúng 4 lần" data-sim-out="⚡ Máy bắt đầu chạy lần lượt 4 vòng..." data-vars="Bắt đầu vòng lặp 4 bước (bước 1, 2, 3, 4)..."><span class="ln-num">3</span>for buoc in range(4):</span>
+<span class="code-line" data-exp="Ở dòng số 4: Trong mỗi vòng lặp, máy lấy tu_hien_tai đem tra vào sổ goi_y[...]. Ví dụ Vòng 1 tra chữ 'Trăm' lấy ra 'năm'; Vòng 2 tra 'năm' lấy ra 'trong'; Vòng 3 lấy 'cõi'; Vòng 4 lấy 'người'." data-spoken="Ở dòng số bốn: Trong mỗi vòng lặp, máy lấy từ hiện tại đem tra vào sổ gợi ý. Ví dụ Vòng một tra chữ Trăm lấy ra năm; Vòng hai tra năm lấy ra trong; Vòng ba lấy cõi; Vòng bốn lấy người." data-sim-in="📥 Vòng 1: 'Trăm' | Vòng 2: 'năm' | Vòng 3: 'trong' | Vòng 4: 'cõi'" data-sim-op="🔍 Tra sổ goi_y[tu_hien_tai] ở từng vòng" data-sim-out="📤 tu_tiep lần lượt là: 'năm' ➔ 'trong' ➔ 'cõi' ➔ 'người'" data-vars="Bước 1: 'năm' → Bước 2: 'trong' → Bước 3: 'cõi' → Bước 4: 'người'"><span class="ln-num">4</span>    tu_tiep = goi_y[tu_hien_tai]</span>
+<span class="code-line" data-exp="Ở dòng số 5: Dấu cộng (+) dùng để dán chữ vừa đoán được (tu_tiep) vào đuôi cau_tho kèm 1 dấu cách, đồng thời cập nhật tu_hien_tai thành chữ mới để làm đà đoán cho vòng sau!" data-spoken="Ở dòng số năm: Dấu cộng dùng để dán chữ vừa đoán được vào đuôi câu thơ kèm một dấu cách, đồng thời cập nhật từ hiện tại thành chữ mới để làm đà đoán cho vòng sau!" data-sim-in="📥 cau_tho cũ + khoảng trắng + tu_tiep mới" data-sim-op="🔗 V1: 'Trăm năm' ➔ V2: 'Trăm năm trong' ➔ V3: '...cõi' ➔ V4: '...người'" data-sim-out="💾 Sau 4 vòng: cau_tho = 'Trăm năm trong cõi người'" data-vars="cau_tho = 'Trăm năm trong cõi người'"><span class="ln-num">5</span>    cau_tho = cau_tho + " " + tu_tiep; tu_hien_tai = tu_tiep</span>
+<span class="code-line" data-exp="Kết thúc ở dòng số 6: Khi đã chạy đủ 4 vòng lặp, lệnh print ở ngoài cùng in ra toàn bộ câu thơ hoàn chỉnh mà máy vừa tự động viết xong!" data-spoken="Kết thúc ở dòng số sáu: Khi đã chạy đủ bốn vòng lặp, lệnh pờ-rin ở ngoài cùng in ra toàn bộ câu thơ hoàn chỉnh mà máy vừa tự động viết xong!" data-sim-in="📥 Hộp cau_tho sau khi kết thúc vòng lặp" data-sim-op="🖨️ Xuất kết quả cuối cùng ra màn hình Colab" data-sim-out="🖥️ Máy viết: Trăm năm trong cõi người" data-vars="Màn hình in ra:&#10;Máy viết: Trăm năm trong cõi người"><span class="ln-num">6</span>print("Máy viết:", cau_tho)</span></pre>
+        <div class="trace-panel">
+          <div class="trace-header"><span>🔍 Giải phẫu từng dòng code</span><button type="button" class="trace-step-btn">▶ Bước tiếp</button></div>
+          <div class="trace-explain">Bấm vào từng dòng code hoặc nút Bước tiếp...</div>
+          <div class="trace-vars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 15: Cách bật GPU miễn phí trên Colab -->
+    <section class="slide">
+      <h2>Cách bật tăng tốc GPU T4 miễn phí trên Colab</h2>
+      <div class="flow">
+        <div class="step">1. Menu <b>Runtime</b><br><small>(Thời gian chạy)</small></div>
+        <div class="step">2. <b>Change runtime type</b><br><small>(Đổi loại thời gian chạy)</small></div>
+        <div class="step">3. Chọn <b>T4 GPU</b><br><small>rồi bấm nút <b>Save</b></small></div>
+      </div>
+      <div class="tip">Bài 00–04 chạy CPU thường là đủ. Từ bài 05–08 bật <b>T4 GPU</b> giúp huấn luyện mạng nơ-ron nhanh gấp 20 lần!</div>
+    </section>
+
+    <!-- Slide 16: Code-walk 4 - Kiểm tra GPU bằng PyTorch -->
+    <section class="slide">
+      <h2>Tự tay gõ code 4: Kiểm tra card đồ họa GPU bằng PyTorch</h2>
+      <div class="code-walk" data-analogy="Hãy hình dung thư viện PyTorch (torch) là hộp đồ nghề kỹ sư AI. Đoạn code này giống như thao tác bật chìa khóa xe và nhìn bảng đồng hồ tap-lô xem động cơ tăng áp Turbo (card GPU Tesla T4) đã bật đèn xanh (True) hay chưa!" data-intro="Làm sao để biết chắc chắn Google Colab đã gắn siêu card đồ họa GPU vào cho chúng ta chưa? Hãy cùng giải phẫu 5 dòng code kiểm tra thiết bị bằng thư viện PyTorch nhé!" data-intro-spoken="Làm sao để biết chắc chắn Gu-gồ Cô-láp đã gắn siêu cạc đồ họa Gờ-Pê-U vào cho chúng ta chưa? Hãy cùng giải phẫu năm dòng cốt kiểm tra thiết bị bằng thư viện Pai-tót nhé!">
+        <pre class="code"><span class="code-line" data-exp="Ở dòng số 1: Từ khóa import nghĩa là 'mở kho nạp công cụ'. Lệnh import torch nạp toàn bộ thư viện trí tuệ nhân tạo PyTorch vào bộ nhớ để ta gọi dùng." data-spoken="Ở dòng số một: Từ khóa im-pọt nghĩa là mở kho nạp công cụ. Lệnh im-pọt tót nạp toàn bộ thư viện trí tuệ nhân tạo Pai-tót vào bộ nhớ để ta gọi dùng." data-sim-in="📥 Kho thư viện cài sẵn trên Google Colab" data-sim-op="🧰 Mở hộp công cụ PyTorch (torch) nạp vào bộ nhớ RAM" data-sim-out="✅ Công cụ torch đã sẵn sàng nhận lệnh" data-vars="Đã nạp thư viện torch vào bộ nhớ"><span class="ln-num">1</span>import torch</span>
+<span class="code-line" data-exp="Ở dòng số 2: Ta kiểm tra phiên bản PyTorch đang cài trên máy chủ bằng thuộc tính torch.__version__ và in ra màn hình." data-spoken="Ở dòng số hai: Ta kiểm tra phiên bản Pai-tót đang cài trên máy chủ bằng thuộc tính tót chấm vơ-sừn và in ra màn hình." data-sim-in="📥 Thông tin hệ thống torch.__version__" data-sim-op="🖨️ Đọc nhãn phiên bản của bộ công cụ PyTorch" data-sim-out="🖥️ Phiên bản PyTorch: 2.x.x+cu121" data-vars="Màn hình in ra:&#10;Phiên bản PyTorch: 2.x.x"><span class="ln-num">2</span>print("Phiên bản PyTorch:", torch.__version__)</span>
+<span class="code-line" data-exp="Ở dòng số 3: Lệnh torch.cuda.is_available() hỏi trực tiếp máy chủ xem card đồ họa GPU đã kết nối chưa, rồi cất câu trả lời True (Đã có) hoặc False (Chưa có) vào hộp co_gpu." data-spoken="Ở dòng số ba: Lệnh tót chấm cu-đa chấm i-giờ ơ-vai-lơ-bồ hỏi trực tiếp máy chủ xem cạc đồ họa Gờ-Pê-U đã kết nối chưa, rồi cất câu trả lời Tru, tức Đã có, hoặc Phôn, tức Chưa có, vào hộp có Gờ-Pê-U." data-sim-in="📥 Kiểm tra kết nối phần cứng CUDA GPU" data-sim-op="🔌 Dò tìm chip đồ họa trên bo mạch chủ ➔ Trả về True" data-sim-out="💾 Hộp nhớ: co_gpu = True" data-vars="co_gpu = True (nếu đã chọn T4 GPU)"><span class="ln-num">3</span>co_gpu = torch.cuda.is_available()</span>
+<span class="code-line" data-exp="Ở dòng số 4: Lệnh print in giá trị trong hộp co_gpu ra màn hình. Nếu bạn thấy chữ True hiện lên thì xin chúc mừng, máy của bạn đã có GPU tăng tốc!" data-spoken="Ở dòng số bốn: Lệnh pờ-rin in giá trị trong hộp có Gờ-Pê-U ra màn hình. Nếu bạn thấy chữ Tru hiện lên thì xin chúc mừng, máy của bạn đã có Gờ-Pê-U tăng tốc!" data-sim-in="📥 Hộp co_gpu = True" data-sim-op="🖨️ In trạng thái kiểm tra ra màn hình cho người dùng xem" data-sim-out="🖥️ Đã bật GPU chưa? True" data-vars="Màn hình in ra:&#10;Đã bật GPU chưa? True"><span class="ln-num">4</span>print("Đã bật GPU chưa?", co_gpu)</span>
+<span class="code-line" data-exp="Cuối cùng ở dòng số 5: Từ khóa if nghĩa là 'Nếu'. Nếu co_gpu là True, máy sẽ gọi hàm get_device_name(0) để đọc tên chính xác của chiếc card đồ họa số 0 là Tesla T4!" data-spoken="Cuối cùng ở dòng số năm: Từ khóa íp nghĩa là Nếu. Nếu có Gờ-Pê-U là Tru, máy sẽ gọi hàm gét đi-vai nêm không để đọc tên chính xác của chiếc cạc đồ họa số không là Tét-la Tê bốn!" data-sim-in="📥 Điều kiện if co_gpu == True" data-sim-op="✅ Điều kiện Đúng ➔ Đọc tên card đồ họa số 0 (get_device_name)" data-sim-out="🖥️ Tên chip AI: Tesla T4" data-vars="Màn hình in ra:&#10;Tên chip AI: Tesla T4"><span class="ln-num">5</span>if co_gpu: print("Tên chip AI:", torch.cuda.get_device_name(0))</span></pre>
+        <div class="trace-panel">
+          <div class="trace-header"><span>🔍 Giải phẫu từng dòng code</span><button type="button" class="trace-step-btn">▶ Bước tiếp</button></div>
+          <div class="trace-explain">Bấm vào từng dòng code hoặc nút Bước tiếp...</div>
+          <div class="trace-vars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 17: Câu hỏi nhanh -->
+    <section class="slide">
+      <h2>Câu hỏi nhanh 🧠</h2>
+      <div class="quiz">
+        <p class="q">Bản chất cốt lõi của mô hình GPT khi viết văn bản là gì?</p>
+        <ol>
+          <li>Tra cứu nguyên văn câu trả lời có sẵn trên Internet rồi chép lại</li>
+          <li data-correct>Tính xác suất và đoán chữ (token) tiếp theo dựa trên các chữ đứng trước</li>
+          <li>Dịch từng từ từ tiếng Anh sang tiếng Việt theo từ điển cố định</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Slide 18: Tóm tắt -->
+    <section class="slide summary">
+      <h2>✅ Tóm tắt Bài 00</h2>
+      <ul class="bullets">
+        <li><b>LLM / GPT</b> hoạt động bằng trò chơi <b>tính xác suất đoán chữ tiếp theo</b> và nối đuôi liên tục</li>
+        <li>Dữ liệu xuyên suốt là <b>3.254 câu Truyện Kiều</b> (~104.000 ký tự, 126 chữ cái độc nhất)</li>
+        <li>Bạn đã biết dùng <code>print()</code>, biến, <code>f-string</code>, vòng lặp đoán chữ và kiểm tra <b>GPU T4</b> trên Colab</li>
+      </ul>
+      <div class="notebook-link">
+        <span class="nb-icon">📓</span>
+        <span>Mở ngay <code>notebooks/lesson00_welcome.ipynb</code> trên Google Colab để tự tay chạy code!</span>
+      </div>
+    </section>
+
+  </div>
+  <script src="../narration/lesson00.js?v=4"></script>
+  <script src="assets/engine.js?v=4"></script>
+</body>
+</html>

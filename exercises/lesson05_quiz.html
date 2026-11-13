@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bài tập trắc nghiệm & tự luận – Bài 05: Embedding & Ngữ cảnh 🗺️</title>
+  <style>
+    :root {
+      --primary: #6366f1; --primary-soft: #eef2ff; --success: #10b981; --success-soft: #ecfdf5;
+      --danger: #ef4444; --danger-soft: #fef2f2; --bg: #0f172a; --card: #ffffff; --text: #0f172a;
+    }
+    * { box-sizing: border-box; font-family: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif; }
+    body { margin: 0; background: #f1f5f9; color: var(--text); line-height: 1.6; }
+    header { background: linear-gradient(135deg, #0f172a, #1e1b4b); color: #fff; padding: 32px 20px; text-align: center; }
+    header h1 { margin: 8px 0; font-size: 1.8rem; }
+    header a { color: #a5b4fc; text-decoration: none; font-weight: 600; }
+    .wrap { max-width: 860px; margin: 28px auto 60px; padding: 0 18px; }
+    .q-card { background: var(--card); border-radius: 16px; padding: 22px 24px; margin-bottom: 18px; box-shadow: 0 4px 16px rgba(15,23,42,.06); border: 1px solid #e2e8f0; }
+    .q-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 14px; }
+    .q-badge { display: inline-block; background: var(--primary); color: #fff; padding: 3px 10px; border-radius: 99px; font-size: .85rem; margin-right: 6px; }
+    .q-badge.essay { background: #f59e0b; }
+    .q-opts { display: grid; gap: 10px; }
+    .q-opt { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 16px; border: 2px solid #e2e8f0; border-radius: 12px; background: #f8fafc; font-size: 1rem; cursor: pointer; transition: all .15s; }
+    .q-opt:hover { border-color: #a5b4fc; background: #fff; }
+    .opt-let { width: 32px; height: 32px; border-radius: 8px; background: var(--primary-soft); color: var(--primary); font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .q-opt.correct { background: var(--success-soft); border-color: var(--success); }
+    .q-opt.correct .opt-let { background: var(--success); color: #fff; }
+    .q-opt.wrong { background: var(--danger-soft); border-color: var(--danger); }
+    .q-opt.wrong .opt-let { background: var(--danger); color: #fff; }
+    .q-feedback { margin-top: 10px; font-weight: 600; font-size: .95rem; display: none; }
+    textarea { width: 100%; padding: 12px; border: 2px solid #cbd5e1; border-radius: 10px; font-size: 1rem; resize: vertical; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 24px 0; }
+    .btn { padding: 12px 22px; border-radius: 12px; border: none; font-weight: 700; font-size: 1rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-outline { background: #fff; color: #334155; border: 2px solid #cbd5e1; }
+    .exp-box { background: #fff; border: 2px solid #10b981; border-radius: 16px; padding: 24px; display: none; margin-top: 20px; }
+    .exp-box.show { display: block; }
+    .exp-item { padding: 12px 0; border-bottom: 1px dashed #e2e8f0; }
+    .exp-item:last-child { border-bottom: 0; }
+    code { background: #eef2ff; color: #4338ca; padding: 2px 6px; border-radius: 6px; font-family: Consolas, monospace; }
+  </style>
+</head>
+<body>
+  <header>
+    <div><a href="../index.html">← Quay lại Trang chủ khóa học</a></div>
+    <h1>Bài tập trắc nghiệm & tự luận – Bài 05: Embedding & Ngữ cảnh 🗺️</h1>
+    <p>Bấm chọn đáp án trực tiếp để kiểm tra kết quả ngay lập tức!</p>
+  </header>
+  <div class="wrap">
+    
+      <div class="q-card" data-q="1" data-correct="B">
+        <div class="q-title"><span class="q-badge">Câu 1</span> Trong mô hình ngôn ngữ, "Embedding (véc-tơ nhúng)" của một ký tự hoặc từ có thể được hiểu theo ẩn dụ nào sau đây?</div>
+        <div class="q-opts">
+          
+            <button type="button" class="q-opt" data-opt="A">
+              <span class="opt-let">A</span>
+              <span>Số thứ tự xuất hiện của chữ đó trong câu thơ.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="B">
+              <span class="opt-let">B</span>
+              <span>Tọa độ của chữ đó trên một "bản đồ ý nghĩa" nhiều chiều (hoặc thẻ căn cước nhiều chiều).</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="C">
+              <span class="opt-let">C</span>
+              <span>Số lần chữ đó xuất hiện trong toàn bộ Truyện Kiều.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="D">
+              <span class="opt-let">D</span>
+              <span>Điểm phạt khi mô hình đoán sai chữ đó.</span>
+            </button>
+          
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+      <div class="q-card" data-q="2" data-correct="B">
+        <div class="q-title"><span class="q-badge">Câu 2</span> Sau khi huấn luyện mô hình có Embedding 2 chiều trên Truyện Kiều, hiện tượng gì xảy ra trên bản đồ chữ cái?</div>
+        <div class="q-opts">
+          
+            <button type="button" class="q-opt" data-opt="A">
+              <span class="opt-let">A</span>
+              <span>Các chữ cái vẫn nằm ngẫu nhiên lộn xộn như lúc chưa học.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="B">
+              <span class="opt-let">B</span>
+              <span>Tất cả 126 ký tự chụm lại thành một điểm duy nhất ở gốc tọa độ.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="C">
+              <span class="opt-let">C</span>
+              <span>Các chữ có vai trò tương tự nhau (như nhóm nguyên âm, nhóm phụ âm, nhóm dấu câu, nhóm chữ hoa) tự động dịch chuyển về gần nhau thành từng cụm.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="D">
+              <span class="opt-let">D</span>
+              <span>Các chữ được xếp thành một hàng thẳng theo thứ tự bảng chữ cái A, Ă, Â, B, C…</span>
+            </button>
+          
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+      <div class="q-card" data-q="3" data-correct="B">
+        <div class="q-title"><span class="q-badge">Câu 3</span> Tham số `block_size = 8` (độ dài ngữ cảnh / context window) có ý nghĩa gì?</div>
+        <div class="q-opts">
+          
+            <button type="button" class="q-opt" data-opt="A">
+              <span class="opt-let">A</span>
+              <span>Mô hình chỉ được phép học tối đa 8 câu thơ trong Truyện Kiều.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="B">
+              <span class="opt-let">B</span>
+              <span>Số chữ phía trước tối đa mà mô hình được phép nhìn lại (như đọc qua một khe giấy hở 8 chữ) để đoán chữ tiếp theo.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="C">
+              <span class="opt-let">C</span>
+              <span>Mỗi chữ cái được biểu diễn bằng một tọa độ gồm 8 con số.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="D">
+              <span class="opt-let">D</span>
+              <span>Mô hình sẽ sinh ra đúng 8 chữ rồi dừng lại.</span>
+            </button>
+          
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+      <div class="q-card" data-q="4" data-correct="B">
+        <div class="q-title"><span class="q-badge">Câu 4</span> Từ một đoạn văn bản dài 9 ký tự liên tiếp (với `block_size = 8`), hàm cắt dữ liệu tạo ra được bao nhiêu câu đố `(ngữ cảnh → chữ tiếp theo)` cho mô hình học?</div>
+        <div class="q-opts">
+          
+            <button type="button" class="q-opt" data-opt="A">
+              <span class="opt-let">A</span>
+              <span>1 câu đố duy nhất (nhìn 8 chữ đầu, đoán chữ thứ 9).</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="B">
+              <span class="opt-let">B</span>
+              <span>2 câu đố.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="C">
+              <span class="opt-let">C</span>
+              <span>8 câu đố (ngữ cảnh dài dần từ 1 chữ, 2 chữ… cho đến 8 chữ).</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="D">
+              <span class="opt-let">D</span>
+              <span>9 câu đố.</span>
+            </button>
+          
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+      <div class="q-card" data-q="5" data-correct="B">
+        <div class="q-title"><span class="q-badge">Câu 5</span> Tại sao mô hình MLP (nối cứng các embedding trong cửa sổ `block_size` rồi đưa qua mạng nơ-ron) lại gặp giới hạn khi ta muốn nhìn ngữ cảnh thật dài (ví dụ 128 chữ)?</div>
+        <div class="q-opts">
+          
+            <button type="button" class="q-opt" data-opt="A">
+              <span class="opt-let">A</span>
+              <span>Vì số tham số ở lớp đầu tiên phình to theo `block_size`, và mô hình xử lý từng vị trí một cách cứng nhắc, không biết linh hoạt chọn lọc chữ quan trọng ở xa.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="B">
+              <span class="opt-let">B</span>
+              <span>Vì máy tính không thể lưu trữ được một đoạn văn dài 128 chữ.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="C">
+              <span class="opt-let">C</span>
+              <span>Vì Truyện Kiều không có đoạn nào dài tới 128 chữ.</span>
+            </button>
+          
+            <button type="button" class="q-opt" data-opt="D">
+              <span class="opt-let">D</span>
+              <span>Vì hàm `softmax` chỉ tính được tối đa 8 chữ.</span>
+            </button>
+          
+        </div>
+        <div class="q-feedback"></div>
+      </div>
+      <div class="q-card essay">
+        <div class="q-title"><span class="q-badge essay">Tự luận · Câu 6</span> Trong bài học, chúng ta không ai lập trình dạy máy rằng *"a, á, à, ả là nguyên âm"* hay *"dấu phẩy, dấu chấm là dấu câu"*. Vậy dựa vào đâu mà trong quá trình học đoán chữ tiếp theo, máy lại tự xếp các nguyên âm nằm gần nhau trên bản đồ Embedding?</div>
+        <textarea rows="3" placeholder="Gõ câu trả lời ngắn của bạn vào đây để tự suy ngẫm trước khi xem gợi ý..."></textarea>
+      </div>
+    <div class="actions">
+      <button class="btn btn-primary" id="btnShowAns">👁️ Xem toàn bộ Đáp án &amp; Giải thích chi tiết</button>
+      <button class="btn btn-outline" id="btnDownloadMd">⬇️ Tải file bài tập (.md)</button>
+      <a class="btn btn-outline" href="../index.html">🏠 Về Trang chủ</a>
+    </div>
+    <div class="exp-box" id="expBox">
+      <h3>✅ Đáp án &amp; Giải thích chi tiết</h3>
+      <div class="exp-item"></div>
+    </div>
+  </div>
+  <script>
+    document.querySelectorAll('.q-card[data-correct]').forEach(function(card) {
+      var corr = card.getAttribute('data-correct');
+      var fb = card.querySelector('.q-feedback');
+      card.querySelectorAll('.q-opt').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var pick = btn.getAttribute('data-opt');
+          card.querySelectorAll('.q-opt').forEach(function(b) {
+            if (b.getAttribute('data-opt') === corr) b.classList.add('correct');
+          });
+          fb.style.display = 'block';
+          if (pick === corr) {
+            btn.classList.add('correct');
+            fb.style.color = '#047857';
+            fb.textContent = '🎉 Chính xác! Đáp án đúng là ' + corr + '.';
+          } else {
+            btn.classList.add('wrong');
+            fb.style.color = '#b91c1c';
+            fb.textContent = '💡 Chưa đúng rồi! Đáp án đúng là ' + corr + ' (xem giải thích ở dưới).';
+          }
+        });
+      });
+    });
+    document.getElementById('btnShowAns').addEventListener('click', function() {
+      document.getElementById('expBox').classList.toggle('show');
+    });
+    var rawMd = "# Bài tập trắc nghiệm & tự luận – Bài 05: Embedding & Ngữ cảnh 🗺️\n\nHãy tự trả lời các câu hỏi dưới đây trước khi kéo xuống phần **Đáp án & Giải thích** ở cuối trang nhé!\n\n---\n\n## Phần 1: Câu hỏi trắc nghiệm (5 câu)\n\n### Câu 1: Trong mô hình ngôn ngữ, \"Embedding (véc-tơ nhúng)\" của một ký tự hoặc từ có thể được hiểu theo ẩn dụ nào sau đây?\n- **A.** Số thứ tự xuất hiện của chữ đó trong câu thơ.\n- **B.** Tọa độ của chữ đó trên một \"bản đồ ý nghĩa\" nhiều chiều (hoặc thẻ căn cước nhiều chiều).\n- **C.** Số lần chữ đó xuất hiện trong toàn bộ Truyện Kiều.\n- **D.** Điểm phạt khi mô hình đoán sai chữ đó.\n\n### Câu 2: Sau khi huấn luyện mô hình có Embedding 2 chiều trên Truyện Kiều, hiện tượng gì xảy ra trên bản đồ chữ cái?\n- **A.** Các chữ cái vẫn nằm ngẫu nhiên lộn xộn như lúc chưa học.\n- **B.** Tất cả 126 ký tự chụm lại thành một điểm duy nhất ở gốc tọa độ.\n- **C.** Các chữ có vai trò tương tự nhau (như nhóm nguyên âm, nhóm phụ âm, nhóm dấu câu, nhóm chữ hoa) tự động dịch chuyển về gần nhau thành từng cụm.\n- **D.** Các chữ được xếp thành một hàng thẳng theo thứ tự bảng chữ cái A, Ă, Â, B, C…\n\n### Câu 3: Tham số `block_size = 8` (độ dài ngữ cảnh / context window) có ý nghĩa gì?\n- **A.** Mô hình chỉ được phép học tối đa 8 câu thơ trong Truyện Kiều.\n- **B.** Số chữ phía trước tối đa mà mô hình được phép nhìn lại (như đọc qua một khe giấy hở 8 chữ) để đoán chữ tiếp theo.\n- **C.** Mỗi chữ cái được biểu diễn bằng một tọa độ gồm 8 con số.\n- **D.** Mô hình sẽ sinh ra đúng 8 chữ rồi dừng lại.\n\n### Câu 4: Từ một đoạn văn bản dài 9 ký tự liên tiếp (với `block_size = 8`), hàm cắt dữ liệu tạo ra được bao nhiêu câu đố `(ngữ cảnh → chữ tiếp theo)` cho mô hình học?\n- **A.** 1 câu đố duy nhất (nhìn 8 chữ đầu, đoán chữ thứ 9).\n- **B.** 2 câu đố.\n- **C.** 8 câu đố (ngữ cảnh dài dần từ 1 chữ, 2 chữ… cho đến 8 chữ).\n- **D.** 9 câu đố.\n\n### Câu 5: Tại sao mô hình MLP (nối cứng các embedding trong cửa sổ `block_size` rồi đưa qua mạng nơ-ron) lại gặp giới hạn khi ta muốn nhìn ngữ cảnh thật dài (ví dụ 128 chữ)?\n- **A.** Vì số tham số ở lớp đầu tiên phình to theo `block_size`, và mô hình xử lý từng vị trí một cách cứng nhắc, không biết linh hoạt chọn lọc chữ quan trọng ở xa.\n- **B.** Vì máy tính không thể lưu trữ được một đoạn văn dài 128 chữ.\n- **C.** Vì Truyện Kiều không có đoạn nào dài tới 128 chữ.\n- **D.** Vì hàm `softmax` chỉ tính được tối đa 8 chữ.\n\n---\n\n## Phần 2: Câu hỏi tự luận ngắn (1 câu)\n\n### Câu 6: Trong bài học, chúng ta không ai lập trình dạy máy rằng *\"a, á, à, ả là nguyên âm\"* hay *\"dấu phẩy, dấu chấm là dấu câu\"*. Vậy dựa vào đâu mà trong quá trình học đoán chữ tiếp theo, máy lại tự xếp các nguyên âm nằm gần nhau trên bản đồ Embedding?\n\n---\n---\n\n## 💡 Đáp án & Giải thích chi tiết\n\n| Câu | Đáp án đúng | Giải thích ngắn gọn |\n| :---: | :---: | :--- |\n| **1** | **B** | Embedding biến mỗi chữ thành một dãy số đóng vai trò như **tọa độ trên bản đồ ý nghĩa** (hoặc thẻ căn cước nhiều chiều), nơi khoảng cách phản ánh sự tương đồng về ngữ pháp/ngữ nghĩa. |\n| **2** | **C** | Dù khởi đầu ngẫu nhiên, sau khi học, các nhóm ký tự \"cư xử giống nhau\" (nguyên âm, phụ âm, chữ hoa đầu câu, dấu câu) tự gom lại thành từng vùng rõ rệt. |\n| **3** | **B** | `block_size` (context window) là độ rộng của \"khe giấy\" – số lượng ký tự tối đa phía trước mà mô hình nhìn lại ở mỗi bước dự đoán. |\n| **4** | **C** | Một chuỗi 9 chữ (ví dụ `\"Trăm năm \"`) chứa sẵn **8 câu đố**: nhìn `\"T\"` đoán `\"r\"`, nhìn `\"Tr\"` đoán `\"ă\"`, …, nhìn `\"Trăm năm\"` đoán `\" \"`. Nhờ vậy mô hình quen với mọi độ dài ngữ cảnh từ 1 đến `block_size`. |\n| **5** | **A** | MLP nối thẳng `block_size × n_embd` con số vào lớp Linear nên cửa sổ càng dài, số tham số càng phình to và mỗi khoảng cách vị trí bị gán một bộ trọng số cứng nhắc. Đó là lý do bài 06 cần **Attention**. |\n\n### Gợi ý trả lời Câu 6 (Tự luận ngắn):\nMáy xếp hai chữ gần nhau trên bản đồ Embedding vì chúng **thường xuyên xuất hiện trong những hoàn cảnh (ngữ cảnh) giống nhau** và có thể thay thế vị trí cho nhau trong âm tiết tiếng Việt. Ví dụ, đứng sau phụ âm `\"nh\"` hoặc `\"tr\"`, các nguyên âm `\"a\"`, `\"á\"`, `\"à\"`, `\"o\"`, `\"ơ\"` đều hay xuất hiện và đằng sau chúng thường là phụ âm cuối hoặc dấu cách. Để giảm điểm phạt (loss) hiệu quả nhất, mạng nơ-ron tự động kéo tọa độ của các chữ có \"hàng xóm giống nhau\" lại gần nhau để dùng chung cách suy luận.\n";
+    document.getElementById('btnDownloadMd').addEventListener('click', function() {
+      var blob = new Blob([rawMd], {type: 'text/markdown;charset=utf-8'});
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = "lesson05_quiz.md";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    });
+  </script>
+</body>
+</html>

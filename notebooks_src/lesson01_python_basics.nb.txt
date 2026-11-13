@@ -1,0 +1,296 @@
+%% meta {"gpu": false, "title": "Bài 01 – Python vừa đủ dùng"}
+%% md
+# 🐍 Bài 01 – Python vừa đủ dùng
+
+Chào mừng bạn đến với Bài 01! Banyak người nghĩ muốn làm AI phải học lập trình hàng năm trời. Thực tế, để hiểu và tự tay lắp ráp GPT mini trong khóa học này, bạn chỉ cần **khoảng 20% kiến thức Python cốt lõi** – vừa vặn trong một buổi học!
+
+## 🎯 Mục tiêu bài học
+- Nắm vững **biến (variable)**, **số** và **chuỗi ký tự (string)** qua các câu thơ Truyện Kiều.
+- Hiểu cách gom nhiều dữ liệu vào **danh sách (`list`)** và tra cứu nhanh bằng **từ điển (`dict`)**.
+- Biết dùng **vòng lặp (`for`)**, **điều kiện (`if`)** và **hàm (`def`)** để tự động hóa công việc lặp đi lặp lại.
+- Tự tay viết chương trình **"Máy thống kê Truyện Kiều"** đếm số chữ, số ký tự và tìm chữ xuất hiện nhiều nhất.
+
+⏱ **Thời gian:** ~35 phút
+%% md
+## 🧭 Cách dùng notebook
+- Bấm nút **▶** bên trái mỗi ô code (hoặc nhấn **Shift + Enter**) để chạy code.
+- Chạy **lần lượt từ trên xuống dưới**, vì ô dưới thường dùng lại các biến đã tạo ở ô trên.
+- Đừng ngại sửa thử chữ hoặc con số trong ô code rồi bấm ▶ chạy lại để xem điều gì xảy ra!
+%% md
+---
+# Phần 1. Biến (Variable) & Chuỗi chữ (String) 📦
+
+Trong lập trình, **biến (variable)** là cách ta đặt tên cho một dữ liệu để dùng lại sau.
+Còn một đoạn văn bản nằm trong cặp dấu nháy kép `"..."` hoặc nháy đơn `'...'` được gọi là **string (chuỗi ký tự)**.
+
+> 💡 **Ẩn dụ:** **Biến** giống như một **chiếc hộp có dán nhãn tên** bên ngoài. Khi bạn viết `cau_tho = "Trăm năm trong cõi người ta"`, bạn đang cất câu thơ vào chiếc hộp mang nhãn `cau_tho`. Lần sau chỉ cần gọi tên nhãn hộp, máy sẽ lấy đúng câu thơ đó ra.
+%% code
+# Cất dữ liệu vào các "chiếc hộp" (biến)
+tac_gia = "Nguyễn Du"
+cau_1 = "Trăm năm trong cõi người ta,"
+nam_sang_tac = 1820          # số nguyên (int) - không cần dấu nháy
+diem_danh_gia = 9.9          # số thực có phần thập phân (float)
+
+# Dùng f"..." (f-string) để chèn giá trị của biến vào trong câu chữ
+print(f"Tác phẩm của {tac_gia} (khoảng năm {nam_sang_tac})")
+print(f"Câu mở đầu: {cau_1}")
+print(f"Điểm yêu thích: {diem_danh_gia}/10")
+%% md
+### 👀 Bạn vừa thấy gì?
+- Chữ phải đặt trong dấu nháy `"Nguyễn Du"`, còn số như `1820` hay `9.9` thì viết thẳng.
+- Chữ `f` đặt ngay trước dấu nháy mở đầu `f"...{tac_gia}..."` báo cho Python biết: *"hãy lấy thứ bên trong hộp `tac_gia` điền vào chỗ ngoặc nhọn `{}`"*. Cách này gọi là **f-string**.
+%% md
+### ✂️ Đo độ dài, cắt chuỗi và tách chữ
+Với một chuỗi chữ, Python cho phép ta đếm số ký tự bằng `len()`, lấy từng ký tự theo vị trí, hoặc cắt câu thành từng từ bằng `.split()`.
+
+> ⚠️ **Lưu ý:** Trong Python (và hầu hết ngôn ngữ lập trình), **số thứ tự luôn đếm từ 0** chứ không phải từ 1! Ký tự đầu tiên ở vị trí `0`, ký tự thứ hai ở vị trí `1`...
+%% code
+cau = "Trăm năm trong cõi người ta"
+
+print("Tổng số ký tự (tính cả dấu cách):", len(cau))
+print("Ký tự đầu tiên (vị trí 0):", cau[0])
+print("Ký tự cuối cùng (vị trí -1):", cau[-1])
+print("4 ký tự đầu tiên (từ 0 đến trước 4):", cau[:4])
+
+# Đổi thành chữ thường (.lower) rồi cắt theo khoảng trắng (.split)
+cac_tu = cau.lower().split()
+print("Danh sách các từ:", cac_tu)
+print("Số từ trong câu:", len(cac_tu))
+%% md
+### 👀 Bạn vừa thấy gì?
+- `cau[0]` lấy chữ `'T'`, còn `cau[-1]` là mẹo cực tiện để lấy **ký tự cuối cùng** (`'a'`).
+- `cau[:4]` gọi là **slicing (cắt lát)**: lấy từ đầu đến vị trí số 4 (không bao gồm 4), được chữ `"Trăm"`. Kỹ thuật cắt lát này sẽ dùng suốt từ bài 02 đến bài 07!
+- `.lower()` biến tất cả chữ hoa thành chữ thường (`"Trăm"` → `"trăm"`), giúp máy không nhầm `"Trăm"` và `"trăm"` là hai từ khác nhau.
+%% md
+---
+# Phần 2. Danh sách (`list`) – Kệ sách đánh số 📚
+
+Khi `.split()` cắt câu thơ ở trên, kết quả `['trăm', 'năm', 'trong', 'cõi', 'người', 'ta']` nằm trong ngoặc vuông `[...]`. Đó là một **list (danh sách)** – dùng để chứa nhiều món đồ theo thứ tự.
+
+> 💡 **Ẩn dụ:** **List** giống như một **kệ sách có đánh số ngăn từ 0, 1, 2...** Bạn có thể lấy sách ở ngăn bất kỳ, hoặc đặt thêm sách mới vào cuối kệ bằng `.append()`.
+%% code
+# Tạo một danh sách gồm 4 câu thơ đầu Truyện Kiều
+kieu_4_cau = [
+    "Trăm năm trong cõi người ta,",
+    "Chữ tài chữ mệnh khéo là ghét nhau.",
+    "Trải qua một cuộc bể dâu,",
+    "Những điều trông thấy mà đau đớn lòng.",
+]
+
+print("Số câu thơ trên kệ:", len(kieu_4_cau))
+print("Câu đầu tiên (ngăn 0):", kieu_4_cau[0])
+print("Hai câu đầu (ngăn 0 và 1):", kieu_4_cau[:2])
+
+# Thêm câu thứ 5 vào cuối danh sách bằng .append()
+kieu_4_cau.append("Lạ gì bỉ sắc tư phong,")
+print("Số câu sau khi thêm:", len(kieu_4_cau))
+print("Câu vừa thêm ở cuối (ngăn -1):", kieu_4_cau[-1])
+%% md
+### 👀 Bạn vừa thấy gì?
+- Y hệt như chuỗi chữ, `list` cũng dùng `len(...)` để đếm, `[0]` để lấy phần tử đầu, `[-1]` để lấy phần tử cuối, và `[:2]` để cắt lát.
+- `.append(...)` gắn thêm một phần tử mới vào đuôi danh sách. Ở Bài 00, khi máy đoán được chữ mới, ta đã dùng `cau.append(tu)` để nối dài câu thơ!
+%% md
+---
+# Phần 3. Từ điển (`dict`) – Cuốn sổ tra cứu nhanh 📖
+
+Nếu muốn lưu *"chữ `trăm` xuất hiện 186 lần, chữ `người` xuất hiện 312 lần"*, dùng `list` sẽ rất bất tiện vì phải nhớ số thứ tự ngăn. Thay vào đó, Python có **dict (dictionary – từ điển)** viết trong ngoặc nhọn `{khóa: giá_trị}`.
+
+> 💡 **Ẩn dụ:** **Dict** giống như **danh bạ điện thoại** hoặc **cuốn từ điển**: bạn tra bằng **tên người / mặt chữ (key – khóa)** và nhận ngay **số điện thoại / nghĩa (value – giá trị)** mà không cần biết nó nằm ở trang thứ mấy.
+%% code
+# Tạo từ điển lưu số lần xuất hiện của vài từ trong Truyện Kiều
+dem_tu = {
+    "trăm": 52,
+    "năm": 114,
+    "người": 312,
+    "tài": 45,
+}
+
+# Tra cứu bằng khóa (key)
+print("Số lần từ 'người' xuất hiện:", dem_tu["người"])
+
+# Thêm từ mới hoặc cập nhật giá trị
+dem_tu["mệnh"] = 38
+dem_tu["tài"] = dem_tu["tài"] + 1   # cộng thêm 1 vào giá trị cũ
+
+print("Từ điển sau khi cập nhật:", dem_tu)
+print("Kiểm tra từ 'duyên' có trong sổ chưa:", "duyên" in dem_tu)
+%% md
+### 👀 Bạn vừa thấy gì?
+- Ta tra thẳng bằng chữ `dem_tu["người"]` → ra `312` ngay lập tức.
+- Phép thử `"duyên" in dem_tu` trả về `False` (chưa có). Nhờ vậy ta biết một từ đã có trong sổ hay chưa trước khi tra.
+- Ở Bài 02 (Tokenization), ta sẽ dùng `dict` để làm cuốn từ điển biến mỗi chữ cái thành một con số!
+%% md
+---
+# Phần 4. Vòng lặp (`for`) & Điều kiện (`if`) 🔄
+
+Máy tính giỏi nhất là làm những việc lặp đi lặp lại hàng triệu lần mà không biết mệt.
+- **`for ... in ...:`** giúp duyệt qua từng phần tử trong một danh sách (hoặc từng ký tự trong chuỗi).
+- **`if ...:` / `else:`** giúp máy kiểm tra điều kiện: *"nếu đúng thì làm A, ngược lại thì làm B"*.
+
+> 💡 **Ẩn dụ:** Vòng lặp `for` giống như **dây chuyền kiểm hàng**: từng món đồ lần lượt chạy qua mặt bạn; ở mỗi món, câu lệnh `if` là **quy tắc phân loại** (ví dụ: nếu quả táo nặng trên 200g thì bỏ vào giỏ loại 1, ngược lại bỏ vào giỏ loại 2).
+
+> ⚠️ **Lưu ý:** Trong Python, những dòng nằm bên trong `for` hoặc `if` **bắt buộc phải thụt lề vào 4 dấu cách** (Colab tự thụt khi bạn nhấn Enter sau dấu `:`). Nhờ độ thụt lề này mà Python biết lệnh nào nằm trong vòng lặp!
+%% code
+# Duyệt qua từng câu thơ và đếm số từ của mỗi câu
+for so_thu_tu, cau in enumerate(kieu_4_cau):
+    so_tu = len(cau.split())
+    # Câu lục có 6 chữ, câu bát có 8 chữ
+    if so_tu == 6:
+        loai_cau = "Câu LỤC (6 chữ)"
+    else:
+        loai_cau = "Câu BÁT (8 chữ)"
+    print(f"Câu {so_thu_tu + 1} [{loai_cau}]: {cau}")
+%% md
+### 👀 Bạn vừa thấy gì?
+- `enumerate(kieu_4_cau)` vừa đưa ra từng câu thơ (`cau`), vừa đếm luôn số thứ tự (`0, 1, 2...`).
+- Chú ý dấu `==` (hai dấu bằng liền nhau): trong Python, `=` là **gán giá trị** (cất vào hộp), còn `==` là **so sánh bằng nhau** (hỏi xem `so_tu` có bằng `6` không).
+- Máy tự động kiểm tra cả 5 câu và phân biệt chính xác đâu là câu lục (6 chữ), đâu là câu bát (8 chữ)!
+%% md
+### 🔢 Kết hợp `for`, `if` và `dict` để tự động đếm chữ
+Bây giờ ta ghép những gì vừa học để giải bài toán thực tế: cho máy đọc một đoạn thơ và **tự đếm xem mỗi từ xuất hiện bao nhiêu lần**.
+%% code
+doan_tho = """
+Trăm năm trong cõi người ta
+Chữ tài chữ mệnh khéo là ghét nhau
+Trải qua một cuộc bể dâu
+Những điều trông thấy mà đau đớn lòng
+"""
+
+bang_dem = {}  # bắt đầu bằng một cuốn sổ trống
+for tu in doan_tho.lower().split():
+    if tu in bang_dem:              # nếu từ này đã có trong sổ
+        bang_dem[tu] = bang_dem[tu] + 1   # tăng số đếm lên 1
+    else:                           # nếu gặp lần đầu
+        bang_dem[tu] = 1                  # ghi vào sổ với số đếm = 1
+
+print("Tổng số từ khác nhau:", len(bang_dem))
+print("Số lần từ 'chữ' xuất hiện:", bang_dem["chữ"])
+print("Bảng đếm chi tiết:", bang_dem)
+%% md
+### 👀 Bạn vừa thấy gì?
+- Chỉ với 7 dòng code, máy đã đọc hết đoạn thơ, phát hiện từ `"chữ"` xuất hiện **2 lần**, còn các từ khác xuất hiện **1 lần**.
+- Đoạn thơ có 28 từ, nhưng `len(bang_dem)` là 27 vì từ `"chữ"` lặp lại 2 lần.
+
+> 🔍 **Dành cho bạn tò mò:** Trong Python có cách viết gọn một dòng để tạo danh sách mới, gọi là **list comprehension**: ví dụ `[len(tu) for tu in cac_tu]` nghĩa là *"với mỗi `tu` trong `cac_tu`, hãy đo độ dài `len(tu)` rồi gom vào một danh sách"*. Từ bài 02 trở đi bạn sẽ thấy cách viết ngắn gọn này rất nhiều!
+%% md
+---
+# Phần 5. Hàm (`def`) – Công thức pha chế dùng lại nhiều lần 🧋
+
+Khi một đoạn code hữu ích (như đoạn đếm từ ở trên) cần dùng đi dùng lại ở nhiều nơi, ta đóng gói nó thành một **hàm (function)** bằng từ khóa `def`.
+
+> 💡 **Ẩn dụ:** **Hàm (`def`)** giống như một **máy ép trái cây**: bạn bỏ nguyên liệu đầu vào (**tham số**), máy xử lý bên trong, rồi trả ra ly nước ép (**kết quả `return`**). Mỗi lần muốn uống, bạn chỉ cần bấm nút gọi tên máy chứ không cần lắp lại máy từ đầu!
+%% code
+def thong_ke_van_ban(van_ban):
+    """Hàm nhận vào một đoạn văn bản và trả về bảng đếm từng từ."""
+    # Bỏ dấu phẩy, dấu chấm để từ không bị dính dấu câu
+    for dau in [",", ".", "!", "?", ";", ":"]:
+        van_ban = van_ban.replace(dau, "")
+    
+    dem = {}
+    for tu in van_ban.lower().split():
+        dem[tu] = dem.get(tu, 0) + 1  # mẹo gọn: lấy số cũ (nếu chưa có thì coi là 0) rồi + 1
+    return dem
+
+# Gọi hàm thử với 2 câu thơ bất kỳ
+ket_qua = thong_ke_van_ban("Chữ tài chữ mệnh khéo là ghét nhau, chữ tài liền với chữ tai một vần.")
+print("Kết quả thống kê:", ket_qua)
+print("Từ 'chữ' xuất hiện:", ket_qua["chữ"], "lần")
+%% md
+### 👀 Bạn vừa thấy gì?
+- `def thong_ke_van_ban(van_ban):` định nghĩa một hàm tên là `thong_ke_van_ban`, nhận đầu vào là `van_ban`.
+- `dem.get(tu, 0) + 1` là cách viết tắt cực hay thay cho cả khối `if / else` lúc nãy: tìm `tu` trong sổ `dem`, nếu đã có thì lấy số cũ, nếu chưa có thì lấy số `0`, sau đó cộng thêm `1`.
+- Cuối hàm có lệnh `return dem` để trao kết quả ra ngoài cho biến `ket_qua`.
+%% md
+---
+## 🧪 Thử nghiệm: Khám phá câu thơ của riêng bạn
+
+Hãy nhập một câu thơ hoặc câu văn bất kỳ vào ô `cau_tho_thu` bên phải, chọn độ dài từ tối thiểu muốn lọc, rồi bấm ▶ để xem máy phân tích!
+%% code
+cau_tho_thu = "Long lanh đáy nước in trời, thành xây khói biếc non phơi bóng vàng."  # @param {type:"string"}
+do_dai_toi_thieu = 4  # @param {type:"slider", min:1, max:7, step:1}
+
+bang_tu = thong_ke_van_ban(cau_tho_thu)
+# Dùng list comprehension để lọc những từ có số ký tự >= do_dai_toi_thieu
+tu_dai = [tu for tu in bang_tu if len(tu) >= do_dai_toi_thieu]
+
+print(f"📝 Câu của bạn có {len(cau_tho_thu)} ký tự và {sum(bang_tu.values())} từ.")
+print(f"🔎 Các từ có từ {do_dai_toi_thieu} ký tự trở lên ({len(tu_dai)} từ):", tu_dai)
+%% md
+### 👀 Bạn vừa thấy gì?
+- Khi bạn kéo thanh trượt `do_dai_toi_thieu` và bấm ▶, danh sách `tu_dai` tự động lọc ra những từ dài (như `"thành"`, `"biếc"`, `"bóng"`, `"vàng"`).
+- Dòng `[tu for tu in bang_tu if len(tu) >= do_dai_toi_thieu]` đọc gần như tiếng Việt tự nhiên: *"lấy `tu` với mỗi `tu` trong `bang_tu` nếu độ dài của `tu` lớn hơn hoặc bằng `do_dai_toi_thieu`"*.
+%% md
+---
+# 🛠 Dự án nhỏ: "Máy đếm chữ cho đoạn trích Truyện Kiều"
+
+Giờ chúng ta kết hợp tất cả kiến thức trong bài (biến, chuỗi, `list`, `dict`, `for`, `if`, `def`) để phân tích một đoạn trích 12 câu nổi tiếng trong Truyện Kiều và tìm ra **Top 5 từ và chữ cái xuất hiện nhiều nhất**!
+%% code
+trich_doan_kieu = """
+Trăm năm trong cõi người ta,
+Chữ tài chữ mệnh khéo là ghét nhau.
+Trải qua một cuộc bể dâu,
+Những điều trông thấy mà đau đớn lòng.
+Lạ gì bỉ sắc tư phong,
+Trời xanh quen thói má hồng đánh ghen.
+Cảo thơm lần giở trước đèn,
+Phong tình cổ lục còn truyền sử xanh.
+Rằng năm Gia Tĩnh triều Minh,
+Bốn phương phẳng lặng hai kinh vững vàng.
+Có nhà viên ngoại họ Vương,
+Gia tư nghĩ cũng thường thường bậc trung.
+""".strip()
+
+# 1. Thống kê từ bằng hàm đã viết
+dem_tu_kieu = thong_ke_van_ban(trich_doan_kieu)
+
+# Sắp xếp từ theo số lần xuất hiện giảm dần
+top_tu = sorted(dem_tu_kieu.items(), key=lambda x: x[1], reverse=True)
+
+print(f"📜 Đoạn trích có {len(trich_doan_kieu.splitlines())} câu thơ, {len(dem_tu_kieu)} từ khác nhau.")
+print("🏆 Top 5 từ xuất hiện nhiều nhất:")
+for tu, so_lan in top_tu[:5]:
+    print(f"   - '{tu}': {so_lan} lần")
+%% md
+### 👀 Bạn vừa thấy gì?
+- Máy tự động đọc 12 câu thơ, lọc sạch dấu câu, đếm từng từ và sắp xếp từ cao xuống thấp bằng `sorted(...)`.
+- Những từ như `"chữ"`, `"năm"`, `"xanh"`, `"thường"` nổi lên đầu bảng vì được Nguyễn Du nhắc lại nhiều lần trong đoạn mở đầu.
+
+Tiếp theo, hãy đếm tới **từng ký tự (chữ cái)** và vẽ một biểu đồ cột nhỏ để nhìn bằng mắt!
+%% code
+import matplotlib.pyplot as plt  # thư viện vẽ biểu đồ có sẵn trên Colab
+
+# Đếm từng ký tự (bỏ qua dấu cách và xuống dòng)
+dem_ky_tu = {}
+for ch in trich_doan_kieu.lower():
+    if ch not in [" ", "\n", ",", "."]:
+        dem_ky_tu[ch] = dem_ky_tu.get(ch, 0) + 1
+
+top_10_ky_tu = sorted(dem_ky_tu.items(), key=lambda x: x[1], reverse=True)[:10]
+chu_cai = [x[0] for x in top_10_ky_tu]
+so_luong = [x[1] for x in top_10_ky_tu]
+
+plt.figure(figsize=(8, 3.5))
+plt.bar(chu_cai, so_luong, color="#6366f1")
+plt.title("Top 10 ký tự xuất hiện nhiều nhất trong 12 câu đầu Truyện Kiều")
+plt.xlabel("Ký tự")
+plt.ylabel("Số lần xuất hiện")
+plt.show()
+%% md
+### 👀 Bạn vừa thấy gì?
+- Biểu đồ cột hiện ra ngay bên dưới ô code! Các chữ cái như `n`, `h`, `g`, `t`, `c` xuất hiện nhiều nhất – vì tiếng Việt có rất nhiều âm đầu và âm cuối `nh`, `ng`, `ch`, `tr`.
+- Bạn vừa làm công việc đầu tiên của một kỹ sư NLP: **khám phá thống kê dữ liệu văn bản**!
+
+> 🏋️ **Bài tập:**
+> 1. Trong ô code biểu đồ ở trên, nếu **không** bỏ qua dấu cách `" "` (xóa `" "` khỏi danh sách `[" ", "\n", ",", "."]`), theo bạn ký tự nào sẽ đứng vị trí số 1? Hãy sửa thử và bấm ▶ kiểm tra!
+> 2. Viết thêm 1 dòng in ra xem chữ cái `'k'` xuất hiện mấy lần trong đoạn trích (`dem_ky_tu.get('k', 0)`).
+%% md
+---
+## ✅ Tóm tắt
+- **Biến (`variable`)**: chiếc hộp có dán nhãn để lưu số hoặc chữ (`ten = "Kiều"`).
+- **Chuỗi (`string`)**: văn bản trong dấu nháy; dùng `len()` đo độ dài, `[0]` lấy ký tự đầu, `[:4]` cắt lát, `.split()` tách thành từ.
+- **Danh sách (`list` – `[...]`)**: kệ sách đánh số từ `0`, giữ thứ tự các phần tử.
+- **Từ điển (`dict` – `{khóa: giá_trị}`)**: cuốn sổ tra cứu nhanh theo khóa, cực hợp để đếm tần suất hoặc làm bảng mã.
+- **Vòng lặp `for`, điều kiện `if`, và hàm `def`**: bộ ba giúp máy tự động duyệt qua hàng nghìn câu thơ và tái sử dụng code gọn gàng.
+
+## ➡️ Bài tiếp theo
+**Bài 02 – Biến chữ thành số (Tokenization)**: Máy tính thực ra chỉ biết cộng trừ nhân chia trên các **con số**, hoàn toàn không biết chữ `"Trăm"` hay chữ `"Kiều"` là gì. Làm sao biến toàn bộ 3.254 câu Truyện Kiều thành một dãy số để đưa vào mô hình AI? Hẹn gặp bạn ở Bài 02! 👋

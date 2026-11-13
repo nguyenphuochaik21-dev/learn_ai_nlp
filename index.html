@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tự tay train GPT mini – Hiểu ChatGPT từ con số 0</title>
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --bg-card: #1e293b;
+      --bg-light: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --secondary: #06b6d4;
+      --accent: #f59e0b;
+      --success: #10b981;
+      --danger: #ef4444;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Be Vietnam Pro", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-light);
+      color: var(--text-main);
+      line-height: 1.65;
+    }
+    /* Hero */
+    header.hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #0f172a 100%);
+      color: #ffffff;
+      padding: 64px 24px 56px;
+      text-align: center;
+      border-bottom: 4px solid var(--primary);
+    }
+    .hero-inner {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(99, 102, 241, 0.25);
+      border: 1px solid #818cf8;
+      color: #e0e7ff;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+    header.hero h1 {
+      font-size: clamp(2rem, 4.5vw, 3.1rem);
+      line-height: 1.2;
+      margin-bottom: 16px;
+      font-weight: 800;
+    }
+    header.hero h1 span {
+      background: linear-gradient(90deg, #818cf8, #22d3ee, #fbbf24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    header.hero p.lead {
+      font-size: 1.15rem;
+      color: #cbd5e1;
+      max-width: 760px;
+      margin: 0 auto 28px;
+    }
+    .hero-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin-bottom: 28px;
+    }
+    .pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      color: #f1f5f9;
+    }
+    .cta-row {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn-hero {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 24px;
+      border-radius: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      font-size: 1rem;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .btn-hero:hover { transform: translateY(-2px); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 48px 20px 72px;
+    }
+    section.block {
+      margin-bottom: 56px;
+    }
+    .section-title {
+      font-size: 1.75rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: var(--bg-dark);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-sub {
+      color: var(--text-muted);
+      margin-bottom: 28px;
+      font-size: 1.05rem;
+    }
+
+    /* Guide Grid */
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    .guide-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+    .guide-card .step-num {
+      display: inline-block;
+      background: #e0e7ff;
+      color: #4338ca;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .guide-card h3 {
+      font-size: 1.2rem;
+      margin-bottom: 10px;
+      color: var(--bg-dark);
+    }
+    .guide-card ol, .guide-card ul {
+      padding-left: 20px;
+      color: var(--text-muted);
+      font-size: 0.96rem;
+    }
+    .guide-card li { margin-bottom: 6px; }
+    .guide-card code {
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      color: #0f172a;
+    }
+
+    /* GPU Callout */
+    .gpu-banner {
+      margin-top: 22px;
+      background: linear-gradient(90deg, #fffbeb, #fef3c7);
+      border: 1px solid #f59e0b;
+      border-left: 6px solid #f59e0b;
+      border-radius: 14px;
+      padding: 18px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .gpu-banner strong { color: #92400e; }
+    .gpu-banner p { color: #78350f; font-size: 0.96rem; }
+
+    /* Lessons List */
+    .lessons-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    .lesson-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 26px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.03);
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .lesson-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+    .lesson-info {
+      flex: 1 1 460px;
+    }
+    .lesson-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .badge-num {
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 3px 11px;
+      border-radius: 999px;
+    }
+    .badge-gpu {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fcd34d;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+    .badge-cpu {
+      background: #f1f5f9;
+      color: #475569;
+      font-weight: 600;
+      font-size: 0.78rem;
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+    .lesson-info h3 {
+      font-size: 1.25rem;
+      margin-bottom: 6px;
+      color: var(--bg-dark);
+    }
+    .lesson-info p {
+      color: var(--text-muted);
+      font-size: 0.96rem;
+    }
+    .lesson-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .btn-slide {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .btn-slide:hover { background: var(--primary-hover); }
+    .btn-colab {
+      background: #ecfeff;
+      color: #0e7490;
+      border-color: #67e8f9;
+    }
+    .btn-colab:hover { background: #cffafe; }
+    .btn-quiz {
+      background: #f8fafc;
+      color: #334155;
+      border-color: #cbd5e1;
+    }
+    .btn-quiz:hover { background: #e2e8f0; }
+
+    /* Metaphors Table */
+    .metaphor-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+    }
+    .metaphor-item {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+    }
+    .metaphor-item strong {
+      color: var(--primary);
+      display: block;
+      margin-bottom: 4px;
+    }
+    .metaphor-item span {
+      font-size: 0.93rem;
+      color: var(--text-muted);
+    }
+
+    footer {
+      background: var(--bg-dark);
+      color: #94a3b8;
+      text-align: center;
+      padding: 32px 20px;
+      font-size: 0.95rem;
+    }
+    footer b { color: #f8fafc; }
+  </style>
+</head>
+<body>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="hero-badge">🇻🇳 Khóa học AI thực hành dành riêng cho người Non-IT</div>
+      <h1>Tự tay train <span>GPT mini</span><br>Hiểu ChatGPT từ con số 0</h1>
+      <p class="lead">
+        Không cần nền tảng lập trình, không sợ toán cao cấp. Qua 9 bài học trực quan và gần gũi, bạn sẽ tự tay huấn luyện một mô hình GPT mini biết <b>làm thơ lục bát giọng Truyện Kiều</b> và hiểu thấu bên trong ChatGPT hoạt động như thế nào!
+      </p>
+      <div class="hero-pills">
+        <div class="pill">🎯 Dành cho người mới bắt đầu</div>
+        <div class="pill">🗣️ Slide thuyết minh tiếng Việt</div>
+        <div class="pill">☁️ Chạy 100% trên Google Colab miễn phí</div>
+        <div class="pill">📜 Dữ liệu: Truyện Kiều (3.254 câu thơ)</div>
+      </div>
+      <div class="cta-row">
+        <a href="#danh-sach-bai-hoc" class="btn-hero btn-primary">🚀 Bắt đầu học ngay (Bài 00)</a>
+        <a href="#huong-dan-colab" class="btn-hero btn-outline">🧭 Hướng dẫn mở Google Colab</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Hướng dẫn cách học & mở Colab -->
+    <section class="block" id="huong-dan-colab">
+      <h2 class="section-title">🧭 Hướng dẫn cách học &amp; chạy thực hành trên Google Colab</h2>
+      <p class="section-sub">Mỗi bài học gồm 3 phần: Xem Slide có giọng đọc thuyết minh → Thực hành chạy code trên Google Colab → Làm Quiz ôn tập.</p>
+
+      <div class="guide-grid">
+        <div class="guide-card">
+          <span class="step-num">Bước 1 • Xem bài giảng</span>
+          <h3>📊 Mở Slide thuyết minh</h3>
+          <ul>
+            <li>Bấm nút <b>“📊 Xem Slide bài giảng”</b> ở bài học bạn muốn xem.</li>
+            <li>Trong giao diện Slide, bấm nút <b>“▶ Xem như video”</b> ở thanh bên dưới để nghe giọng đọc thuyết minh tiếng Việt và tự động lật trang.</li>
+            <li>Dùng phím mũi tên <code>←</code> <code>→</code> hoặc nút <b>📝 Ghi chú</b> để xem chi tiết lời giảng.</li>
+          </ul>
+        </div>
+
+        <div class="guide-card">
+          <span class="step-num">Bước 2 • Mở Notebook trên Colab</span>
+          <h3>📓 Tải file <code>.ipynb</code> lên Google Colab</h3>
+          <ol>
+            <li>Truy cập <a href="https://colab.research.google.com" target="_blank" rel="noopener"><b>colab.research.google.com</b></a> (đăng nhập tài khoản Gmail).</li>
+            <li>Trên menu hoặc hộp thoại hiện ra, chọn <b>Tệp (File)</b> → <b>Tải sổ tay lên (Upload notebook)</b>.</li>
+            <li>Bấm <b>Chọn tệp (Browse)</b> và chọn file tương ứng trong thư mục <code>notebooks/</code> trên máy của bạn (ví dụ: <code>lesson00_welcome.ipynb</code>).</li>
+            <li>Bấm nút <b>▶</b> bên trái mỗi ô code (hoặc nhấn <code>Shift + Enter</code>) từ trên xuống dưới!</li>
+          </ol>
+        </div>
+
+        <div class="guide-card">
+          <span class="step-num">Bước 3 • Bật GPU T4 miễn phí</span>
+          <h3>⚡ Tăng tốc cho Bài 05 – 08</h3>
+          <ol>
+            <li>Trong giao diện Google Colab, nhìn lên thanh menu trên cùng, bấm vào <b>Thời gian chạy (Runtime)</b>.</li>
+            <li>Chọn <b>Thay đổi loại thời gian chạy (Change runtime type)</b>.</li>
+            <li>Ở mục <b>Trình tăng tốc phần cứng (Hardware accelerator)</b>, chọn <b>T4 GPU</b> rồi bấm <b>Lưu (Save)</b>.</li>
+            <li>Giúp train mô hình GPT mini ở Bài 07 chỉ mất ~5 phút!</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="gpu-banner">
+        <div>
+          <strong>💡 Mẹo nhỏ: Mỗi bài học đều tự chạy độc lập 100%!</strong>
+          <p>Bạn không cần lo Colab bị tắt giữa chừng hay quên lưu bài trước. Mỗi file trong <code>notebooks/</code> đều tự tải dữ liệu Truyện Kiều và chuẩn bị sẵn mọi thứ cần thiết.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Danh sách 9 bài học -->
+    <section class="block" id="danh-sach-bai-hoc">
+      <h2 class="section-title">📚 Lộ trình 9 bài học: Từ Con Số 0 đến GPT mini</h2>
+      <p class="section-sub">Hãy đi lần lượt từ Bài 00 đến Bài 08. Mỗi khái niệm mới đều bắt đầu bằng hình ảnh ẩn dụ đời thường trước khi chạm vào code.</p>
+
+      <div class="lessons-grid">
+
+        <!-- Bài 00 -->
+        <div class="lesson-card">
+          <div class="lesson-info">
+            <div class="lesson-meta">
+              <span class="badge-num">Bài 00</span>
+              <span class="badge-cpu">💻 Không cần GPU</span>
+              <code>lesson00_welcome</code>
+            </div>
+            <h3>Chào mừng! AI, ChatGPT &amp; Google Colab</h3>
+            <p>Khám phá nguyên lý “trò chơi đoán chữ tiếp theo” đằng sau ChatGPT và làm quen với cuốn vở tương tác Google Colab.</p>
+          </div>
+          <div class="lesson-actions">
+            <a class="btn-action btn-slide" href="slides/lesson00.html">📊 Xem Slide bài giảng</a>
+            <button type="button" class="btn-action btn-colab" data-dl-nb="lesson00_welcome.ipynb">⬇️ Tải Colab Notebook (.ipynb)</button>
+            <a class="btn-action btn-quiz" href="exercises/lesson00_quiz.html">📝 Làm Bài tập Quiz</a>
+          </div>
+        </div>
+
+        <!-- Bài 01 -->
+        <div class="lesson-card">
+          <div class="lesson-info">
+            <div class="lesson-meta">
+              <span class="badge-num">Bài 01</span>
+              <span class="badge-cpu">💻 Không cần GPU</span>
+              <code>lesson01_python_basics</code>
+            </div>
+            <h3>Python vừa đủ dùng</h3>
+            <p>Chỉ học đúng 5 công cụ Python cốt lõi cần cho AI: biến, chuỗi ký tự, danh sách (list), từ điển (dict) và vòng lặp trên dữ liệu Truyện Kiều.</p>
+          </div>
+          <div class="lesson-actions">
+            <a class="btn-action btn-slide" href="slides/lesson01.html">📊 Xem Slide bài giảng</a>
+            <button type="button" class="btn-action btn-colab" data-dl-nb="lesson01_python_basics.ipynb">⬇️ Tải Colab Notebook (.ipynb)</button>
+            <a class="btn-action btn-quiz" href="exercises/lesson01_quiz.html">📝 Làm Bài tập Quiz</a>
+          </div>
+        </div>
+
+        <!-- Bài 02 -->
+        <div class="lesson-card">
+          <div class="lesson-info">
+            <div class="lesson-meta">
+              <span class="badge-num">Bài 02</span>
+              <span class="badge-cpu">💻 Không cần GPU</span>
+              <code>lesson02_text_to_numbers</code>
+            </div>
+            <h3>Biến chữ thành số (Tokenization)</h3>
+            <p>Máy tính không biết đọc chữ! Tự tay xây cuốn từ điển đánh số ~126 ký tự trong Truyện Kiều với hai hàm <code>encode</code> và <code>decode</code>.</p>
+          </div>
+          <div class="lesson-actions">
+            <a class="btn-action btn-slide" href="slides/lesson02.html">📊 Xem Slide bài giảng</a>
+            <button type="button" class="btn-action btn-colab" data-dl-nb="lesson02_text_to_numbers.ipynb">⬇️ Tải Colab Notebook (.ipynb)</button>
+            <a class="btn-action btn-quiz" href="exercises/lesson02_quiz.html">📝 Làm Bài tập Quiz</a>
+          </div>
+        </div>
+
+        <!-- Bài 03 -->
+        <div class="lesson-card">
+          <div class="lesson-info">
+            <div class="lesson-meta">
+              <span class="badge-num">Bài 03</span>
+              <span class="badge-cpu">💻 Không cần GPU</span>
+              <code>lesson03_bigram_counting</code>
+            </div>
+            <h3>Mô hình đoán chữ đơn giản nhất: Bigram</h3>
+            <p>Đếm tần suất cặp chữ liền kề trong Truyện Kiều, vẽ bản đồ nhiệt xác suất và cho máy “sáng tác” những dòng thơ đầu tiên.</p>
+          </div>
+          <div class="lesson-actions">
+            <a class="btn-action btn-slide" href="slides/lesson03.html">📊 Xem Slide bài giảng</a>
+            <button type="button" class="btn-action btn-colab" data-dl-nb="lesson03_bigram_counting.ipynb">⬇️ Tải Colab Notebook (.ipynb)</button>
+            <a class="btn-action btn-quiz" href="exercises/lesson03_quiz.html">📝 Làm Bài tập Quiz</a>
+          </div>
+        </div>
+
+        <!-- Bài 04 -->
+        <div class="lesson-card">
+          <div class="lesson-info">
+            <div class="lesson-meta">
+              <span class="badge-num">Bài 04</span>
+              <span class="badge-cpu">💻 Không cần GPU (có thì tốt)</span>
+              <code>lesson04_how_machines_learn</code>
+            </div>
+            <h3>Máy học như thế nào? (Loss &amp; Gradient Descent)</h3>
+            <p>Hiểu 3 khái niệm trụ cột của AI: Tham số (núm vặn), Loss (điểm phạt) và Gradient Descent (dò dốc xuống núi trong sương mù).</p>
+          </div>
+          <div class="lesson-actions">
+            <a class="btn-action btn-slide" href="slides/lesson04.html">📊 Xem Slide bài giảng</a>
+            <button type="button" class="btn-action btn-colab" data-dl-nb="lesson04_how_machines_learn.ipynb">⬇️ Tải Colab Notebook (.ipynb)</button>
+            <a class="btn-action btn-quiz" href="exercises/lesson04_quiz.html">📝 Làm Bài tập Quiz</a>
+          </div>
+        </div>
+
+        <!-- Bài 05 -->
+        <div class="lesson-card">
+          <div class="lesson-info">
+            <div class="lesson-meta">
+              <span class="badge-num">Bài 05</span>
+              <span class="badge-gpu">⚡ Khuyên bật GPU T4</span>
+              <code>lesson05_embeddings_context</code>
+            </div>
+            <h3>Embedding &amp; Ngữ cảnh</h3>
+            <p>Cấp “tọa độ trên bản đồ ý nghĩa” (Embedding) cho từng ký tự và mở rộng cửa sổ ngữ cảnh (<code>block_size</code>) để nhìn nhiều chữ cùng lúc.</p>
+          </div>
+          <div class="lesson-actions">
+            <a class="btn-action btn-slide" href="slides/lesson05.html">📊 Xem Slide bài giảng</a>
+            <button type="button" class="btn-action btn-colab" data-dl-nb="lesson05_embeddings_context.ipynb">⬇️ Tải Colab Notebook (.ipynb)</button>
+            <a class="btn-action btn-quiz" href="exercises/lesson05_quiz.html">📝 Làm Bài tập Quiz</a>
+          </div>
+        </div>
+
+        <!-- Bài 06 -->
+        <div class="lesson-card">
+          <div class="lesson-info">
+            <div class="lesson-meta">
+              <span class="badge-num">Bài 06</span>
+              <span class="badge-gpu">⚡ Khuyên bật GPU T4</span>
+              <code>lesson06_attention</code>
+            </div>
+            <h3>Attention – Trái tim của Transformer</h3>
+            <p>Giải mã cơ chế Query – Key – Value qua ẩn dụ thư viện, mặt nạ che tương lai (Causal Mask) và đội thám tử Multi-Head Attention.</p>
+          </div>
+          <div class="lesson-actions">
+            <a class="btn-action btn-slide" href="slides/lesson06.html">📊 Xem Slide bài giảng</a>
+            <button type="button" class="btn-action btn-colab" data-dl-nb="lesson06_attention.ipynb">⬇️ Tải Colab Notebook (.ipynb)</button>
+            <a class="btn-action btn-quiz" href="exercises/lesson06_quiz.html">📝 Làm Bài tập Quiz</a>
+          </div>
+        </div>
+
+        <!-- Bài 07 -->
+        <div class="lesson-card">
+          <div class="lesson-info">
+            <div class="lesson-meta">
+              <span class="badge-num">Bài 07</span>
+              <span class="badge-gpu">🔥 Bắt buộc bật GPU T4</span>
+              <code>lesson07_build_gpt_mini</code>
+            </div>
+            <h3>Lắp ráp &amp; Train GPT mini</h3>
+            <p>Lắp ghép Transformer Block, đường cao tốc tắt Residual và huấn luyện mô hình GPT mini (~1,8 triệu tham số) làm thơ lục bát Truyện Kiều!</p>
+          </div>
+          <div class="lesson-actions">
+            <a class="btn-action btn-slide" href="slides/lesson07.html">📊 Xem Slide bài giảng</a>
+            <button type="button" class="btn-action btn-colab" data-dl-nb="lesson07_build_gpt_mini.ipynb">⬇️ Tải Colab Notebook (.ipynb)</button>
+            <a class="btn-action btn-quiz" href="exercises/lesson07_quiz.html">📝 Làm Bài tập Quiz</a>
+          </div>
+        </div>
+
+        <!-- Bài 08 -->
+        <div class="lesson-card">
+          <div class="lesson-info">
+            <div class="lesson-meta">
+              <span class="badge-num">Bài 08</span>
+              <span class="badge-gpu">⚡ Khuyên bật GPU T4</span>
+              <code>lesson08_from_gpt_to_chatgpt</code>
+            </div>
+            <h3>Từ GPT mini đến ChatGPT</h3>
+            <p>Điều chỉnh độ sáng tạo bằng Temperature &amp; Top-k; hiểu trọn vẹn 3 giai đoạn Pre-training → SFT → RLHF và hiện tượng AI bịa chuyện (Hallucination).</p>
+          </div>
+          <div class="lesson-actions">
+            <a class="btn-action btn-slide" href="slides/lesson08.html">📊 Xem Slide bài giảng</a>
+            <button type="button" class="btn-action btn-colab" data-dl-nb="lesson08_from_gpt_to_chatgpt.ipynb">⬇️ Tải Colab Notebook (.ipynb)</button>
+            <a class="btn-action btn-quiz" href="exercises/lesson08_quiz.html">📝 Làm Bài tập Quiz</a>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Từ điển ẩn dụ -->
+    <section class="block">
+      <h2 class="section-title">💡 Từ điển Ẩn dụ nhanh cho người Non-IT</h2>
+      <p class="section-sub">Quên thuật ngữ tiếng Anh? Chỉ cần nhớ hình ảnh đời thường tương ứng dưới đây:</p>
+      <div class="metaphor-grid">
+        <div class="metaphor-item"><strong>Token / Tokenization</strong><span>Cắt câu thành từng mảnh LEGO, mỗi mảnh mang một số hiệu.</span></div>
+        <div class="metaphor-item"><strong>Parameters (Tham số)</strong><span>Hàng triệu núm vặn trên bàn điều chỉnh âm thanh.</span></div>
+        <div class="metaphor-item"><strong>Loss (Hàm mất mát)</strong><span>Điểm phạt – đoán sai càng nhiều, điểm phạt càng cao.</span></div>
+        <div class="metaphor-item"><strong>Gradient Descent</strong><span>Xuống núi trong sương mù: dò dốc dưới chân rồi bước nhỏ.</span></div>
+        <div class="metaphor-item"><strong>Embedding</strong><span>Tọa độ của chữ trên bản đồ ý nghĩa nhiều chiều.</span></div>
+        <div class="metaphor-item"><strong>Attention (Q, K, V)</strong><span>Tìm sách trong thư viện: Câu hỏi (Q), Nhãn gáy sách (K), Nội dung (V).</span></div>
+        <div class="metaphor-item"><strong>Multi-Head Attention</strong><span>Đội ngũ nhiều thám tử, mỗi người để ý một manh mối khác nhau.</span></div>
+        <div class="metaphor-item"><strong>Temperature</strong><span>Độ liều lĩnh / bay bổng khi mô hình chọn chữ tiếp theo.</span></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p><b>Tự tay train GPT mini – Hiểu ChatGPT từ con số 0</b> • Khóa học mở bằng Tiếng Việt cho mọi người</p>
+  </footer>
+
+  <script src="slides/assets/course_bundle.js"></script>
+  <script>
+    // Xử lý nút tải trực tiếp file .ipynb về thư mục Downloads của máy (hoạt động ngay cả khi mở file://)
+    document.querySelectorAll('[data-dl-nb]').forEach(function(btn) {
+      btn.style.cursor = 'pointer';
+      btn.addEventListener('click', function() {
+        var name = btn.getAttribute('data-dl-nb');
+        var bundle = window.COURSE_BUNDLE && window.COURSE_BUNDLE.notebooks;
+        if (bundle && bundle[name]) {
+          var blob = new Blob([bundle[name]], { type: 'application/x-ipynb+json;charset=utf-8' });
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = name;
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(function() { URL.revokeObjectURL(a.href); a.remove(); }, 300);
+        } else {
+          window.location.href = 'notebooks/' + name;
+        }
+      });
+    });
+  </script>
+</body>
+</html>

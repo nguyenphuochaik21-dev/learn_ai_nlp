@@ -1,0 +1,350 @@
+%% meta {"gpu": false, "title": "Bài 04 – Máy học như thế nào? (Loss & Gradient Descent)"}
+%% md
+# ⛰️ Bài 04 – Máy học như thế nào? (Loss & Gradient Descent)
+
+Chào mừng bạn đến với Bài 04 – **bước ngoặt quan trọng nhất** của cả khóa học!
+Ở Bài 03, ta xây mô hình Bigram bằng cách **đếm trực tiếp** các cặp chữ. Nhưng với GPT hay ChatGPT (nơi mô hình phải nhìn lại hàng nghìn chữ phía trước), ta không thể lập bảng đếm được nữa.
+
+Thay vào đó, ta tạo ra một mô hình có các **tham số (parameters)** ban đầu hoàn toàn ngẫu nhiên (đoán mò!), rồi dạy máy **tự sửa sai qua hàng nghìn lượt luyện tập**. Hôm nay bạn sẽ tận mắt nhìn thấy quá trình "máy tự học" đó diễn ra như thế nào!
+
+## 🎯 Mục tiêu bài học
+- Hiểu **Loss (điểm phạt)** là gì: thước đo xem máy đang đoán tệ đến mức nào.
+- Hiểu **Tham số (Parameters)**, **Gradient Descent (xuống núi trong sương mù)** và **Learning rate (độ dài bước chân)**.
+- Xây dựng mô hình Bigram bằng **mạng nơ-ron (`nn.Embedding`)** và tự tay chạy vòng lặp huấn luyện (**Training loop**).
+- Chứng kiến khoảnh khắc kỳ diệu: máy bắt đầu từ tiếng "ngoại hành tinh", sau vài nghìn bước tự học đã viết ra chữ giống hệt bảng đếm ở Bài 03!
+
+⏱ **Thời gian:** ~40 phút
+%% md
+## 🧭 Cách dùng notebook
+- Bấm **▶** bên trái mỗi ô code (hoặc nhấn **Shift + Enter**) theo đúng thứ tự từ trên xuống dưới.
+- Bài này chạy rất nhanh trên cả CPU lẫn GPU (chỉ mất vài giây cho mỗi ô code).
+%% md
+---
+# Phần 1. Tải dữ liệu & Khởi tạo Tokenizer 📜
+
+Như thường lệ, ta bắt đầu bằng việc tải Truyện Kiều và chuẩn bị dữ liệu `train_data`, `val_data`:
+%% code
+# 📥 Tải Truyện Kiều về máy Colab (chỉ mất vài giây)
+import urllib.request, re, unicodedata, os
+
+URLS = [
+    "https://raw.githubusercontent.com/tiepvupsu/ebookMLCB/master/Chapters/01_Overview/11_featureengineering/TruyenKieu.txt",
+    "https://raw.githubusercontent.com/duyet/truyenkieu-word2vec/master/truyen_kieu_data.txt",
+]
+
+def load_truyen_kieu():
+    if os.path.exists("truyen_kieu.txt"):              # nếu bạn đã tự tải file lên Colab
+        raw = open("truyen_kieu.txt", encoding="utf-8").read()
+    else:
+        raw = None
+        for url in URLS:
+            try:
+                raw = urllib.request.urlopen(url, timeout=20).read().decode("utf-8")
+                break
+            except Exception as e:
+                print("⚠️ Không tải được từ", url, "→ thử nguồn khác...")
+        if raw is None:
+            raise RuntimeError("Không tải được dữ liệu. Hãy tải file data/truyen_kieu.txt của khóa học lên Colab (biểu tượng 📁 bên trái).")
+    raw = unicodedata.normalize("NFC", raw.replace("\ufeff", ""))
+    lines = [re.sub(r"^\d+\.\.\s*", "", l).strip() for l in raw.splitlines()]
+    return "\n".join(l for l in lines if l) + "\n"
+
+text = load_truyen_kieu()
+print(f"✅ Đã tải {len(text):,} ký tự, {text.count(chr(10)):,} câu thơ")
+print(text[:200])
+%% md
+### 👀 Bạn vừa thấy gì?
+- Dữ liệu Truyện Kiều đã sẵn sàng. Tiếp theo ta tạo bộ từ điển `stoi`, `itos` và chia tập `train_data` / `val_data`:
+%% code
+import torch
+import torch.nn as nn
+from torch.nn import functional as F
+
+torch.manual_seed(1337)
+
+chars = sorted(set(text))
+vocab_size = len(chars)
+stoi = {ch: i for i, ch in enumerate(chars)}   # chữ -> số
+itos = {i: ch for i, ch in enumerate(chars)}   # số -> chữ
+encode = lambda s: [stoi[c] for c in s]
+decode = lambda ids: "".join(itos[i] for i in ids)
+
+data = torch.tensor(encode(text), dtype=torch.long)
+n = int(0.9 * len(data))
+train_data, val_data = data[:n], data[n:]
+print(f"✅ Vocab size: {vocab_size} ký tự | Train: {len(train_data):,} | Val: {len(val_data):,}")
+%% md
+### 👀 Bạn vừa thấy gì?
+- Bên cạnh `torch`, ta vừa nạp thêm `torch.nn` (viết tắt của *Neural Network* – hộp công cụ lắp ráp mạng nơ-ron) và `F` (chứa các hàm toán học tiện lợi như hàm tính điểm phạt).
+%% md
+---
+# Phần 2. Loss (Điểm phạt) – Làm sao biết máy đoán tốt hay tệ? 🎯
+
+Muốn dạy máy học, trước hết ta phải có **thước đo điểm số** rõ ràng: khi máy đưa ra dự đoán cho chữ tiếp theo, dự đoán đó tốt hay tệ?
+Trong AI, thước đo này gọi là **Loss (hàm mất mát / điểm phạt)**.
+
+> 💡 **Ẩn dụ:** **Loss** chính là **điểm phạt trong trò bắn cung**:
+> - Nếu máy trao **xác suất cao (gần 100%)** cho đúng chữ thật sự xuất hiện trong Truyện Kiều → bắn trúng hồng tâm → **điểm phạt (Loss) tiến về 0**.
+> - Nếu máy trao **xác suất cực thấp (gần 0%)** cho chữ đúng (tức là máy rất bất ngờ khi thấy chữ đó) → bắn trượt xa → **điểm phạt (Loss) rất cao**!
+
+Hãy chạy ô dưới để cảm nhận con số Loss thay đổi theo xác suất mà máy dành cho đáp án đúng:
+%% code
+import math
+
+# Giả sử chữ đúng tiếp theo là 'r' (sau chữ 'T')
+for xac_suat_doan_dung in [0.99, 0.50, 0.10, 0.01, 1.0 / vocab_size]:
+    # Điểm phạt chuẩn trong NLP: -log(xác suất dành cho đáp án đúng)
+    diem_phat = -math.log(xac_suat_doan_dung)
+    print(f"Máy tin đáp án đúng {xac_suat_doan_dung*100:5.2f}%  -->  Điểm phạt (Loss) = {diem_phat:.3f}")
+%% md
+### 👀 Bạn vừa thấy gì?
+- Khi máy tự tin 99% vào đáp án đúng → Điểm phạt chỉ là **`0.010`** (gần như bằng 0).
+- Khi máy **đoán mò hoàn toàn ngẫu nhiên** giữa `vocab_size` (~126) ký tự (xác suất mỗi ký tự là `1 / 126 ≈ 0.79%`) → Điểm phạt là khoảng **`4.84`**.
+- Ghi nhớ con số **`~4.84`** này! Một mô hình mới khởi tạo (chưa học gì) sẽ có Loss quanh mức `4.8` – `5.0`. Mục tiêu của việc huấn luyện (training) là **kéo điểm phạt Loss xuống càng thấp càng tốt**!
+
+> 🔍 **Dành cho bạn tò mò:** Công thức `-log(p)` trên có tên khoa học là **Negative Log-Likelihood** hay **Cross-Entropy Loss**. PyTorch đã đóng gói sẵn cả bước đổi điểm thô (**logits**) sang xác suất (**softmax**) và tính `-log(p)` vào một hàm duy nhất: `F.cross_entropy(logits, targets)`.
+%% md
+---
+# Phần 3. Gradient Descent – Xuống núi trong sương mù 🌫️⛰️
+
+Giờ ta đã biết cách chấm **điểm phạt (Loss)**. Nhưng mô hình máy học gồm những gì và làm sao nó tự giảm điểm phạt được?
+
+Hãy hình dung 4 khái niệm cốt lõi sau qua hệ thống ẩn dụ:
+
+| Khái niệm | Ẩn dụ đời thường | Ý nghĩa trong mô hình |
+|---|---|---|
+| **Tham số (Parameters)** | 🎛️ **Hàng nghìn núm vặn** trên bàn điều chỉnh âm thanh | Các con số bên trong mạng nơ-ron. Vặn núm khác đi → dự đoán của máy thay đổi. |
+| **Loss (Điểm phạt)** | ⛰️ **Độ cao của ngọn núi** nơi bạn đang đứng | Độ cao càng lớn = đoán càng sai. Đáy thung lũng (thấp nhất) = đoán chuẩn nhất. |
+| **Gradient Descent** | 🥾 **Xuống núi trong sương mù dày đặc** | Bạn không nhìn thấy đáy thung lũng, nhưng có thể **lấy chân dò xem mặt đất dưới chân nghiêng về hướng nào** (đó là *Gradient* – độ dốc), rồi bước 1 bước nhỏ xuống dốc! |
+| **Learning rate** | 📏 **Độ dài bước chân** khi xuống núi | Bước quá nhỏ → đi cả ngày chưa tới chân núi. Bước quá dài → bước hụt văng sang sườn núi bên kia! |
+| **Iteration / Epoch** | 🔄 **Một lượt luyện tập** | Đoán thử → Chấm điểm phạt → Dò hướng dốc → Vặn núm một chút. |
+
+Hãy xem minh họa trực quan việc **"dò dốc xuống núi"** bằng một bài toán tí hon: tìm con số `w` sao cho điểm phạt `loss = (w - 3)²` nhỏ nhất!
+%% code
+import matplotlib.pyplot as plt
+
+# Giả sử đáy thung lũng ở w = 3.0, nhưng máy bắt đầu mò mẫm ở w = -2.0
+w = torch.tensor([-2.0], requires_grad=True)  # requires_grad=True bảo PyTorch theo dõi độ dốc
+learning_rate = 0.2                           # độ dài bước chân
+lich_su_w, lich_su_loss = [], []
+
+for buoc in range(12):
+    loss = (w - 3.0) ** 2          # 1. Tính điểm phạt (độ cao hiện tại)
+    lich_su_w.append(w.item())
+    lich_su_loss.append(loss.item())
+    
+    w.grad = None                  # 2. Xóa thông tin độ dốc cũ
+    loss.backward()                # 3. Tự động dò độ dốc dưới chân (tính gradient)
+    w.data -= learning_rate * w.grad  # 4. Bước 1 bước ngược chiều dốc để đi xuống!
+
+print(f"Sau 12 bước: w tiến tới {w.item():.3f} (đích là 3.0), Loss giảm còn {loss.item():.5f}")
+%% md
+### 👀 Bạn vừa thấy gì?
+- Ban đầu núm vặn `w = -2.0` (rất xa đích `3.0`).
+- Ở mỗi bước, lệnh thần kỳ **`loss.backward()`** của PyTorch tự động cảm nhận mặt đất đang dốc về bên nào, và dòng `w.data -= learning_rate * w.grad` nhích `w` về phía đáy thung lũng.
+- Sau 12 bước, `w` đã tiến sát tới `2.931` và điểm phạt giảm về gần `0`! Hãy vẽ hình ngọn núi để nhìn tận mắt từng bước chân của máy:
+%% code
+# Vẽ sườn núi hình chữ U và các bước chân của máy
+truc_w = torch.linspace(-2.5, 4.5, 100)
+suon_nui = (truc_w - 3.0) ** 2
+
+plt.figure(figsize=(7, 3.8))
+plt.plot(truc_w, suon_nui, label="Sườn núi Loss = (w - 3)²", color="#6366f1")
+plt.scatter(lich_su_w, lich_su_loss, color="#ef4444", zorder=5, label="Các bước chân của máy")
+plt.plot(lich_su_w, lich_su_loss, "--", color="#ef4444", alpha=0.6)
+plt.title("Minh họa Gradient Descent: Từng bước dò dốc xuống đáy thung lũng")
+plt.xlabel("Giá trị núm vặn (w)")
+plt.ylabel("Điểm phạt (Loss)")
+plt.legend()
+plt.show()
+%% md
+### 👀 Bạn vừa thấy gì?
+- Các chấm đỏ chính là từng bước chân của máy: ở nơi dốc đứng (trái), máy bước dài; càng gần đáy thung lũng (`w = 3`), mặt đất thoải dần nên bước chân tự động ngắn lại và dừng đúng ở đáy!
+- **Toàn bộ bí quyết học của ChatGPT** chỉ là làm y hệt việc này, nhưng thay vì 1 núm vặn `w`, nó vặn **hàng tỷ núm vặn cùng lúc**!
+%% md
+---
+# Phần 4. Xây dựng Bigram bằng Mạng Nơ-ron (`nn.Embedding`) 🧠
+
+Ở Bài 03, ta tự đếm bảng `N` kích thước `vocab_size × vocab_size`.
+Bây giờ, ta **không đếm nữa**! Ta tạo một bảng số `nn.Embedding(vocab_size, vocab_size)` gồm `vocab_size × vocab_size` **núm vặn (tham số)** được khởi tạo **hoàn toàn ngẫu nhiên**.
+
+Khi nhìn thấy ký tự `idx`, mô hình lấy hàng thứ `idx` trong bảng ra làm **điểm dự đoán thô (`logits`)** cho ký tự tiếp theo, rồi dùng `F.cross_entropy` chấm điểm phạt!
+%% code
+class BigramNeuralModel(nn.Module):
+    def __init__(self, vocab_size):
+        super().__init__()
+        # Bảng gồm vocab_size x vocab_size núm vặn, ban đầu là số ngẫu nhiên
+        self.token_embedding_table = nn.Embedding(vocab_size, vocab_size)
+
+    def forward(self, idx, targets=None):
+        # idx có kích thước (B, T) -> tra bảng lấy điểm dự đoán logits (B, T, vocab_size)
+        logits = self.token_embedding_table(idx)
+        loss = None
+        if targets is not None:
+            B, T, C = logits.shape
+            loss = F.cross_entropy(logits.view(B * T, C), targets.view(B * T))
+        return logits, loss
+
+    def generate(self, idx, max_new_tokens):
+        for _ in range(max_new_tokens):
+            logits, _ = self(idx)
+            probs = F.softmax(logits[:, -1, :], dim=-1)  # đổi điểm của chữ cuối thành xác suất
+            idx_next = torch.multinomial(probs, num_samples=1)
+            idx = torch.cat((idx, idx_next), dim=1)     # nối chữ vừa đoán vào đuôi
+        return idx
+
+model = BigramNeuralModel(vocab_size)
+so_tham_so = sum(p.numel() for p in model.parameters())
+print(f"✅ Đã tạo mô hình với {so_tham_so:,} tham số (núm vặn) ngẫu nhiên!")
+%% md
+### 👀 Bạn vừa thấy gì?
+- Ta vừa viết một lớp mạng nơ-ron chuẩn PyTorch (`nn.Module`) có hai hàm chuẩn sẽ dùng đến tận Bài 08:
+  - `forward(idx, targets)`: đưa dữ liệu vào, trả ra điểm dự đoán `logits` và điểm phạt `loss`.
+  - `generate(idx, max_new_tokens)`: cho máy tự nối chữ mới.
+- Mô hình có `vocab_size × vocab_size` (~15.876) núm vặn hoàn toàn ngẫu nhiên.
+
+Hãy kiểm tra xem **khi chưa học gì cả**, điểm phạt Loss là bao nhiêu và mô hình "làm thơ" ra thứ tiếng gì nhé:
+%% code
+# Lấy thử 1 cụm nhỏ dữ liệu để chấm điểm khi chưa học
+x_thu = train_data[:8].unsqueeze(0)     # kích thước (1, 8)
+y_thu = train_data[1:9].unsqueeze(0)    # kích thước (1, 8)
+_, loss_ban_dau = model(x_thu, y_thu)
+
+print(f"📉 Điểm phạt (Loss) khi chưa học gì: {loss_ban_dau.item():.3f}")
+print("👽 Văn bản sinh ra khi chưa học (đoán mò ngẫu nhiên):")
+bat_dau = torch.tensor([[stoi["T"]]], dtype=torch.long)
+print(decode(model.generate(bat_dau, max_new_tokens=100)[0].tolist()))
+%% md
+### 👀 Bạn vừa thấy gì?
+- Điểm phạt ban đầu khoảng **`4.9` – `5.4`** (rất cao, đúng như khi đoán mò ngẫu nhiên!).
+- Văn bản sinh ra là một mớ ký tự hỗn độn kiểu *"Tựổ!ưừợ..."* như tiếng người ngoài hành tinh, vì các núm vặn chưa hề biết chữ nào nên đi sau chữ nào!
+%% md
+---
+# Phần 5. Huấn luyện mô hình (Training Loop) 🏋️‍♂️
+
+Bây giờ, ta cho máy luyện tập **3.000 lượt (iterations)**.
+Ở mỗi lượt, thay vì bắt máy đọc hết cả cuốn Truyện Kiều (lâu), ta bốc ngẫu nhiên một nắm gồm `batch_size = 32` đoạn thơ ngắn (`block_size = 8` ký tự) để máy đoán thử, chấm điểm phạt và vặn núm!
+%% code
+batch_size = 32  # mỗi lượt lấy 32 đoạn nhỏ cùng lúc
+block_size = 8   # mỗi đoạn dài 8 ký tự
+
+def get_batch(split):
+    d = train_data if split == "train" else val_data
+    ix = torch.randint(len(d) - block_size, (batch_size,))
+    x = torch.stack([d[i : i + block_size] for i in ix])
+    y = torch.stack([d[i + 1 : i + block_size + 1] for i in ix])
+    return x, y
+
+# Dùng bộ tối ưu AdamW – "người dẫn đường xuống núi" thông minh nhất hiện nay
+optimizer = torch.optim.AdamW(model.parameters(), lr=1e-1)
+lich_su_loss_train = []
+
+for step in range(3000):
+    xb, yb = get_batch("train")          # 1. Lấy 1 lô bài tập ngẫu nhiên
+    logits, loss = model(xb, yb)         # 2. Máy đoán thử và nhận điểm phạt (Loss)
+    optimizer.zero_grad(set_to_none=True)# 3. Xóa độ dốc cũ
+    loss.backward()                      # 4. Dò hướng dốc (tính Gradient)
+    optimizer.step()                     # 5. Vặn tất cả 15.876 núm một bước nhỏ!
+    
+    if step % 500 == 0 or step == 2999:
+        lich_su_loss_train.append((step, loss.item()))
+        print(f"Lượt {step:4d}/3000  |  Điểm phạt (Loss): {loss.item():.4f}")
+%% md
+### 👀 Bạn vừa thấy gì?
+- Hãy nhìn cột **Điểm phạt (Loss)**: từ gần **`5.3`** ở lượt 0, nó giảm vùn vụt xuống **`~2.5`** sau 3.000 lượt luyện tập!
+- 5 dòng code bên trong vòng lặp `for step in range(3000):` chính là **trái tim của mọi quá trình huấn luyện AI** (từ mô hình tí hon này cho đến siêu máy tính huấn luyện GPT-4 trong nhiều tháng).
+
+Hãy kiểm tra xem sau 3.000 lượt tự vặn núm, "người ngoài hành tinh" lúc nãy giờ đã biết viết tiếng Việt chưa!
+%% code
+torch.manual_seed(1337)
+bat_dau = torch.tensor([[stoi["T"]]], dtype=torch.long)
+van_ban_da_hoc = decode(model.generate(bat_dau, max_new_tokens=200)[0].tolist())
+
+print("🎉 Văn bản sinh ra SAU KHI MÁY TỰ HỌC 3.000 LƯỢT:")
+print("-" * 55)
+print(van_ban_da_hoc)
+%% md
+### 👀 Bạn vừa thấy gì?
+- Không còn những chuỗi ký tự hỗn độn nữa! Máy đã tự học được cách ghép nguyên âm, phụ âm, đặt dấu cách và ngắt dòng thơ y hệt như bảng đếm thủ công ở Bài 03!
+- Điều kỳ diệu là: **ta không hề dạy máy một quy tắc ghép vần nào, cũng không hề lập bảng đếm** – máy chỉ nhìn điểm phạt Loss và tự vặn 15.876 núm số cho đến khi nói giống Truyện Kiều!
+%% md
+---
+## 🧪 Thử nghiệm: Chuyện gì xảy ra nếu Learning Rate quá nhỏ hoặc quá lớn?
+
+Hãy thử chỉnh **Learning rate (độ dài bước chân)** và **số lượt học (`so_luot_hoc`)** ở thanh trượt bên phải, rồi bấm ▶ để xem đường cong Loss thay đổi như thế nào!
+%% code
+toc_do_hoc = 0.1   # @param [0.001, 0.01, 0.1, 1.0, 5.0] {type:"raw"}
+so_luot_hoc = 1000 # @param {type:"slider", min:200, max:2000, step:200}
+
+torch.manual_seed(1337)
+mo_hinh_thu = BigramNeuralModel(vocab_size)
+opt_thu = torch.optim.AdamW(mo_hinh_thu.parameters(), lr=toc_do_hoc)
+cac_diem_loss = []
+
+for s in range(so_luot_hoc):
+    xb, yb = get_batch("train")
+    _, l = mo_hinh_thu(xb, yb)
+    opt_thu.zero_grad(set_to_none=True)
+    l.backward()
+    opt_thu.step()
+    if s % 20 == 0:
+        cac_diem_loss.append(l.item())
+
+plt.figure(figsize=(7, 3.2))
+plt.plot(range(0, so_luot_hoc, 20), cac_diem_loss, color="#10b981")
+plt.title(f"Đường cong giảm Loss (learning_rate = {toc_do_hoc})")
+plt.xlabel("Số lượt luyện tập (Iterations)")
+plt.ylabel("Điểm phạt (Loss)")
+plt.grid(alpha=0.3)
+plt.show()
+print(f"Loss cuối cùng: {cac_diem_loss[-1]:.3f} | Mẫu chữ sinh ra:")
+print(decode(mo_hinh_thu.generate(torch.tensor([[stoi["T"]]]), 80)[0].tolist()))
+%% md
+### 👀 Bạn vừa thấy gì?
+- Khi `toc_do_hoc = 0.001` (bước chân quá rón rén): sau 1.000 lượt, Loss vẫn còn cao (~4.0), máy chưa kịp học xong.
+- Khi `toc_do_hoc = 0.1`: đường Loss trượt xuống mượt mà và dừng ở vùng thấp (~2.5).
+- Khi `toc_do_hoc = 5.0` (bước chân quá dài): đường Loss giật lên giật xuống rất mạnh vì máy bước hụt qua lại hai bên sườn núi!
+%% md
+---
+# 🛠 Dự án nhỏ: "Kiểm chứng: Bảng núm vặn tự học có giống Bảng đếm Bài 03?"
+
+Ở Bài 03, ta biết sau chữ `'q'` gần như chắc chắn là chữ `'u'`, và sau chữ `'t'` thường là `'h'` hoặc `'r'`.
+Liệu bảng núm vặn của `model` (vốn bắt đầu từ số ngẫu nhiên) sau 3.000 lượt tự học có rút ra được đúng quy luật đó không? Hãy kiểm tra ngay!
+%% code
+@torch.no_grad()  # báo cho PyTorch biết ta chỉ kiểm tra, không cần tính độ dốc
+def kiem_tra_tri_tue_may(ky_tu="t", top_k=5):
+    idx = torch.tensor([[stoi[ky_tu]]])
+    logits, _ = model(idx)
+    probs = F.softmax(logits[0, 0], dim=-1)  # đổi điểm núm vặn thành xác suất %
+    top_p, top_i = torch.topk(probs, k=top_k)
+    print(f"🧠 Theo mạng nơ-ron tự học, sau ký tự {repr(ky_tu)} nên là:")
+    for p, i in zip(top_p.tolist(), top_i.tolist()):
+        print(f"   --> {repr(itos[i]):6s} : xác suất {p*100:5.1f}%")
+
+kiem_tra_tri_tue_may("t")
+print("-" * 40)
+kiem_tra_tri_tue_may("q")
+%% md
+### 👀 Bạn vừa thấy gì?
+- Thật đáng kinh ngạc! Không cần ai đếm hộ, mạng nơ-ron tự vặn núm và kết luận:
+  - Sau `'t'` có xác suất cao nhất là `'h'`, `'r'`, `'a'`, `'i'`...
+  - Sau `'q'` có xác suất áp đảo là `'u'`!
+- Bảng xác suất mà mạng nơ-ron **tự học bằng Gradient Descent** hội tụ về **chính xác cùng một kết quả** với bảng đếm ở Bài 03!
+
+> 💡 **Tại sao điều này lại quan trọng đến thế?**
+> Vì phương pháp "vặn núm bằng Gradient Descent" này **không bị giới hạn ở 1 ký tự**! Từ Bài 05 đến Bài 07, ta vẫn giữ nguyên 5 dòng code huấn luyện này, chỉ thay ruột của mô hình từ `Bigram` thành **`Transformer (GPT)`** để nó nhìn được cả 128 ký tự phía trước!
+
+> 🏋️ **Bài tập:**
+> 1. Hãy gọi `kiem_tra_tri_tue_may("n", top_k=5)` ở một ô mới hoặc sửa vào ô trên để xem mạng nơ-ron đoán chữ gì đi sau chữ `'n'` nhiều nhất (so sánh với kết quả bạn thấy ở Bài 03).
+> 2. Thử tính điểm phạt trung bình trên tập kiểm tra `val_data` bằng cách gọi `xb, yb = get_batch("val")` rồi `_, val_loss = model(xb, yb)` và in `val_loss.item()`. Xem nó có xấp xỉ `train_loss` (~2.5) không nhé!
+%% md
+---
+## ✅ Tóm tắt
+- **Tham số (Parameters)**: các "núm vặn" bên trong mô hình, ban đầu khởi tạo ngẫu nhiên.
+- **Loss (Điểm phạt – Cross-Entropy)**: đo độ sai lệch của dự đoán. Đoán mò trên 126 ký tự có Loss ≈ `4.84`; mô hình tốt sẽ kéo Loss xuống thấp.
+- **Gradient Descent**: thuật toán "xuống núi trong sương mù" – dùng `loss.backward()` để dò hướng dốc và `optimizer.step()` để vặn núm giảm điểm phạt.
+- **Learning rate**: độ dài mỗi bước chân khi vặn núm.
+- Mạng nơ-ron Bigram tự học từ con số 0 đã tìm ra đúng bảng xác suất giống hệt cách đếm thủ công ở Bài 03!
+
+## ➡️ Bài tiếp theo
+**Bài 05 – Embedding & Ngữ cảnh**: Làm sao để mô hình không chỉ nhìn 1 ký tự cuối cùng, mà nhìn được **cả một cửa sổ ngữ cảnh phía trước** và hiểu được rằng những ký tự/từ tương tự nhau nằm gần nhau trên một **"bản đồ ý nghĩa" (Embedding)**? Hẹn gặp bạn ở Bài 05! 👋
