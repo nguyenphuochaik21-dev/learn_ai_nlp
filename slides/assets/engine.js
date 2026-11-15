@@ -358,7 +358,16 @@
     });
   });
 
-  // Progress bar & subtitle inside deck
+  // Stage container (hỗ trợ xoay ngang 90° mượt mà trên điện thoại ngay cả khi khóa xoay màn hình)
+  var stage = document.createElement("div");
+  stage.id = "eng-stage";
+  if (!isRender && deck.parentNode) {
+    deck.parentNode.insertBefore(stage, deck);
+    stage.appendChild(deck);
+  }
+  var uiRoot = (!isRender && stage.parentNode) ? stage : document.body;
+
+  // Progress bar & subtitle inside stage
   var progWrap = document.createElement("div");
   progWrap.className = "deck-progress";
   var progBar = document.createElement("div");
@@ -367,7 +376,31 @@
 
   var subBox = document.createElement("div");
   subBox.className = "deck-subtitle";
-  document.body.appendChild(subBox);
+  uiRoot.appendChild(subBox);
+
+  // Thanh nút nổi góc trên (chuyên dụng cho Mobile / Màn hình ngang / Ẩn thanh công cụ / Toàn màn hình)
+  var mobileBar = document.createElement("div");
+  mobileBar.className = "eng-mobile-bar";
+  mobileBar.innerHTML =
+    '<button type="button" class="primary-pill" data-act="rotate-pill" title="Chuyển đổi chế độ Màn hình Ngang / Dọc">🔄 Xoay ngang</button>' +
+    '<button type="button" data-act="toggle-tb" title="Ẩn/Hiện thanh điều khiển bên dưới để mở rộng tối đa slide">👁️ Ẩn thanh dưới</button>' +
+    '<button type="button" data-act="fs-pill" title="Bật/Tắt chế độ Toàn màn hình">⛶ Toàn màn hình</button>';
+  uiRoot.appendChild(mobileBar);
+
+  // Hai nút điều hướng nhanh bên mép trái/phải khi xem trên mobile hoặc khi ẩn thanh công cụ
+  var edgePrev = document.createElement("button");
+  edgePrev.type = "button";
+  edgePrev.className = "eng-edge-nav prev";
+  edgePrev.title = "Slide trước";
+  edgePrev.textContent = "‹";
+  uiRoot.appendChild(edgePrev);
+
+  var edgeNext = document.createElement("button");
+  edgeNext.type = "button";
+  edgeNext.className = "eng-edge-nav next";
+  edgeNext.title = "Slide tiếp";
+  edgeNext.textContent = "›";
+  uiRoot.appendChild(edgeNext);
 
   // UI elements outside deck
   var toolbar = document.createElement("div");
@@ -390,12 +423,13 @@
     '<button class="ctl-video on" data-act="cc" title="Bật/tắt phụ đề (CC)">💬 Phụ đề</button>' +
     '<span class="sep"></span>' +
     '<button data-act="deep" title="Xem giải thích chuyên sâu, ví dụ con số & liên hệ ChatGPT thực tế">🔬 Đào sâu</button>' +
-    '<button data-act="notes" title="Bật/tắt ghi chú thuyết minh">📝 Ghi chú</button>';
-  document.body.appendChild(toolbar);
+    '<button data-act="notes" title="Bật/tắt ghi chú thuyết minh">📝 Ghi chú</button>' +
+    '<button data-act="rotate" title="Xoay ngang / dọc màn hình cho điện thoại">🔄 Xoay ngang</button>';
+  uiRoot.appendChild(toolbar);
 
   var notesPanel = document.createElement("div");
   notesPanel.className = "eng-notes";
-  document.body.appendChild(notesPanel);
+  uiRoot.appendChild(notesPanel);
 
   var deepModal = document.createElement("div");
   deepModal.className = "eng-deep-modal";
@@ -404,7 +438,7 @@
       '<h3><span data-role="deep-title">🔬 Đào sâu bản chất</span><button type="button" class="close-deep">✕ Đóng (Esc)</button></h3>' +
       '<div data-role="deep-body"></div>' +
     '</div>';
-  document.body.appendChild(deepModal);
+  uiRoot.appendChild(deepModal);
   deepModal.addEventListener("click", function (e) {
     if (e.target === deepModal || e.target.classList.contains("close-deep")) {
       deepModal.classList.remove("show");
@@ -413,7 +447,7 @@
 
   var toastEl = document.createElement("div");
   toastEl.className = "eng-toast";
-  document.body.appendChild(toastEl);
+  uiRoot.appendChild(toastEl);
 
   var btnPrev = toolbar.querySelector('[data-act="prev"]');
   var btnNext = toolbar.querySelector('[data-act="next"]');
@@ -425,7 +459,12 @@
   var btnCC = toolbar.querySelector('[data-act="cc"]');
   var btnDeep = toolbar.querySelector('[data-act="deep"]');
   var btnNotes = toolbar.querySelector('[data-act="notes"]');
+  var btnRotate = toolbar.querySelector('[data-act="rotate"]');
   var counterEl = toolbar.querySelector('[data-role="counter"]');
+
+  var btnRotatePill = mobileBar.querySelector('[data-act="rotate-pill"]');
+  var btnToggleTb = mobileBar.querySelector('[data-act="toggle-tb"]');
+  var btnFsPill = mobileBar.querySelector('[data-act="fs-pill"]');
 
   var idx = 0;
   var playing = false;
@@ -435,9 +474,17 @@
   var utterQueue = [];
   var utterIdx = 0;
   var speakSessionId = 0;
-  var currentUtterance = null; // giữ tham chiếu toàn cục để Chrome/Edge không thu hồi bộ nhớ làm ngắt câu giữa chừng
+  var currentUtterance = null;
   var voices = [];
   var warnedNoVi = false;
+  var tbMinimized = false;
+
+  // Tự động phát hiện thiết bị di động để bật sẵn chế độ Màn hình ngang (Landscape) tối ưu
+  var isMobileDevice = Math.min(window.innerWidth || 1024, window.innerHeight || 768) <= 600 || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "");
+  var savedOrient = "";
+  try { savedOrient = sessionStorage.getItem("gpt_mobile_orient") || ""; } catch (e) {}
+  var forceLandscape = savedOrient ? (savedOrient === "landscape") : isMobileDevice;
+  var isRotated90 = false;
 
   function showToast(msg, ms) {
     toastEl.textContent = msg;
@@ -448,19 +495,130 @@
     }, ms || 4000);
   }
 
+  function updateOrientationButtons() {
+    var rawW = window.innerWidth;
+    var rawH = window.innerHeight;
+    var inLandscapeView = (rawW >= rawH) || forceLandscape;
+    var lbl = inLandscapeView ? "📱 Xem dọc" : "🔄 Xoay ngang";
+    if (btnRotatePill) {
+      btnRotatePill.textContent = lbl;
+      btnRotatePill.classList.toggle("primary-pill", !inLandscapeView);
+    }
+    if (btnRotate) {
+      btnRotate.textContent = lbl;
+      btnRotate.classList.toggle("on", forceLandscape);
+    }
+  }
+
+  function toggleLandscapeMode() {
+    var rawW = window.innerWidth;
+    var rawH = window.innerHeight;
+    if (rawW >= rawH && screen.orientation && screen.orientation.unlock) {
+      try { screen.orientation.unlock(); } catch (e) {}
+    }
+    forceLandscape = !forceLandscape;
+    try { sessionStorage.setItem("gpt_mobile_orient", forceLandscape ? "landscape" : "portrait"); } catch (e) {}
+    if (forceLandscape && rawW < rawH && screen.orientation && screen.orientation.lock) {
+      // Thử khóa xoay ngang phần cứng nếu đang ở chế độ Fullscreen trên Android
+      try { screen.orientation.lock("landscape").catch(function () {}); } catch (e) {}
+    }
+    layout();
+    showToast(
+      forceLandscape
+        ? "🔄 Đã bật chế độ Màn hình ngang! Hãy cầm ngang điện thoại để xem slide rộng toàn màn hình."
+        : "📱 Đã chuyển về chế độ Màn hình dọc.",
+      3200
+    );
+  }
+
+  function toggleFullscreen() {
+    var docEl = document.documentElement;
+    var isFs = document.fullscreenElement || document.webkitFullscreenElement;
+    if (!isFs) {
+      var req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+      if (req) {
+        try {
+          var p = req.call(docEl);
+          if (p && p.then) {
+            p.then(function () {
+              if (forceLandscape && screen.orientation && screen.orientation.lock) {
+                try { screen.orientation.lock("landscape").catch(function () {}); } catch (e) {}
+              }
+              setTimeout(layout, 120);
+            }).catch(function () {});
+          }
+        } catch (e) {}
+      } else {
+        // Trên iOS Safari không hỗ trợ Fullscreen API cho div: bật xoay ngang + thu gọn thanh dưới để tối đa không gian
+        if (!forceLandscape) forceLandscape = true;
+        tbMinimized = true;
+        document.body.classList.add("tb-minimized");
+        if (btnToggleTb) btnToggleTb.textContent = "👁️ Hiện thanh dưới";
+        layout();
+        showToast("📱 Đã mở rộng tối đa khung Slide cho màn hình điện thoại!", 2800);
+      }
+    } else {
+      var exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (exit) {
+        try { exit.call(document); } catch (e) {}
+      }
+      setTimeout(layout, 120);
+    }
+  }
+
   function layout() {
     if (isRender) return;
-    var vw = window.innerWidth;
-    var vh = window.innerHeight;
-    var padX = 24, padTop = 14, padBot = playing && !document.body.classList.contains("sub-off") ? 108 : 68;
-    var availW = Math.max(320, vw - padX * 2);
-    var availH = Math.max(200, vh - padTop - padBot);
+    var vv = window.visualViewport;
+    var rawW = vv && vv.width ? Math.round(vv.width) : window.innerWidth;
+    var rawH = vv && vv.height ? Math.round(vv.height) : window.innerHeight;
+
+    // Nếu người dùng bật forceLandscape mà điện thoại đang cầm dọc (rawW < rawH),
+    // ta xoay toàn bộ khung #eng-stage 90 độ để biến chiều dài điện thoại thành chiều ngang của slide!
+    isRotated90 = forceLandscape && (rawW < rawH);
+    document.body.classList.toggle("force-landscape", isRotated90);
+
+    var vw = isRotated90 ? rawH : rawW;
+    var vh = isRotated90 ? rawW : rawH;
+
+    if (isRotated90) {
+      stage.style.width = vw + "px";
+      stage.style.height = vh + "px";
+    } else {
+      stage.style.width = "";
+      stage.style.height = "";
+    }
+
+    var isCompactLandscape = vh <= 540;
+    var isCompactPortrait = !isRotated90 && vw <= 640;
+    document.body.classList.toggle("mobile-landscape", isCompactLandscape);
+    document.body.classList.toggle("mobile-portrait", isCompactPortrait);
+
+    var padX = 24, padTop = 14, padBot = 68;
+    var subVisible = playing && !document.body.classList.contains("sub-off");
+
+    if (isCompactLandscape) {
+      padX = 6;
+      padTop = 4;
+      padBot = tbMinimized ? 6 : 44;
+    } else if (isCompactPortrait) {
+      padX = 6;
+      padTop = 44;
+      padBot = tbMinimized ? (subVisible ? 48 : 12) : (subVisible ? 96 : 52);
+    } else {
+      padX = 24;
+      padTop = 14;
+      padBot = tbMinimized ? (subVisible ? 52 : 14) : (subVisible ? 108 : 68);
+    }
+
+    var availW = Math.max(220, vw - padX * 2);
+    var availH = Math.max(150, vh - padTop - padBot);
     var scale = Math.min(availW / W, availH / H);
     var left = Math.round((vw - W * scale) / 2);
     var top = Math.round(padTop + (availH - H * scale) / 2);
     deck.style.transform = "scale(" + scale.toFixed(4) + ")";
     deck.style.left = left + "px";
     deck.style.top = top + "px";
+    updateOrientationButtons();
   }
 
   function getNarration(i) {
@@ -635,6 +793,8 @@
     counterEl.textContent = (idx + 1) + " / " + count;
     btnPrev.disabled = idx === 0;
     btnNext.disabled = idx === count - 1 && !hasHiddenReveal(slides[idx]);
+    if (edgePrev) edgePrev.disabled = btnPrev.disabled;
+    if (edgeNext) edgeNext.disabled = btnNext.disabled;
     progBar.style.width = (((idx + 1) / count) * 100).toFixed(2) + "%";
     updateNotes();
     if (!isRender) {
@@ -1377,9 +1537,11 @@
     layout();
   }
 
-  // Toolbar events
+  // Toolbar & Mobile Quick-Bar events
   btnPrev.addEventListener("click", stepPrev);
   btnNext.addEventListener("click", stepNext);
+  if (edgePrev) edgePrev.addEventListener("click", stepPrev);
+  if (edgeNext) edgeNext.addEventListener("click", stepNext);
   btnPlay.addEventListener("click", startSpeech);
   btnPause.addEventListener("click", togglePause);
   btnStop.addEventListener("click", stopSpeech);
@@ -1405,6 +1567,23 @@
     var open = notesPanel.classList.toggle("show");
     btnNotes.classList.toggle("on", open);
   });
+  if (btnRotate) {
+    btnRotate.addEventListener("click", toggleLandscapeMode);
+  }
+  if (btnRotatePill) {
+    btnRotatePill.addEventListener("click", toggleLandscapeMode);
+  }
+  if (btnToggleTb) {
+    btnToggleTb.addEventListener("click", function () {
+      tbMinimized = !tbMinimized;
+      document.body.classList.toggle("tb-minimized", tbMinimized);
+      btnToggleTb.textContent = tbMinimized ? "👁️ Hiện thanh dưới" : "👁️ Ẩn thanh dưới";
+      layout();
+    });
+  }
+  if (btnFsPill) {
+    btnFsPill.addEventListener("click", toggleFullscreen);
+  }
 
   // Keyboard navigation
   window.addEventListener("keydown", function (e) {
@@ -1432,22 +1611,44 @@
     }
   });
 
-  // Click deck edges or swipe
+  // Vuốt (Swipe) chuyển slide thông minh: hỗ trợ cả màn hình thường lẫn màn hình xoay ngang 90 độ trên điện thoại
   var touchStartX = null;
+  var touchStartY = null;
   deck.addEventListener("touchstart", function (e) {
-    if (e.touches && e.touches.length === 1) touchStartX = e.touches[0].clientX;
+    if (e.touches && e.touches.length === 1) {
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }
   }, { passive: true });
   deck.addEventListener("touchend", function (e) {
     if (touchStartX === null || !e.changedTouches || !e.changedTouches.length) return;
     var dx = e.changedTouches[0].clientX - touchStartX;
+    var dy = e.changedTouches[0].clientY - touchStartY;
     touchStartX = null;
-    if (Math.abs(dx) > 45) {
-      if (dx < 0) stepNext();
-      else stepPrev();
+    touchStartY = null;
+    if (isRotated90) {
+      // Khi khung #eng-stage xoay 90° theo chiều kim đồng hồ: vuốt dọc theo thân máy chính là vuốt ngang trên slide
+      if (Math.abs(dy) > 42 && Math.abs(dy) > Math.abs(dx)) {
+        if (dy < 0) stepNext();
+        else stepPrev();
+      }
+    } else {
+      if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) {
+        if (dx < 0) stepNext();
+        else stepPrev();
+      }
     }
   }, { passive: true });
 
   window.addEventListener("resize", layout);
+  window.addEventListener("orientationchange", function () {
+    setTimeout(layout, 60);
+    setTimeout(layout, 240);
+    setTimeout(layout, 500);
+  });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", layout);
+  }
   window.addEventListener("beforeunload", stopSpeech);
 
   // Initial slide resolution
@@ -1462,6 +1663,12 @@
   deck.classList.add("ready");
   layout();
   goTo(startSlide, isRender);
+
+  if (!isRender && isMobileDevice && forceLandscape && window.innerWidth < window.innerHeight) {
+    setTimeout(function () {
+      showToast("📱 Đã tự động bật Chế độ Màn hình ngang cho điện thoại! Hãy cầm ngang máy (hoặc bấm '📱 Xem dọc' ở góc trên).", 4200);
+    }, 400);
+  }
 
   if (isRender) {
     document.body.dataset.ready = "1";
