@@ -8,8 +8,10 @@ Chào mừng bạn đến với Bài 03! Ở Bài 02, ta đã biến toàn bộ 
 - Hiểu mô hình **Bigram** là gì qua ẩn dụ *"người chỉ nhớ được 1 chữ vừa nghe"*.
 - Tự tay lập **bảng đếm `N`** (kích thước `vocab_size × vocab_size`) đếm mọi cặp ký tự đi liền nhau trong Truyện Kiều.
 - Chuyển bảng đếm thành **bảng xác suất `P`** và trực quan hóa bằng biểu đồ nhiệt (heatmap).
-- Dùng `torch.multinomial` để **sinh văn bản mới** từ bảng xác suất và trải nghiệm tham số **Temperature (độ sáng tạo)**.
-- Thấy rõ giới hạn của Bigram để hiểu vì sao ta cần mạng nơ-ron và GPT ở các bài sau.
+- Dùng `torch.multinomial` để **sinh văn bản mới**, chỉnh **Temperature (độ sáng tạo)** và **chấm điểm phạt Loss** của Bigram.
+- Thấy rõ giới hạn của Bigram (*Lời nguyền số chiều*) để hiểu vì sao ta cần mạng nơ-ron và GPT ở các bài sau.
+
+> 🗺️ **Vị trí trong quy trình tạo GPT mini (Chặng 2/4 – Mô hình Đầu tiên & Điểm mốc So sánh):** Bigram là **mô hình ngôn ngữ đơn giản nhất** để bạn thấy toàn bộ quy trình "học quy luật → tính xác suất → sinh thơ → chấm điểm Loss" và lập cột mốc điểm phạt `Loss ≈ 2.27–2.45` để các mô hình sau vượt qua!
 
 ⏱ **Thời gian:** ~35 phút
 %% md
@@ -117,8 +119,8 @@ xem_top_tiep_theo("t")
 xem_top_tiep_theo("q")
 %% md
 ### 👀 Bạn vừa thấy gì?
-- Sau chữ `'t'`, ký tự theo sau nhiều nhất là `'h'` (tạo thành `"th"` trong *thương, thân, thấy...*) và `'r'` (tạo thành `"tr"` trong *trăm, trời, trong...*).
-- Đặc biệt, sau chữ `'q'`, gần như **100% là chữ `'u'`** (vì trong tiếng Việt, chữ `q` luôn đi kèm chữ `u` như *qua, quê, quân*)! Máy đã tự phát hiện ra quy luật chính tả tiếng Việt chỉ bằng việc đếm!
+- Sau chữ `'t'`, ba ứng viên phổ biến nhất là dấu cách `' '` (khi `'t'` đứng cuối tiếng như *một, biết, tốt*), `'h'` (tạo thành `"th"` trong *thương, thân, thấy...*) và `'r'` (tạo thành `"tr"` trong *trăm, trời, trong...*).
+- Đặc biệt, sau chữ `'q'`, **100% là chữ `'u'`** (vì trong tiếng Việt, chữ `q` luôn đi kèm chữ `u` như *qua, quê, quân*)! Máy đã tự phát hiện ra quy luật chính tả tiếng Việt chỉ bằng việc đếm!
 %% md
 ---
 # Phần 3. Từ Bảng đếm `N` sang Bảng xác suất `P` 🎯
@@ -243,6 +245,33 @@ print(sinh_voi_temperature(ky_tu_bat_dau, so_ky_tu=so_ky_tu_sinh, temperature=te
 %% md
 ### 👀 Bạn vừa thấy gì?
 - Khoảng `temperature` từ `0.7` đến `0.9` thường tạo ra các âm tiết giống tiếng Việt nhất mà không bị lặp nhàm chán. Đây cũng chính là mức mặc định mà ChatGPT thường dùng!
+%% md
+---
+# Phần 6. Chấm điểm Bigram bằng Loss (`-ln(p)`) 📏
+
+Ngoài việc đọc thử thơ bằng mắt, ta cần **một con số điểm phạt (Loss)** để chấm khách quan xem mô hình đoán tốt tới đâu:
+- Nếu chữ thật trong đề thi `val_data` được mô hình cho xác suất `p` cao → điểm phạt `-ln(p)` **nhỏ** (tốt!).
+- Nếu đoán mò ngẫu nhiên giữa `126` chữ (`p = 1/126`) → điểm phạt `-ln(1/126) ≈ 4.84` (rất tệ).
+
+Hãy đo điểm phạt trung bình của bảng xác suất `P` trên tập kiểm tra `val_data` để lấy **cột mốc đầu tiên** cho toàn khóa học!
+%% code
+import math
+
+# Đo Negative Log-Likelihood Loss trên tập kiểm tra val_data
+log_likelihood = 0.0
+so_cap = 0
+for a, b in zip(val_data[:-1].tolist(), val_data[1:].tolist()):
+    prob = P[a, b]                     # xác suất Bigram dành cho chữ đúng b sau chữ a
+    log_likelihood += torch.log(prob).item()
+    so_cap += 1
+
+bigram_nll_loss = -log_likelihood / so_cap
+print(f"🎲 Đoán mò hoàn toàn (1/{vocab_size}): Loss ≈ {math.log(vocab_size):.3f}")
+print(f"📊 Mô hình Bigram đếm bảng       : Loss = {bigram_nll_loss:.3f} (tốt hơn rất nhiều!)")
+%% md
+### 👀 Bạn vừa thấy gì?
+- Chỉ bằng đếm cặp 2 chữ, điểm phạt **Loss đã giảm mạnh từ ~4.84 xuống khoảng ~2.27–2.45**!
+- Ghi nhớ con số mốc này! Sang **Bài 04** (mạng nơ-ron tự học), **Bài 05** (MLP ~2.0), **Bài 06** (Attention ~1.85) và **Bài 07** (`GPTMini` ~1.48), ta sẽ thấy Loss tiếp tục trượt xuống sâu hơn nữa!
 %% md
 ---
 # 🛠 Dự án nhỏ: "So sánh Bigram Ký tự vs Bigram Từ"

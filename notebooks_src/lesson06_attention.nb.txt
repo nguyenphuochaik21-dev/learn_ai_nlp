@@ -2,6 +2,8 @@
 %% md
 # Bài 06 – Attention – Trái tim của Transformer 🔦
 
+> 🗺️ **Vị trí trong quy trình tạo GPT mini (Chặng 3/4 – Lắp ráp Trái tim Attention):** Ở Bài 05, mạng MLP nhìn 8 chữ một cách cứng nhắc theo từng ô vị trí. Hôm nay bạn chế tạo **cơ chế chú ý (`Head` & `MultiHeadAttention`)** kèm `Positional Embedding` và `Causal Mask` — linh kiện cốt lõi giúp GPT biết *"chữ đang đọc nên liên hệ với chữ nào trong quá khứ"*.
+
 Ở bài 05, mô hình MLP nhìn được 8 chữ nhưng lại đối xử cứng nhắc với mọi vị trí. Hôm nay, mình sẽ khám phá **Attention (Cơ chế chú ý)** – phát minh năm 2017 đã khai sinh ra kiến trúc **Transformer** và toàn bộ thế hệ AI như ChatGPT.
 
 ### 🎯 Mục tiêu bài học
@@ -265,7 +267,7 @@ class AttentionLM(nn.Module):
         self.tok_emb = nn.Embedding(vocab_size, n_embd)       # bản đồ ý nghĩa của chữ
         self.pos_emb = nn.Embedding(block_size, n_embd)       # thẻ số thứ tự ghế ngồi (0..block_size-1)
         self.sa_heads = MultiHeadAttention(n_embd, n_head, n_embd // n_head, block_size)
-        self.ffwd = nn.Sequential(nn.Linear(n_embd, 4 * n_embd), nn.ReLU(), nn.Linear(4 * n_embd, n_embd))
+        self.ffwd = nn.Sequential(nn.Linear(n_embd, 4 * n_embd), nn.GELU(), nn.Linear(4 * n_embd, n_embd))
         self.lm_head = nn.Linear(n_embd, vocab_size)          # chấm điểm chọn chữ tiếp theo
 
     def forward(self, idx, targets=None):
@@ -287,7 +289,7 @@ attn_loss = train(attn_model, steps=2500, lr=1e-3, print_every=500)
 
 %% md
 ### 👀 Bạn vừa thấy gì?
-- Chỉ với 1 tầng Attention đơn giản nhìn 32 chữ, điểm phạt `loss val` đã giảm xuống quanh mức **1.85 – 1.95** (tốt hơn hẳn Bigram ~2.5 và MLP ~2.05 ở bài 05!).
+- Chỉ với 1 tầng Attention đơn giản nhìn 32 chữ, điểm phạt `loss val` đã giảm xuống quanh mức **1.85 – 1.95** (tốt hơn hẳn Bigram ~2.27 và MLP ~2.05 ở bài 05!).
 - Đặc biệt: nhờ cơ chế Attention, mô hình có thể mở rộng `block_size` lên 32, 64, 128 chữ mà không bị phình số tham số như MLP.
 
 Giờ là khoảnh khắc thú vị nhất: **mổ xẻ bộ não của thám tử** bằng bản đồ nhiệt (heatmap)!
@@ -296,7 +298,7 @@ Giờ là khoảnh khắc thú vị nhất: **mổ xẻ bộ não của thám t�
 # 🔥 Vẽ bản đồ nhiệt (Heatmap) Attention trên câu thơ Kiều
 def plot_attention_heatmap(model, sentence="Trăm năm trong cõi người ta", head_idx=0):
     model.eval()
-    s = sentence[:model.block_size]
+    s = "".join(c for c in sentence[:model.block_size] if c in stoi) or "Trăm năm"
     idx = torch.tensor([encode(s)], dtype=torch.long, device=device)
     with torch.no_grad():
         _ = model(idx)
@@ -335,7 +337,7 @@ plot_attention_heatmap(attn_model, cau_tho, head_idx=head_number - 1)
 
 %% code
 # So sánh cả 4 thám tử cùng lúc trên một đoạn ngắn 14 chữ
-short_s = cau_tho[:14]
+short_s = "".join(c for c in cau_tho[:14] if c in stoi) or "Trăm năm"
 idx = torch.tensor([encode(short_s)], dtype=torch.long, device=device)
 with torch.no_grad(): _ = attn_model(idx)
 labels = [c if c != " " else "_" for c in short_s]

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bài 02 – Biến chữ thành số (Tokenization)</title>
-  <link rel="stylesheet" href="assets/engine.css?v=5">
+  <link rel="stylesheet" href="assets/engine.css?v=6">
 </head>
 <body>
   <div class="deck" data-lesson="02">
@@ -20,18 +20,7 @@
     <!-- Slide 2: Vì sao phải biến chữ thành số? -->
     <section class="slide">
       <h2>Máy tính hoàn toàn không biết đọc chữ!</h2>
-      <div class="two-col">
-        <div class="card center">
-          <div class="big-emoji">🙋‍♀️</div>
-          <h3>Con người</h3>
-          <p>Nhìn chữ <code>"Trăm năm"</code> là hiểu ngay âm thanh và ý nghĩa thời gian.</p>
-        </div>
-        <div class="card center">
-          <div class="big-emoji">🧮</div>
-          <h3>Chip máy tính (CPU / GPU)</h3>
-          <p>Chỉ biết thực hiện <b>cộng, trừ, nhân, chia</b> trên các con số.</p>
-        </div>
-      </div>
+      <div class="anim-stage" data-scene="L02_02"></div>
       <div class="analogy">Muốn dạy AI làm thơ, bước bắt buộc đầu tiên là xây chiếc cầu <b>đổi mọi chữ cái thành mã số nguyên</b>!</div>
     </section>
 
@@ -41,36 +30,25 @@
       <div class="flow">
         <div class="step">Văn bản gốc<br><code>"Trăm năm"</code></div>
         <div class="step"><b>Tokenization</b><br><small>Cắt nhỏ &amp; tra mã số</small></div>
-        <div class="step">Dãy <b>Token ID</b><br><small><code>[38, 61, 78, 56, ...]</code></small></div>
+        <div class="step">Dãy <b>Token ID</b><br><small><code>[24, 44, 75, 39, ...]</code></small></div>
       </div>
       <div class="tokens center">
-        <span class="token" data-id="38">T</span>
-        <span class="token alt" data-id="61">r</span>
-        <span class="token amber" data-id="78">ă</span>
-        <span class="token green" data-id="56">m</span>
+        <span class="token" data-id="24">T</span>
+        <span class="token alt" data-id="44">r</span>
+        <span class="token amber" data-id="75">ă</span>
+        <span class="token green" data-id="39">m</span>
         <span class="token gray" data-id="1">␣</span>
-        <span class="token" data-id="57">n</span>
-        <span class="token amber" data-id="78">ă</span>
-        <span class="token green" data-id="56">m</span>
+        <span class="token" data-id="40">n</span>
+        <span class="token amber" data-id="75">ă</span>
+        <span class="token green" data-id="39">m</span>
       </div>
-      <p class="center muted">Chữ <code>ă</code> xuất hiện ở đâu cũng luôn mang cùng một mã số <b>78</b>.</p>
+      <p class="center muted">Chữ <code>ă</code> xuất hiện ở đâu cũng luôn mang cùng một mã số <b>75</b>.</p>
     </section>
 
     <!-- Slide 4: Lưu ý dấu tiếng Việt Unicode NFC -->
     <section class="slide">
       <h2>Lưu ý sống còn với Tiếng Việt: Chuẩn Unicode NFC 🇻🇳</h2>
-      <div class="two-col">
-        <div class="card">
-          <h3>✅ Chuẩn NFC (Dựng sẵn)</h3>
-          <p>Chữ <code>"ề"</code> được lưu thành <b>1 ký tự duy nhất</b> (<code>len("ề") == 1</code>).</p>
-          <p class="muted">Từ điển gọn gàng, máy không bị nhầm lẫn.</p>
-        </div>
-        <div class="card">
-          <h3>❌ Chuẩn NFD (Tổ hợp rời)</h3>
-          <p>Chữ <code>"ề"</code> bị tách thành <b>2 mảnh</b>: chữ <code>"ê"</code> + dấu huyền rời (<code>len == 2</code>).</p>
-          <p class="muted">Làm phình từ điển và sai lệch vị trí chữ!</p>
-        </div>
-      </div>
+      <div class="anim-stage" data-scene="L02_04"></div>
       <div class="tip">Luôn chạy lệnh <code>unicodedata.normalize("NFC", text)</code> ngay khi vừa đọc văn bản tiếng Việt!</div>
     </section>
 
@@ -79,9 +57,9 @@
       <h2>Tự tay gõ code 1: Đọc &amp; Chuẩn hóa NFC Truyện Kiều</h2>
       <div class="code-walk" data-analogy="Khi đọc sách tiếng Việt trên máy tính, đôi khi chữ 'ă' hoặc 'ệ' bị tách rời thành 2 mảnh (chữ gốc + dấu rời). Ba dòng code đầu tiên giống như chiếc máy là hơi nước: đọc toàn bộ cuốn sách Truyện Kiều vào bộ nhớ rồi ép phẳng mọi chữ có dấu về chuẩn NFC (đúng 1 ký tự duy nhất)!" data-intro="Hãy cùng mình giải phẫu 5 dòng code đọc toàn bộ tác phẩm Truyện Kiều từ file văn bản và chuẩn hóa dấu tiếng Việt NFC trong bài thực hành số 1 của Bài 02 nhé!" data-intro-spoken="Hãy cùng mình giải phẫu năm dòng cốt đọc toàn bộ tác phẩm Truyện Kiều từ phai văn bản và chuẩn hóa dấu tiếng Việt En-Ép-Xi trong bài thực hành số một của Bài không hai nhé!">
         <pre class="code"><span class="code-line" data-exp="Ở dòng số 1: Lệnh import unicodedata nạp bộ công cụ xử lý bảng mã chữ viết quốc tế Unicode có sẵn trong Python." data-spoken="Ở dòng số một: Lệnh im-pọt iu-ni-cốt-đa-ta nạp bộ công cụ xử lý bảng mã chữ viết quốc tế Iu-ni-cốt có sẵn trong Pai-thơn." data-sim-in="📥 Thư viện chuẩn của Python" data-sim-op="🧰 Nạp mô-đun unicodedata vào bộ nhớ RAM" data-sim-out="✅ Công cụ chuẩn hóa chữ tiếng Việt sẵn sàng" data-vars="Đã nạp thư viện unicodedata"><span class="ln-num">1</span>import unicodedata</span>
-<span class="code-line" data-exp="Ở dòng số 2: Hàm open(..., encoding=&quot;utf-8&quot;) mở file truyen_kieu.txt theo chuẩn tiếng Việt UTF-8, và lệnh .read() đọc một mạch toàn bộ hơn một trăm nghìn chữ cất vào hộp raw_text." data-spoken="Ở dòng số hai: Hàm ô-pừn với bảng mã u-tê-ép tám mở phai truyện kiều chấm tê-ích-tê theo chuẩn tiếng Việt, và lệnh chấm rít đọc một mạch toàn bộ hơn một trăm nghìn chữ cất vào hộp ro tếch." data-sim-in="📥 File 'truyen_kieu.txt' trên ổ đĩa" data-sim-op="📖 Mở file chế độ UTF-8 ➔ Đọc toàn bộ 3.254 câu thơ vào RAM" data-sim-out="💾 raw_text chứa 104.352 ký tự thô" data-vars="raw_text = 'Trăm năm trong cõi người ta...' (dài ~104.352 ký tự)"><span class="ln-num">2</span>raw_text = open("truyen_kieu.txt", encoding="utf-8").read()</span>
+<span class="code-line" data-exp="Ở dòng số 2: Hàm open(..., encoding=&quot;utf-8&quot;) mở file truyen_kieu.txt theo chuẩn tiếng Việt UTF-8, và lệnh .read() đọc một mạch toàn bộ hơn một trăm nghìn chữ cất vào hộp raw_text." data-spoken="Ở dòng số hai: Hàm ô-pừn với bảng mã u-tê-ép tám mở phai truyện kiều chấm tê-ích-tê theo chuẩn tiếng Việt, và lệnh chấm rít đọc một mạch toàn bộ hơn một trăm nghìn chữ cất vào hộp ro tếch." data-sim-in="📥 File 'truyen_kieu.txt' trên ổ đĩa" data-sim-op="📖 Mở file chế độ UTF-8 ➔ Đọc toàn bộ 3.254 câu thơ vào RAM" data-sim-out="💾 raw_text chứa 103.920 ký tự thô" data-vars="raw_text = 'Trăm năm trong cõi người ta...' (dài 103.920 ký tự)"><span class="ln-num">2</span>raw_text = open("truyen_kieu.txt", encoding="utf-8").read()</span>
 <span class="code-line" data-exp="Ở dòng số 3: Đây là bước sống còn với tiếng Việt! Hàm unicodedata.normalize(&quot;NFC&quot;, raw_text) gộp mọi chữ cái và dấu thanh bị rời về dạng dựng sẵn NFC đồng nhất 100%, lưu vào biến text." data-spoken="Ở dòng số ba: Đây là bước sống còn với tiếng Việt! Hàm iu-ni-cốt-đa-ta chấm no-mô-lai En-Ép-Xi gộp mọi chữ cái và dấu thanh bị rời về dạng dựng sẵn En-Ép-Xi đồng nhất một trăm phần trăm, lưu vào biến tếch." data-sim-in="📥 Văn bản thô raw_text" data-sim-op="🛠️ Chuẩn hóa NFC: ép mọi chữ có dấu (như 'ă', 'ệ') thành đúng 1 ký tự đơn" data-sim-out="💾 text đã chuẩn hóa NFC sạch sẽ 100%" data-vars="text đã chuẩn hóa NFC đồng nhất 100%"><span class="ln-num">3</span>text = unicodedata.normalize("NFC", raw_text)</span>
-<span class="code-line" data-exp="Ở dòng số 4: Lệnh print(&quot;Tổng số ký tự:&quot;, len(text)) dùng hàm len đếm tổng số toa tàu ký tự trong toàn bộ Truyện Kiều và in ra con số 104352 ký tự." data-spoken="Ở dòng số bốn: Lệnh pờ-rin tổng số ký tự phẩy len của tếch dùng hàm len đếm tổng số toa tàu ký tự trong toàn bộ Truyện Kiều và in ra con số một trăm linh bốn nghìn ba trăm năm mươi hai ký tự." data-sim-in="📥 Chuỗi text toàn bộ Truyện Kiều" data-sim-op="🔢 Hàm len(text) đếm từ ký tự đầu đến ký tự cuối" data-sim-out="🖥️ Tổng số ký tự: 104352" data-vars="Màn hình in ra:&#10;Tổng số ký tự: 104352"><span class="ln-num">4</span>print("Tổng số ký tự:", len(text))</span>
+<span class="code-line" data-exp="Ở dòng số 4: Lệnh print(&quot;Tổng số ký tự:&quot;, len(text)) dùng hàm len đếm tổng số toa tàu ký tự trong toàn bộ Truyện Kiều và in ra con số 103920 ký tự." data-spoken="Ở dòng số bốn: Lệnh pờ-rin tổng số ký tự phẩy len của tếch dùng hàm len đếm tổng số toa tàu ký tự trong toàn bộ Truyện Kiều và in ra con số một trăm linh ba nghìn chín trăm hai mươi ký tự." data-sim-in="📥 Chuỗi text toàn bộ Truyện Kiều" data-sim-op="🔢 Hàm len(text) đếm từ ký tự đầu đến ký tự cuối" data-sim-out="🖥️ Tổng số ký tự: 103920" data-vars="Màn hình in ra:&#10;Tổng số ký tự: 103920"><span class="ln-num">4</span>print("Tổng số ký tự:", len(text))</span>
 <span class="code-line" data-exp="Và ở dòng số 5: Cú pháp cắt lát text[:56] trích ra 56 ký tự đầu tiên của tác phẩm để in thử hai câu thơ lục bát mở đầu quen thuộc lên màn hình!" data-spoken="Và ở dòng số năm: Cú pháp cắt lát tếch hai chấm năm mươi sáu trích ra năm mươi sáu ký tự đầu tiên của tác phẩm để in thử hai câu thơ lục bát mở đầu quen thuộc lên màn hình!" data-sim-in="📥 Chuỗi text, cắt đoạn [:56]" data-sim-op="✂️ Lấy 56 ký tự đầu tiên (từ vị trí 0 đến 55) in ra màn hình" data-sim-out="🖥️ Trăm năm trong cõi người ta, Chữ tài chữ mệnh..." data-vars="Màn hình in ra:&#10;Trăm năm trong cõi người ta,&#10;Chữ tài chữ mệnh khéo là..."><span class="ln-num">5</span>print(text[:56])</span></pre>
         <div class="trace-panel">
           <div class="trace-header"><span>🔍 Giải phẫu từng dòng code</span><button type="button" class="trace-step-btn">▶ Bước tiếp</button></div>
@@ -131,12 +109,12 @@
     <!-- Slide 7: Code-walk 2 - Xây dựng bộ từ điển chars, vocab_size, stoi, itos -->
     <section class="slide">
       <h2>Tự tay gõ code 2: Xây bộ từ điển <code>stoi</code> &amp; <code>itos</code></h2>
-      <div class="code-walk" data-analogy="Hãy tưởng tượng bạn đổ 104.352 chữ cái trong Truyện Kiều qua một chiếc rổ lọc trùng lặp tên là set(): chữ nào xuất hiện hàng nghìn lần cũng chỉ giữ lại 1 đại diện duy nhất. Sau đó sorted() xếp chúng ngay ngắn theo thứ tự bảng chữ cái rồi enumerate() dán nhãn số thứ tự từ 0 đến 125!" data-intro="Bây giờ hãy xem Python tự động quét qua 104.352 ký tự Truyện Kiều để lập ra bộ từ điển 126 ký tự cùng hai cuốn sổ tra cứu stoi và itos chỉ trong nháy mắt!" data-intro-spoken="Bây giờ hãy xem Pai-thơn tự động quét qua một trăm linh bốn nghìn ba trăm năm mươi hai ký tự Truyện Kiều để lập ra bộ từ điển một trăm hai mươi sáu ký tự cùng hai cuốn sổ tra cứu ét-ti-ô-ai và ai-ti-ô-ét chỉ trong nháy mắt!">
-        <pre class="code"><span class="code-line" data-exp="Ở dòng số 1: Hàm set(text) lọc bỏ toàn bộ các ký tự trùng nhau trong 104.352 ký tự, rồi hàm sorted(...) sắp xếp các ký tự độc nhất đó theo thứ tự chuẩn và cất vào danh sách chars." data-spoken="Ở dòng số một: Hàm sét của tếch lọc bỏ toàn bộ các ký tự trùng nhau trong một trăm linh bốn nghìn ba trăm năm mươi hai ký tự, rồi hàm sọt-tựt sắp xếp các ký tự độc nhất đó theo thứ tự chuẩn và cất vào danh sách cha." data-sim-in="📥 104.352 ký tự của biến text" data-sim-op="🧹 set() lọc trùng còn 126 ký tự ➔ sorted() xếp thứ tự từ '\n', ' ', '!'... đến 'ỷ'" data-sim-out="💾 chars = ['\n', ' ', '!', ',', ..., 'ự', 'ỷ'] (126 ký tự)" data-vars="chars = ['\n', ' ', '!', ',', ..., 'ự', 'ỷ']"><span class="ln-num">1</span>chars = sorted(set(text))</span>
+      <div class="code-walk" data-analogy="Hãy tưởng tượng bạn đổ 103.920 chữ cái trong Truyện Kiều qua một chiếc rổ lọc trùng lặp tên là set(): chữ nào xuất hiện hàng nghìn lần cũng chỉ giữ lại 1 đại diện duy nhất. Sau đó sorted() xếp chúng ngay ngắn theo thứ tự bảng chữ cái rồi enumerate() dán nhãn số thứ tự từ 0 đến 125!" data-intro="Bây giờ hãy xem Python tự động quét qua 103.920 ký tự Truyện Kiều để lập ra bộ từ điển 126 ký tự cùng hai cuốn sổ tra cứu stoi và itos chỉ trong nháy mắt!" data-intro-spoken="Bây giờ hãy xem Pai-thơn tự động quét qua một trăm linh ba nghìn chín trăm hai mươi ký tự Truyện Kiều để lập ra bộ từ điển một trăm hai mươi sáu ký tự cùng hai cuốn sổ tra cứu ét-ti-ô-ai và ai-ti-ô-ét chỉ trong nháy mắt!">
+        <pre class="code"><span class="code-line" data-exp="Ở dòng số 1: Hàm set(text) lọc bỏ toàn bộ các ký tự trùng nhau trong 103.920 ký tự, rồi hàm sorted(...) sắp xếp các ký tự độc nhất đó theo thứ tự chuẩn và cất vào danh sách chars." data-spoken="Ở dòng số một: Hàm sét của tếch lọc bỏ toàn bộ các ký tự trùng nhau trong một trăm linh ba nghìn chín trăm hai mươi ký tự, rồi hàm sọt-tựt sắp xếp các ký tự độc nhất đó theo thứ tự chuẩn và cất vào danh sách cha." data-sim-in="📥 103.920 ký tự của biến text" data-sim-op="🧹 set() lọc trùng còn 126 ký tự ➔ sorted() xếp thứ tự từ '\n', ' ', '!'... đến 'ỹ'" data-sim-out="💾 chars = ['\n', ' ', '!', ',', ..., 'ỷ', 'ỹ'] (126 ký tự)" data-vars="chars = ['\n', ' ', '!', ',', ..., 'ỷ', 'ỹ']"><span class="ln-num">1</span>chars = sorted(set(text))</span>
 <span class="code-line" data-exp="Ở dòng số 2: Hàm len(chars) đếm số lượng phần tử trong danh sách chars, cho ta biết kích thước bộ từ điển vocab_size của Truyện Kiều có đúng 126 ký tự khác nhau." data-spoken="Ở dòng số hai: Hàm len của cha đếm số lượng phần tử trong danh sách cha, cho ta biết kích thước bộ từ điển vô-cáp sai của Truyện Kiều có đúng một trăm hai mươi sáu ký tự khác nhau." data-sim-in="📥 Danh sách chars" data-sim-op="🔢 Đếm tổng số ký tự độc nhất trong bộ từ điển" data-sim-out="💾 vocab_size = 126" data-vars="vocab_size = 126"><span class="ln-num">2</span>vocab_size = len(chars)</span>
-<span class="code-line" data-exp="Ở dòng số 3: Hàm enumerate(chars) đi qua danh sách chars và phát cho mỗi ký tự ch một số thứ tự i (từ 0 đến 125) để tạo cuốn sổ chiều thuận stoi (Chữ sang Số)." data-spoken="Ở dòng số ba: Hàm i-niu-mơ-rết của cha đi qua danh sách cha và phát cho mỗi ký tự xê-hát một số thứ tự i từ không đến một trăm hai mươi lăm để tạo cuốn sổ chiều thuận ét-ti-ô-ai, tức Chữ sang Số." data-sim-in="📥 Danh sách 126 ký tự chars" data-sim-op="🏷️ Đánh số: (0,'\n'), (1,' ')...(38,'T')...(78,'ă') ➔ Đóng thành sổ {ch: i}" data-sim-out="💾 stoi = {'\n':0, ' ':1, ..., 'T':38, ..., 'ă':78, ...}" data-vars="stoi = {'\n': 0, ' ': 1, ..., 'T': 38, ..., 'ă': 78, ...}"><span class="ln-num">3</span>stoi = {ch: i for i, ch in enumerate(chars)}</span>
-<span class="code-line" data-exp="Ở dòng số 4: Đảo ngược vị trí thành {i: ch}, ta thu được cuốn sổ chiều ngược itos (Số sang Chữ) để sau này máy đoán ra số mấy thì ta dịch ngược về chữ tiếng Việt tương ứng." data-spoken="Ở dòng số bốn: Đảo ngược vị trí thành i hai chấm xê-hát, ta thu được cuốn sổ chiều ngược ai-ti-ô-ét, tức Số sang Chữ, để sau này máy đoán ra số mấy thì ta dịch ngược về chữ tiếng Việt tương ứng." data-sim-in="📥 Các cặp (số thứ tự i, ký tự ch)" data-sim-op="🔄 Đảo chiều khóa-giá trị thành {i: ch} (Số ➔ Chữ)" data-sim-out="💾 itos = {0:'\n', 1:' ', ..., 38:'T', ..., 78:'ă', ...}" data-vars="itos = {0: '\n', 1: ' ', ..., 38: 'T', ..., 78: 'ă', ...}"><span class="ln-num">4</span>itos = {i: ch for i, ch in enumerate(chars)}</span>
-<span class="code-line" data-exp="Cuối cùng ở dòng số 5: Lệnh print in ra tổng số token là 126, đồng thời tra thử sổ stoi để thấy chữ 'T' hoa mang mã số 38 và chữ 'ă' mang mã số 78!" data-spoken="Cuối cùng ở dòng số năm: Lệnh pờ-rin in ra tổng số tô-kừn là một trăm hai mươi sáu, đồng thời tra thử sổ ét-ti-ô-ai để thấy chữ Tê hoa mang mã số ba mươi tám và chữ á mang mã số bảy mươi tám!" data-sim-in="📥 vocab_size, stoi['T'], stoi['ă']" data-sim-op="🖨️ Tra sổ lấy mã của 'T' (38) và 'ă' (78) rồi in lên màn hình" data-sim-out="🖥️ Số token: 126 | Mã chữ T: 38 | Mã chữ ă: 78" data-vars="Màn hình in ra:&#10;Số token: 126 | Mã chữ T: 38 | Mã chữ ă: 78"><span class="ln-num">5</span>print("Số token:", vocab_size, "| Mã chữ T:", stoi["T"], "| Mã chữ ă:", stoi["ă"])</span></pre>
+<span class="code-line" data-exp="Ở dòng số 3: Hàm enumerate(chars) đi qua danh sách chars và phát cho mỗi ký tự ch một số thứ tự i (từ 0 đến 125) để tạo cuốn sổ chiều thuận stoi (Chữ sang Số)." data-spoken="Ở dòng số ba: Hàm i-niu-mơ-rết của cha đi qua danh sách cha và phát cho mỗi ký tự xê-hát một số thứ tự i từ không đến một trăm hai mươi lăm để tạo cuốn sổ chiều thuận ét-ti-ô-ai, tức Chữ sang Số." data-sim-in="📥 Danh sách 126 ký tự chars" data-sim-op="🏷️ Đánh số: (0,'\n'), (1,' ')...(24,'T')...(75,'ă') ➔ Đóng thành sổ {ch: i}" data-sim-out="💾 stoi = {'\n':0, ' ':1, ..., 'T':24, ..., 'ă':75, ...}" data-vars="stoi = {'\n': 0, ' ': 1, ..., 'T': 24, ..., 'ă': 75, ...}"><span class="ln-num">3</span>stoi = {ch: i for i, ch in enumerate(chars)}</span>
+<span class="code-line" data-exp="Ở dòng số 4: Đảo ngược vị trí thành {i: ch}, ta thu được cuốn sổ chiều ngược itos (Số sang Chữ) để sau này máy đoán ra số mấy thì ta dịch ngược về chữ tiếng Việt tương ứng." data-spoken="Ở dòng số bốn: Đảo ngược vị trí thành i hai chấm xê-hát, ta thu được cuốn sổ chiều ngược ai-ti-ô-ét, tức Số sang Chữ, để sau này máy đoán ra số mấy thì ta dịch ngược về chữ tiếng Việt tương ứng." data-sim-in="📥 Các cặp (số thứ tự i, ký tự ch)" data-sim-op="🔄 Đảo chiều khóa-giá trị thành {i: ch} (Số ➔ Chữ)" data-sim-out="💾 itos = {0:'\n', 1:' ', ..., 24:'T', ..., 75:'ă', ...}" data-vars="itos = {0: '\n', 1: ' ', ..., 24: 'T', ..., 75: 'ă', ...}"><span class="ln-num">4</span>itos = {i: ch for i, ch in enumerate(chars)}</span>
+<span class="code-line" data-exp="Cuối cùng ở dòng số 5: Lệnh print in ra tổng số token là 126, đồng thời tra thử sổ stoi để thấy chữ 'T' hoa mang mã số 24 và chữ 'ă' mang mã số 75!" data-spoken="Cuối cùng ở dòng số năm: Lệnh pờ-rin in ra tổng số tô-kừn là một trăm hai mươi sáu, đồng thời tra thử sổ ét-ti-ô-ai để thấy chữ Tê hoa mang mã số hai mươi tư và chữ á mang mã số bảy mươi lăm!" data-sim-in="📥 vocab_size, stoi['T'], stoi['ă']" data-sim-op="🖨️ Tra sổ lấy mã của 'T' (24) và 'ă' (75) rồi in lên màn hình" data-sim-out="🖥️ Số token: 126 | Mã chữ T: 24 | Mã chữ ă: 75" data-vars="Màn hình in ra:&#10;Số token: 126 | Mã chữ T: 24 | Mã chữ ă: 75"><span class="ln-num">5</span>print("Số token:", vocab_size, "| Mã chữ T:", stoi["T"], "| Mã chữ ă:", stoi["ă"])</span></pre>
         <div class="trace-panel">
           <div class="trace-header"><span>🔍 Giải phẫu từng dòng code</span><button type="button" class="trace-step-btn">▶ Bước tiếp</button></div>
           <div class="trace-explain">Bấm vào từng dòng code hoặc nút Bước tiếp...</div>
@@ -148,25 +126,7 @@
     <!-- Slide 8: Sơ đồ hoạt động hai chiều stoi và itos -->
     <section class="slide">
       <h2>Hai cuốn sổ song hành: <code>stoi</code> &amp; <code>itos</code></h2>
-      <div class="diagram">
-        <svg viewBox="0 0 840 220" width="100%" height="205" xmlns="http://www.w3.org/2000/svg">
-          <rect x="40" y="60" width="210" height="100" rx="18" fill="#eef2ff" stroke="#6366f1" stroke-width="3"/>
-          <text x="145" y="105" text-anchor="middle" font-size="24" font-weight="800" fill="#312e81">Tiếng người</text>
-          <text x="145" y="138" text-anchor="middle" font-size="26" font-weight="700" fill="#4338ca"><code>"Trăm"</code></text>
-
-          <path d="M270 85 H550" stroke="#6366f1" stroke-width="4"/>
-          <polygon points="550,75 572,85 550,95" fill="#6366f1"/>
-          <text x="420" y="68" text-anchor="middle" font-size="21" font-weight="700" fill="#4338ca">encode(s) dùng sổ stoi (Chữ → Số)</text>
-
-          <path d="M570 135 H290" stroke="#06b6d4" stroke-width="4"/>
-          <polygon points="290,125 268,135 290,145" fill="#06b6d4"/>
-          <text x="420" y="172" text-anchor="middle" font-size="21" font-weight="700" fill="#0e7490">decode(ids) dùng sổ itos (Số → Chữ)</text>
-
-          <rect x="590" y="60" width="210" height="100" rx="18" fill="#ecfeff" stroke="#06b6d4" stroke-width="3"/>
-          <text x="695" y="105" text-anchor="middle" font-size="24" font-weight="800" fill="#0e7490">Tiếng máy</text>
-          <text x="695" y="138" text-anchor="middle" font-size="22" font-weight="700" fill="#0e7490"><code>[38, 61, 78, 56]</code></text>
-        </svg>
-      </div>
+      <div class="anim-stage" data-scene="L02_08"></div>
       <div class="analogy">Giống phiên dịch viên hai chiều: dịch câu hỏi của bạn sang số cho AI tính, rồi dịch đáp án số của AI về lại chữ!</div>
     </section>
 
@@ -175,11 +135,11 @@
       <h2>Tự tay gõ code 3: Viết hàm <code>encode</code> &amp; <code>decode</code></h2>
       <div class="code-walk" data-analogy="Hàm encode(s) là nhân viên điện tín dịch câu thơ tiếng Việt sang dãy mã số để gửi vào mạng nơ-ron. Ngược lại, hàm decode(ids) là nhân viên nhận điện tín dịch dãy mã số do AI sinh ra trở lại thành câu thơ tiếng Việt cho bạn đọc!" data-intro="Ở bài thực hành code số 3, chúng ta đóng gói hai cuốn sổ stoi và itos vừa tạo thành hai cỗ máy hàm hoàn chỉnh là encode (Mã hóa) và decode (Giải mã)!" data-intro-spoken="Ở bài thực hành cốt số ba, chúng ta đóng gói hai cuốn sổ ét-ti-ô-ai và ai-ti-ô-ét vừa tạo thành hai cỗ máy hàm hoàn chỉnh là en-cốt, tức Mã hóa, và đi-cốt, tức Giải mã!">
         <pre class="code"><span class="code-line" data-exp="Ở dòng số 1: Từ khóa def khai báo hàm encode nhận đầu vào là một chuỗi văn bản tiếng Việt bất kỳ đặt tên là s." data-spoken="Ở dòng số một: Từ khóa đép khai báo hàm en-cốt nhận đầu vào là một chuỗi văn bản tiếng Việt bất kỳ đặt tên là ét." data-sim-in="📥 Khai báo hàm def encode(s):" data-sim-op="⚙️ Mở khung cỗ máy dịch Chữ ➔ Dãy số" data-sim-out="✅ Đầu vào chờ nhận: chuỗi văn bản s" data-vars="Định nghĩa hàm encode(s)"><span class="ln-num">1</span>def encode(s):</span>
-<span class="code-line" data-exp="Ở dòng số 2: Bên trong hàm encode, lệnh [stoi[c] for c in s] tự động bốc từng ký tự c trong chuỗi s, tra sổ stoi lấy mã số rồi trả về danh sách các con số nguyên." data-spoken="Ở dòng số hai: Bên trong hàm en-cốt, lệnh ét-ti-ô-ai xê pho xê in ét tự động bốc từng ký tự xê trong chuỗi ét, tra sổ ét-ti-ô-ai lấy mã số rồi trả về danh sách các con số nguyên." data-sim-in="📥 Giả sử s = 'Trăm'" data-sim-op="🔍 Tra sổ từng chữ: 'T'➔38, 'r'➔61, 'ă'➔78, 'm'➔56" data-sim-out="📤 Trả về danh sách [38, 61, 78, 56]" data-vars="Ví dụ: 'Trăm' -&gt; [38, 61, 78, 56]"><span class="ln-num">2</span>    return [stoi[c] for c in s]</span>
+<span class="code-line" data-exp="Ở dòng số 2: Bên trong hàm encode, lệnh [stoi[c] for c in s] tự động bốc từng ký tự c trong chuỗi s, tra sổ stoi lấy mã số rồi trả về danh sách các con số nguyên." data-spoken="Ở dòng số hai: Bên trong hàm en-cốt, lệnh ét-ti-ô-ai xê pho xê in ét tự động bốc từng ký tự xê trong chuỗi ét, tra sổ ét-ti-ô-ai lấy mã số rồi trả về danh sách các con số nguyên." data-sim-in="📥 Giả sử s = 'Trăm'" data-sim-op="🔍 Tra sổ từng chữ: 'T'➔24, 'r'➔44, 'ă'➔75, 'm'➔39" data-sim-out="📤 Trả về danh sách [24, 44, 75, 39]" data-vars="Ví dụ: 'Trăm' -&gt; [24, 44, 75, 39]"><span class="ln-num">2</span>    return [stoi[c] for c in s]</span>
 <span class="code-line" data-exp="Ở dòng số 3: Tiếp theo, ta khai báo hàm giải mã decode nhận đầu vào là một danh sách các mã số nguyên đặt tên là ids." data-spoken="Ở dòng số ba: Tiếp theo, ta khai báo hàm giải mã đi-cốt nhận đầu vào là một danh sách các mã số nguyên đặt tên là ai-đi-ét." data-sim-in="📥 Khai báo hàm def decode(ids):" data-sim-op="⚙️ Mở khung cỗ máy dịch ngược Dãy số ➔ Chữ" data-sim-out="✅ Đầu vào chờ nhận: danh sách mã số ids" data-vars="Định nghĩa hàm decode(ids)"><span class="ln-num">3</span>def decode(ids):</span>
-<span class="code-line" data-exp="Ở dòng số 4: Trong hàm decode, máy tra sổ itos[i] cho từng con số i để lấy lại các chữ cái rời, rồi dùng lệnh &quot;&quot;.join(...) dán liền các chữ cái đó lại thành chuỗi văn bản hoàn chỉnh." data-spoken="Ở dòng số bốn: Trong hàm đi-cốt, máy tra sổ ai-ti-ô-ét cho từng con số i để lấy lại các chữ cái rời, rồi dùng lệnh chấm gioin dán liền các chữ cái đó lại thành chuỗi văn bản hoàn chỉnh." data-sim-in="📥 Giả sử ids = [38, 61, 78, 56]" data-sim-op="🔗 Tra itos ra ['T','r','ă','m'] ➔ dùng ''.join() dán liền không kẽ hở" data-sim-out="📤 Trả về chuỗi 'Trăm'" data-vars="Ví dụ: [38, 61, 78, 56] -&gt; 'Trăm'"><span class="ln-num">4</span>    return "".join([itos[i] for i in ids])</span>
-<span class="code-line" data-exp="Ở dòng số 5: Ta thử nghiệm ngay bằng cách gọi encode(&quot;Trăm năm&quot;) để đổi 8 ký tự (kể cả dấu cách) thành dãy 8 con số và cất vào hộp ma_so." data-spoken="Ở dòng số năm: Ta thử nghiệm ngay bằng cách gọi en-cốt Trăm năm để đổi tám ký tự, kể cả dấu cách, thành dãy tám con số và cất vào hộp mã số." data-sim-in="📥 Chuỗi thử nghiệm &quot;Trăm năm&quot;" data-sim-op="⚡ Chạy encode('Trăm năm') qua sổ stoi" data-sim-out="💾 ma_so = [38, 61, 78, 56, 1, 57, 78, 56]" data-vars="ma_so = [38, 61, 78, 56, 1, 57, 78, 56]"><span class="ln-num">5</span>ma_so = encode("Trăm năm")</span>
-<span class="code-line" data-exp="Và ở dòng số 6: Ta in dãy ma_so kèm kết quả giải mã ngược decode(ma_so) ra màn hình — chữ 'Trăm năm' được khôi phục nguyên vẹn 100% không sai một dấu!" data-spoken="Và ở dòng số sáu: Ta in dãy mã số kèm kết quả giải mã ngược đi-cốt của mã số ra màn hình, chữ Trăm năm được khôi phục nguyên vẹn một trăm phần trăm không sai một dấu!" data-sim-in="📥 Dãy số ma_so = [38, 61, 78, 56, 1, 57, 78, 56]" data-sim-op="🖨️ Chạy decode(ma_so) khôi phục lại câu chữ rồi in ra màn hình" data-sim-out="🖥️ [38, 61, 78, 56, 1, 57, 78, 56] -&gt; Trăm năm" data-vars="Màn hình in ra:&#10;[38, 61, 78, 56, 1, 57, 78, 56] -&gt; Trăm năm"><span class="ln-num">6</span>print(ma_so, "->", decode(ma_so))</span></pre>
+<span class="code-line" data-exp="Ở dòng số 4: Trong hàm decode, máy tra sổ itos[i] cho từng con số i để lấy lại các chữ cái rời, rồi dùng lệnh &quot;&quot;.join(...) dán liền các chữ cái đó lại thành chuỗi văn bản hoàn chỉnh." data-spoken="Ở dòng số bốn: Trong hàm đi-cốt, máy tra sổ ai-ti-ô-ét cho từng con số i để lấy lại các chữ cái rời, rồi dùng lệnh chấm gioin dán liền các chữ cái đó lại thành chuỗi văn bản hoàn chỉnh." data-sim-in="📥 Giả sử ids = [24, 44, 75, 39]" data-sim-op="🔗 Tra itos ra ['T','r','ă','m'] ➔ dùng ''.join() dán liền không kẽ hở" data-sim-out="📤 Trả về chuỗi 'Trăm'" data-vars="Ví dụ: [24, 44, 75, 39] -&gt; 'Trăm'"><span class="ln-num">4</span>    return "".join([itos[i] for i in ids])</span>
+<span class="code-line" data-exp="Ở dòng số 5: Ta thử nghiệm ngay bằng cách gọi encode(&quot;Trăm năm&quot;) để đổi 8 ký tự (kể cả dấu cách) thành dãy 8 con số và cất vào hộp ma_so." data-spoken="Ở dòng số năm: Ta thử nghiệm ngay bằng cách gọi en-cốt Trăm năm để đổi tám ký tự, kể cả dấu cách, thành dãy tám con số và cất vào hộp mã số." data-sim-in="📥 Chuỗi thử nghiệm &quot;Trăm năm&quot;" data-sim-op="⚡ Chạy encode('Trăm năm') qua sổ stoi" data-sim-out="💾 ma_so = [24, 44, 75, 39, 1, 40, 75, 39]" data-vars="ma_so = [24, 44, 75, 39, 1, 40, 75, 39]"><span class="ln-num">5</span>ma_so = encode("Trăm năm")</span>
+<span class="code-line" data-exp="Và ở dòng số 6: Ta in dãy ma_so kèm kết quả giải mã ngược decode(ma_so) ra màn hình — chữ 'Trăm năm' được khôi phục nguyên vẹn 100% không sai một dấu!" data-spoken="Và ở dòng số sáu: Ta in dãy mã số kèm kết quả giải mã ngược đi-cốt của mã số ra màn hình, chữ Trăm năm được khôi phục nguyên vẹn một trăm phần trăm không sai một dấu!" data-sim-in="📥 Dãy số ma_so = [24, 44, 75, 39, 1, 40, 75, 39]" data-sim-op="🖨️ Chạy decode(ma_so) khôi phục lại câu chữ rồi in ra màn hình" data-sim-out="🖥️ [24, 44, 75, 39, 1, 40, 75, 39] -&gt; Trăm năm" data-vars="Màn hình in ra:&#10;[24, 44, 75, 39, 1, 40, 75, 39] -&gt; Trăm năm"><span class="ln-num">6</span>print(ma_so, "->", decode(ma_so))</span></pre>
         <div class="trace-panel">
           <div class="trace-header"><span>🔍 Giải phẫu từng dòng code</span><button type="button" class="trace-step-btn">▶ Bước tiếp</button></div>
           <div class="trace-explain">Bấm vào từng dòng code hoặc nút Bước tiếp...</div>
@@ -232,13 +192,7 @@
     <!-- Slide 11: Minh họa thuật toán BPE của ChatGPT -->
     <section class="slide">
       <h2>ChatGPT cắt chữ thế nào? Thuật toán BPE 🔍</h2>
-      <p><b>BPE (Byte-Pair Encoding)</b> bắt đầu từ các chữ cái lẻ, sau đó lặp đi lặp lại việc <b>gộp cặp đứng cạnh nhau nhiều nhất</b> thành 1 token mới:</p>
-      <div class="flow">
-        <div class="step">Ban đầu (Ký tự)<br><code>n</code> <code>g</code> <code>ư</code> <code>ờ</code> <code>i</code></div>
-        <div class="step">Vòng 1: Gộp <code>n+g</code><br><span class="token">ng</span> <code>ư</code> <code>ờ</code> <code>i</code></div>
-        <div class="step">Vòng 2: Gộp <code>ư+ờ+i</code><br><span class="token">ng</span> <span class="token alt">ười</span></div>
-        <div class="step">Vòng 3: Gộp cả từ<br><span class="token green">người</span> (1 token)</div>
-      </div>
+      <div class="anim-stage" data-scene="L02_11"></div>
       <div class="tip">Nhờ BPE, các từ quen thuộc như <code>"người"</code> chỉ tốn <b>1 token</b>, còn từ lạ hiếm gặp vẫn ghép được từ các mảnh nhỏ mà không bao giờ bị lỗi từ lạ!</div>
     </section>
 
@@ -263,12 +217,12 @@
     <!-- Slide 13: Code-walk 4 - Đóng gói Tensor & Chia 90% Train / 10% Val -->
     <section class="slide">
       <h2>Tự tay gõ code 4: Đóng gói <code>Tensor</code> &amp; Chia 90/10</h2>
-      <div class="code-walk" data-analogy="Tại sao phải chia 90% / 10%? Giống như ôn thi đại học: 만약 thầy giáo đưa cả 100% ngân hàng câu hỏi cho học sinh học trước, học sinh sẽ học thuộc lòng đáp án (Học vẹt / Overfitting). Vì vậy ta chỉ cho máy học 90% đầu cuốn Truyện Kiều (train_data) và cất kín 10% cuối (val_data) làm đề thi thử!" data-intro="Chúng ta cùng giải phẫu 5 dòng code đóng gói toàn bộ Truyện Kiều vào khay số siêu tốc Tensor của PyTorch và chia thành 2 phần: 90% để học, 10% để thi thử nhé!" data-intro-spoken="Chúng ta cùng giải phẫu năm dòng cốt đóng gói toàn bộ Truyện Kiều vào khay số siêu tốc Ten-xơ của Pai-tót và chia thành hai phần: chín mươi phần trăm để học, mười phần trăm để thi thử nhé!">
+      <div class="code-walk" data-analogy="Tại sao phải chia 90% / 10%? Giống như ôn thi đại học: nếu thầy giáo đưa cả 100% ngân hàng câu hỏi cho học sinh học trước, học sinh sẽ học thuộc lòng đáp án (Học vẹt / Overfitting). Vì vậy ta chỉ cho máy học 90% đầu cuốn Truyện Kiều (train_data) và cất kín 10% cuối (val_data) làm đề thi thử!" data-intro="Chúng ta cùng giải phẫu 5 dòng code đóng gói toàn bộ Truyện Kiều vào khay số siêu tốc Tensor của PyTorch và chia thành 2 phần: 90% để học, 10% để thi thử nhé!" data-intro-spoken="Chúng ta cùng giải phẫu năm dòng cốt đóng gói toàn bộ Truyện Kiều vào khay số siêu tốc Ten-xơ của Pai-tót và chia thành hai phần: chín mươi phần trăm để học, mười phần trăm để thi thử nhé!">
         <pre class="code"><span class="code-line" data-exp="Ở dòng số 1: Lệnh import torch nạp thư viện PyTorch để chúng ta sử dụng cấu trúc mảng số siêu tốc Tensor." data-spoken="Ở dòng số một: Lệnh im-pọt tót nạp thư viện Pai-tót để chúng ta sử dụng cấu trúc mảng số siêu tốc Ten-xơ." data-sim-in="📥 Kho công cụ PyTorch" data-sim-op="🧰 Nạp thư viện torch vào bộ nhớ" data-sim-out="✅ Sẵn sàng tạo Tensor" data-vars="Đã nạp thư viện torch"><span class="ln-num">1</span>import torch</span>
-<span class="code-line" data-exp="Ở dòng số 2: Máy gọi encode(text) đổi toàn bộ 104.352 ký tự Truyện Kiều thành danh sách số, rồi dùng torch.tensor(..., dtype=torch.long) đóng gói thành một khay số nguyên 64-bit lưu vào biến data." data-spoken="Ở dòng số hai: Máy gọi en-cốt của tếch đổi toàn bộ một trăm linh bốn nghìn ba trăm năm mươi hai ký tự Truyện Kiều thành danh sách số, rồi dùng tót chấm ten-xơ kiểu số nguyên long đóng gói thành một khay số lưu vào biến đa-ta." data-sim-in="📥 104.352 ký tự văn bản Truyện Kiều" data-sim-op="🚀 encode() đổi ra số ➔ đóng gói vào torch.tensor kiểu số nguyên (long)" data-sim-out="💾 data = tensor([38, 61, 78, 56, 1, ...]) (dài 104.352 số)" data-vars="data = tensor([38, 61, 78, 56, 1, ...]) | shape: [104352]"><span class="ln-num">2</span>data = torch.tensor(encode(text), dtype=torch.long)</span>
-<span class="code-line" data-exp="Ở dòng số 3: Ta lấy tổng độ dài len(data) nhân với 0.9 (tức 90%) rồi dùng hàm int(...) làm tròn thành số nguyên, tìm được vạch cắt tại vị trí n = 93916." data-spoken="Ở dòng số ba: Ta lấy tổng độ dài len của đa-ta nhân với không phẩy chín, tức chín mươi phần trăm, rồi dùng hàm in làm tròn thành số nguyên, tìm được vạch cắt tại vị trí nờ bằng chín mươi ba nghìn chín trăm mười sáu." data-sim-in="📥 Tổng độ dài 104.352 × 0.9" data-sim-op="🧮 Tính mốc cắt 90%: int(104352 * 0.9) = 93916" data-sim-out="💾 n = 93916" data-vars="n = 93916"><span class="ln-num">3</span>n = int(0.9 * len(data))</span>
-<span class="code-line" data-exp="Ở dòng số 4: Cú pháp cắt lát data[:n] lấy từ đầu đến vị trí 93916 (90% đầu tác phẩm) cất vào biến train_data làm sách giáo khoa cho mô hình học." data-spoken="Ở dòng số bốn: Cú pháp cắt lát đa-ta hai chấm nờ lấy từ đầu đến vị trí chín mươi ba nghìn chín trăm mười sáu, tức chín mươi phần trăm đầu tác phẩm, cất vào biến trên đa-ta làm sách giáo khoa cho mô hình học." data-sim-in="📥 Khay data (104.352 số), cắt từ đầu đến n" data-sim-op="✂️ Lấy 93.916 con số đầu tiên làm tập huấn luyện" data-sim-out="💾 train_data có 93.916 token (90%)" data-vars="train_data có 93.916 token"><span class="ln-num">4</span>train_data = data[:n]</span>
-<span class="code-line" data-exp="Và ở dòng số 5: Cú pháp data[n:] lấy phần còn lại từ vị trí n đến hết (10.436 con số cuối) cất vào val_data làm đề thi kín, rồi in kích thước cả hai tập ra màn hình!" data-spoken="Và ở dòng số năm: Cú pháp đa-ta từ nờ hai chấm lấy phần còn lại từ vị trí nờ đến hết, mười nghìn bốn trăm ba mươi sáu con số cuối, cất vào van đa-ta làm đề thi kín, rồi in kích thước cả hai tập ra màn hình!" data-sim-in="📥 Khay data, cắt từ vị trí n đến cuối" data-sim-op="✂️ Lấy 10.436 con số cuối làm đề thi thử và in thống kê" data-sim-out="🖥️ Train: 93916 | Val: 10436" data-vars="val_data có 10.436 token&#10;In ra: Train: 93916 | Val: 10436"><span class="ln-num">5</span>val_data = data[n:]; print("Train:", len(train_data), "| Val:", len(val_data))</span></pre>
+<span class="code-line" data-exp="Ở dòng số 2: Máy gọi encode(text) đổi toàn bộ 103.920 ký tự Truyện Kiều thành danh sách số, rồi dùng torch.tensor(..., dtype=torch.long) đóng gói thành một khay số nguyên 64-bit lưu vào biến data." data-spoken="Ở dòng số hai: Máy gọi en-cốt của tếch đổi toàn bộ một trăm linh ba nghìn chín trăm hai mươi ký tự Truyện Kiều thành danh sách số, rồi dùng tót chấm ten-xơ kiểu số nguyên long đóng gói thành một khay số lưu vào biến đa-ta." data-sim-in="📥 103.920 ký tự văn bản Truyện Kiều" data-sim-op="🚀 encode() đổi ra số ➔ đóng gói vào torch.tensor kiểu số nguyên (long)" data-sim-out="💾 data = tensor([24, 44, 75, 39, 1, ...]) (dài 103.920 số)" data-vars="data = tensor([24, 44, 75, 39, 1, ...]) | shape: [103920]"><span class="ln-num">2</span>data = torch.tensor(encode(text), dtype=torch.long)</span>
+<span class="code-line" data-exp="Ở dòng số 3: Ta lấy tổng độ dài len(data) nhân với 0.9 (tức 90%) rồi dùng hàm int(...) làm tròn thành số nguyên, tìm được vạch cắt tại vị trí n = 93528." data-spoken="Ở dòng số ba: Ta lấy tổng độ dài len của đa-ta nhân với không phẩy chín, tức chín mươi phần trăm, rồi dùng hàm in làm tròn thành số nguyên, tìm được vạch cắt tại vị trí nờ bằng chín mươi ba nghìn năm trăm hai mươi tám." data-sim-in="📥 Tổng độ dài 103.920 × 0.9" data-sim-op="🧮 Tính mốc cắt 90%: int(103920 * 0.9) = 93528" data-sim-out="💾 n = 93528" data-vars="n = 93528"><span class="ln-num">3</span>n = int(0.9 * len(data))</span>
+<span class="code-line" data-exp="Ở dòng số 4: Cú pháp cắt lát data[:n] lấy từ đầu đến vị trí 93528 (90% đầu tác phẩm) cất vào biến train_data làm sách giáo khoa cho mô hình học." data-spoken="Ở dòng số bốn: Cú pháp cắt lát đa-ta hai chấm nờ lấy từ đầu đến vị trí chín mươi ba nghìn năm trăm hai mươi tám, tức chín mươi phần trăm đầu tác phẩm, cất vào biến trên đa-ta làm sách giáo khoa cho mô hình học." data-sim-in="📥 Khay data (103.920 số), cắt từ đầu đến n" data-sim-op="✂️ Lấy 93.528 con số đầu tiên làm tập huấn luyện" data-sim-out="💾 train_data có 93.528 token (90%)" data-vars="train_data có 93.528 token"><span class="ln-num">4</span>train_data = data[:n]</span>
+<span class="code-line" data-exp="Và ở dòng số 5: Cú pháp data[n:] lấy phần còn lại từ vị trí n đến hết (10.392 con số cuối) cất vào val_data làm đề thi kín, rồi in kích thước cả hai tập ra màn hình!" data-spoken="Và ở dòng số năm: Cú pháp đa-ta từ nờ hai chấm lấy phần còn lại từ vị trí nờ đến hết, mười nghìn ba trăm chín mươi hai con số cuối, cất vào van đa-ta làm đề thi kín, rồi in kích thước cả hai tập ra màn hình!" data-sim-in="📥 Khay data, cắt từ vị trí n đến cuối" data-sim-op="✂️ Lấy 10.392 con số cuối làm đề thi thử và in thống kê" data-sim-out="🖥️ Train: 93528 | Val: 10392" data-vars="val_data có 10.392 token&#10;In ra: Train: 93528 | Val: 10392"><span class="ln-num">5</span>val_data = data[n:]; print("Train:", len(train_data), "| Val:", len(val_data))</span></pre>
         <div class="trace-panel">
           <div class="trace-header"><span>🔍 Giải phẫu từng dòng code</span><button type="button" class="trace-step-btn">▶ Bước tiếp</button></div>
           <div class="trace-explain">Bấm vào từng dòng code hoặc nút Bước tiếp...</div>
@@ -283,7 +237,7 @@
       <div class="diagram">
         <svg viewBox="0 0 860 155" width="100%" height="145" xmlns="http://www.w3.org/2000/svg">
           <rect x="30" y="30" width="700" height="85" rx="14" fill="#6366f1"/>
-          <text x="380" y="72" text-anchor="middle" font-size="25" font-weight="800" fill="#fff">train_data (90% = 93.916 số) – Sách ôn tập</text>
+          <text x="380" y="72" text-anchor="middle" font-size="25" font-weight="800" fill="#fff">train_data (90% = 93.528 số) – Sách ôn tập</text>
           <text x="380" y="100" text-anchor="middle" font-size="18" fill="#e0e7ff">Máy được nhìn thấy để chỉnh sửa trọng số</text>
           <rect x="738" y="30" width="92" height="85" rx="14" fill="#f59e0b"/>
           <text x="784" y="68" text-anchor="middle" font-size="20" font-weight="800" fill="#1f1300">val</text>
@@ -296,25 +250,8 @@
     <!-- Slide 15: Cửa sổ ngữ cảnh block_size & cặp (x, y) -->
     <section class="slide">
       <h2>Cửa sổ ngữ cảnh <code>block_size</code> &amp; Cặp câu đố <code>(x, y)</code></h2>
-      <p>Với độ dài ngữ cảnh <code>block_size = 4</code> trên chữ <code>"Trăm "</code> (<code>[38, 61, 78, 56, 1]</code>), máy lấy <code>x</code> là 4 số đầu và đáp án <code>y</code> <b>dịch sang phải 1 vị trí</b>:</p>
-      <div class="cards">
-        <div class="card">
-          <h3>Câu đố 1</h3>
-          <p>Nhìn <code>[38]</code> (<code>T</code>)<br>→ Đoán <b>61</b> (<code>r</code>)</p>
-        </div>
-        <div class="card">
-          <h3>Câu đố 2</h3>
-          <p>Nhìn <code>[38, 61]</code> (<code>Tr</code>)<br>→ Đoán <b>78</b> (<code>ă</code>)</p>
-        </div>
-        <div class="card">
-          <h3>Câu đố 3</h3>
-          <p>Nhìn <code>[38, 61, 78]</code> (<code>Tră</code>)<br>→ Đoán <b>56</b> (<code>m</code>)</p>
-        </div>
-        <div class="card">
-          <h3>Câu đố 4</h3>
-          <p>Nhìn <code>[38,61,78,56]</code> (<code>Trăm</code>)<br>→ Đoán <b>1</b> (<code>␣</code>)</p>
-        </div>
-      </div>
+      <div class="anim-stage" data-scene="L02_15"></div>
+      <div class="tip">Với <code>block_size = 8</code>, chỉ 1 cửa sổ văn bản duy nhất tự động đẻ ra ngay <b>8 cặp đề – đáp án (x, y)</b> gối đầu nhau!</div>
     </section>
 
     <!-- Slide 16: Code-walk 5 - Cắt cặp (x, y) với block_size -->
@@ -322,10 +259,10 @@
       <h2>Tự tay gõ code 5: Cắt cặp đề bài <code>x</code> &amp; đáp án <code>y</code></h2>
       <div class="code-walk" data-analogy="Khi bạn cắt một đoạn 8 ký tự làm đề bài x ('Trăm năm'), đáp án y chính là đoạn 8 ký tự dịch sang phải đúng 1 bước ('răm năm '). Nhờ vậy, chỉ với 1 đoạn cắt duy nhất, máy học được liền lúc 8 tình huống: nhìn 1 chữ đoán chữ thứ 2, nhìn 2 chữ đoán chữ thứ 3... cho đến nhìn 8 chữ đoán chữ thứ 9!" data-intro="Hãy nhìn vào bài thực hành code số 5 của Bài 02 để thấy cách một đoạn văn bản dài đúng 8 chữ lại chứa đựng tới 8 bài tập đoán chữ nối tiếp nhau cho AI học!" data-intro-spoken="Hãy nhìn vào bài thực hành cốt số năm của Bài không hai để thấy cách một đoạn văn bản dài đúng tám chữ lại chứa đựng tới tám bài tập đoán chữ nối tiếp nhau cho Ây-Ai học!">
         <pre class="code"><span class="code-line" data-exp="Ở dòng số 1: Ta đặt kích thước cửa sổ ngữ cảnh tối đa block_size = 8, nghĩa là mỗi lần mô hình nhìn tối đa 8 ký tự liên tiếp để đoán ký tự tiếp theo." data-spoken="Ở dòng số một: Ta đặt kích thước cửa sổ ngữ cảnh tối đa bờ-lốc sai bằng tám, nghĩa là mỗi lần mô hình nhìn tối đa tám ký tự liên tiếp để đoán ký tự tiếp theo." data-sim-in="📥 Số nguyên 8" data-sim-op="📏 Thiết lập độ rộng cửa sổ nhìn (context length) = 8 ký tự" data-sim-out="💾 block_size = 8" data-vars="block_size = 8"><span class="ln-num">1</span>block_size = 8</span>
-<span class="code-line" data-exp="Ở dòng số 2: Đề bài x cắt 8 con số đầu tiên từ vị trí 0 đến trước vị trí 8 của train_data, tương ứng với 8 ký tự của cụm 'Trăm năm'." data-spoken="Ở dòng số hai: Đề bài ích cắt tám con số đầu tiên từ vị trí không đến trước vị trí tám của trên đa-ta, tương ứng với tám ký tự của cụm Trăm năm." data-sim-in="📥 train_data[0 : 8]" data-sim-op="✂️ Cắt 8 mã số đầu tiên làm chuỗi đề bài x" data-sim-out="💾 x = [38, 61, 78, 56, 1, 57, 78, 56] ('Trăm năm')" data-vars="x = tensor([38, 61, 78, 56, 1, 57, 78, 56])  ('Trăm năm')"><span class="ln-num">2</span>x = train_data[0 : block_size]</span>
-<span class="code-line" data-exp="Ở dòng số 3: Đáp án y cắt 8 con số dịch sang phải đúng 1 vị trí (từ vị trí 1 đến vị trí 8), tương ứng với cụm 'răm năm ' để làm mục tiêu cần đoán tại mỗi bước." data-spoken="Ở dòng số ba: Đáp án y dài cắt tám con số dịch sang phải đúng một vị trí, từ vị trí một đến vị trí tám, tương ứng với cụm răm năm cách, để làm mục tiêu cần đoán tại mỗi bước." data-sim-in="📥 train_data[1 : 9] (dịch phải 1 ô so với x)" data-sim-op="✂️ Cắt 8 mã số kế tiếp làm đáp án y" data-sim-out="💾 y = [61, 78, 56, 1, 57, 78, 56, 1] ('răm năm ')" data-vars="y = tensor([61, 78, 56, 1, 57, 78, 56, 1])   ('răm năm ')"><span class="ln-num">3</span>y = train_data[1 : block_size + 1]</span>
+<span class="code-line" data-exp="Ở dòng số 2: Đề bài x cắt 8 con số đầu tiên từ vị trí 0 đến trước vị trí 8 của train_data, tương ứng với 8 ký tự của cụm 'Trăm năm'." data-spoken="Ở dòng số hai: Đề bài ích cắt tám con số đầu tiên từ vị trí không đến trước vị trí tám của trên đa-ta, tương ứng với tám ký tự của cụm Trăm năm." data-sim-in="📥 train_data[0 : 8]" data-sim-op="✂️ Cắt 8 mã số đầu tiên làm chuỗi đề bài x" data-sim-out="💾 x = [24, 44, 75, 39, 1, 40, 75, 39] ('Trăm năm')" data-vars="x = tensor([24, 44, 75, 39, 1, 40, 75, 39])  ('Trăm năm')"><span class="ln-num">2</span>x = train_data[0 : block_size]</span>
+<span class="code-line" data-exp="Ở dòng số 3: Đáp án y cắt 8 con số dịch sang phải đúng 1 vị trí (từ vị trí 1 đến vị trí 8), tương ứng với cụm 'răm năm ' để làm mục tiêu cần đoán tại mỗi bước." data-spoken="Ở dòng số ba: Đáp án y dài cắt tám con số dịch sang phải đúng một vị trí, từ vị trí một đến vị trí tám, tương ứng với cụm răm năm cách, để làm mục tiêu cần đoán tại mỗi bước." data-sim-in="📥 train_data[1 : 9] (dịch phải 1 ô so với x)" data-sim-op="✂️ Cắt 8 mã số kế tiếp làm đáp án y" data-sim-out="💾 y = [44, 75, 39, 1, 40, 75, 39, 1] ('răm năm ')" data-vars="y = tensor([44, 75, 39, 1, 40, 75, 39, 1])   ('răm năm ')"><span class="ln-num">3</span>y = train_data[1 : block_size + 1]</span>
 <span class="code-line" data-exp="Ở dòng số 4: Vòng lặp for t in range(block_size): cho biến thời gian t chạy lần lượt qua 8 mốc: từ t = 0 (nhìn 1 chữ) đến t = 7 (nhìn đủ 8 chữ)." data-spoken="Ở dòng số bốn: Vòng lặp pho tê in rên bờ-lốc sai cho biến thời gian tê chạy lần lượt qua tám mốc: từ tê bằng không, nhìn một chữ, đến tê bằng bảy, nhìn đủ tám chữ." data-sim-in="📥 range(8) tạo các bước t = 0, 1, 2, 3, 4, 5, 6, 7" data-sim-op="🔁 Mở dần cửa sổ ngữ cảnh từ 1 chữ lên 2 chữ, 3 chữ... 8 chữ" data-sim-out="⚡ Chạy 8 lượt in đề bài và đáp án ở Dòng 5" data-vars="Vòng lặp t = 0, 1, 2, ..., 7"><span class="ln-num">4</span>for t in range(block_size):</span>
-<span class="code-line" data-exp="Và ở dòng số 5: Tại mỗi bước t, máy lấy các chữ từ đầu đến vị trí t là x[:t+1] làm đề bài, và chữ đúng cần đoán ngay sau đó chính là con số y[t]!" data-spoken="Và ở dòng số năm: Tại mỗi bước tê, máy lấy các chữ từ đầu đến vị trí tê là ích từ đầu đến tê cộng một làm đề bài, và chữ đúng cần đoán ngay sau đó chính là con số y tại vị trí tê!" data-sim-in="📥 Ngữ cảnh x[:t+1] và mục tiêu y[t]" data-sim-op="🖨️ t=0: nhìn [38] ('T') đoán 61 ('r') ... t=3: nhìn [38,61,78,56] ('Trăm') đoán 1 (' ')" data-sim-out="🖥️ In ra trọn bộ 8 bài tập đoán chữ liên hoàn!" data-vars="t=0: nhìn [38] đoán 61&#10;t=3: nhìn [38, 61, 78, 56] đoán 1"><span class="ln-num">5</span>    print(f"Nhìn {x[:t+1].tolist()} -> cần đoán {y[t].item()}")</span></pre>
+<span class="code-line" data-exp="Và ở dòng số 5: Tại mỗi bước t, máy lấy các chữ từ đầu đến vị trí t là x[:t+1] làm đề bài, và chữ đúng cần đoán ngay sau đó chính là con số y[t]!" data-spoken="Và ở dòng số năm: Tại mỗi bước tê, máy lấy các chữ từ đầu đến vị trí tê là ích từ đầu đến tê cộng một làm đề bài, và chữ đúng cần đoán ngay sau đó chính là con số y tại vị trí tê!" data-sim-in="📥 Ngữ cảnh x[:t+1] và mục tiêu y[t]" data-sim-op="🖨️ t=0: nhìn [24] ('T') đoán 44 ('r') ... t=3: nhìn [24,44,75,39] ('Trăm') đoán 1 (' ')" data-sim-out="🖥️ In ra trọn bộ 8 bài tập đoán chữ liên hoàn!" data-vars="t=0: nhìn [24] đoán 44&#10;t=3: nhìn [24, 44, 75, 39] đoán 1"><span class="ln-num">5</span>    print(f"Nhìn {x[:t+1].tolist()} -> cần đoán {y[t].item()}")</span></pre>
         <div class="trace-panel">
           <div class="trace-header"><span>🔍 Giải phẫu từng dòng code</span><button type="button" class="trace-step-btn">▶ Bước tiếp</button></div>
           <div class="trace-explain">Bấm vào từng dòng code hoặc nút Bước tiếp...</div>
@@ -362,7 +299,11 @@
     </section>
 
   </div>
-  <script src="../narration/lesson02.js?v=5"></script>
-  <script src="assets/engine.js?v=5"></script>
+  <script src="../narration/lesson02.js?v=6"></script>
+  <script src="assets/code_examples_part1.js?v=6"></script>
+  <script src="assets/lesson_diagrams.js?v=6"></script>
+  <script src="assets/anim_studio.js?v=6"></script>
+  <script src="assets/anim_part1.js?v=6"></script>
+  <script src="assets/engine.js?v=6"></script>
 </body>
 </html>

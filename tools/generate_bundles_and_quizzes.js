@@ -11,6 +11,7 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const NB_DIR = path.join(ROOT, 'notebooks');
 const EX_DIR = path.join(ROOT, 'exercises');
+const DIAG_DIR = path.join(ROOT, 'diagrams');
 const OUT_JS = path.join(ROOT, 'slides', 'assets', 'course_bundle.js');
 
 const notebooks = {};
@@ -24,9 +25,16 @@ for (const f of fs.readdirSync(EX_DIR).filter(x => x.endsWith('_quiz.md')).sort(
   quizzes[f] = raw;
 }
 
+const diagrams = {};
+if (fs.existsSync(DIAG_DIR)) {
+  for (const f of fs.readdirSync(DIAG_DIR).filter(x => x.endsWith('.drawio')).sort()) {
+    diagrams[f] = fs.readFileSync(path.join(DIAG_DIR, f), 'utf8');
+  }
+}
+
 const bundleContent =
   "// Tự động sinh bởi tools/generate_bundles_and_quizzes.js\n" +
-  "window.COURSE_BUNDLE = " + JSON.stringify({ notebooks, quizzes }) + ";\n";
+  "window.COURSE_BUNDLE = " + JSON.stringify({ notebooks, quizzes, diagrams }) + ";\n";
 
 fs.writeFileSync(OUT_JS, bundleContent, 'utf8');
 console.log("Đã tạo slides/assets/course_bundle.js (" + Math.round(bundleContent.length / 1024) + " KB)");

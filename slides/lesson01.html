@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bài 01 – Python vừa đủ dùng</title>
-  <link rel="stylesheet" href="assets/engine.css?v=5">
+  <link rel="stylesheet" href="assets/engine.css?v=6">
 </head>
 <body>
   <div class="deck" data-lesson="01">
@@ -79,27 +79,7 @@
     <!-- Slide 5: Viên gạch 2 - Chuỗi ký tự -->
     <section class="slide">
       <h2>2. Chuỗi (<code>str</code>) = Đoàn tàu chở từng ký tự 🚃</h2>
-      <p>Mỗi toa tàu chở <b>1 ký tự</b> (kể cả dấu cách <code>␣</code>) và được đánh số vị trí từ <b>0</b>:</p>
-      <div class="tokens center">
-        <span class="token" data-id="0">T</span>
-        <span class="token" data-id="1">r</span>
-        <span class="token" data-id="2">ă</span>
-        <span class="token" data-id="3">m</span>
-        <span class="token gray" data-id="4">␣</span>
-        <span class="token alt" data-id="5">n</span>
-        <span class="token alt" data-id="6">ă</span>
-        <span class="token alt" data-id="7">m</span>
-      </div>
-      <div class="two-col">
-        <div class="card">
-          <h3>Lấy 1 toa: <code>cau[vị_trí]</code></h3>
-          <p><code>cau[0]</code> → <code>"T"</code> (toa đầu tiên)<br><code>cau[4]</code> → <code>" "</code> (khoảng trắng)</p>
-        </div>
-        <div class="card">
-          <h3>Cắt nhiều toa: <code>cau[đầu:cuối]</code></h3>
-          <p><code>cau[0:4]</code> lấy từ toa 0 đến <b>trước toa 4</b> (tức toa 0, 1, 2, 3) → <code>"Trăm"</code></p>
-        </div>
-      </div>
+      <div class="anim-stage" data-scene="L01_05"></div>
       <div class="warning">Quy tắc vàng trong Python: Luôn đếm vị trí bắt đầu từ <b>số 0</b>!</div>
     </section>
 
@@ -123,44 +103,14 @@
     <!-- Slide 7: Viên gạch 3 - Danh sách (List) -->
     <section class="slide">
       <h2>3. Danh sách (<code>list</code>) = Khay nhiều ngăn 🍱</h2>
-      <div class="two-col">
-        <div>
-          <ul class="bullets">
-            <li>Viết bằng cặp <b>ngoặc vuông</b> <code>[ ... ]</code>, ngăn cách bởi dấu phẩy</li>
-            <li>Chứa được nhiều từ hoặc nhiều con số theo đúng thứ tự</li>
-            <li>Dùng <code>.append(món_mới)</code> để nối thêm vào ngăn cuối cùng</li>
-          </ul>
-        </div>
-        <div class="card">
-          <h3>Ví dụ khay chứa mã số:</h3>
-          <div class="tokens center">
-            <span class="token" data-id="ngăn 0">38</span>
-            <span class="token alt" data-id="ngăn 1">61</span>
-            <span class="token amber" data-id="ngăn 2">78</span>
-            <span class="token green" data-id="ngăn 3">56</span>
-          </div>
-          <p class="center muted"><code>ma_so = [38, 61, 78, 56]</code></p>
-        </div>
-      </div>
+      <div class="anim-stage" data-scene="L01_07"></div>
+      <p class="center muted" style="margin-top:8px;"><code>ma_so = [24, 44, 75, 39]</code> — Khay List giữ nguyên thứ tự và cho phép thêm/lấy phần tử linh hoạt.</p>
     </section>
 
     <!-- Slide 8: Viên gạch 4 - Từ điển (Dict) -->
     <section class="slide">
       <h2>4. Từ điển (<code>dict</code>) = Sổ tra cứu siêu tốc 📖</h2>
-      <div class="two-col">
-        <div>
-          <ul class="bullets">
-            <li>Viết bằng cặp <b>ngoặc nhọn</b> <code>{ chìa_khóa : giá_trị }</code></li>
-            <li>Đưa <b>chìa khóa (Key)</b> vào, lấy ra <b>giá trị (Value)</b> ngay lập tức</li>
-            <li>Là trái tim của bộ <b>Tokenizer</b> (tra chữ ra mã số)</li>
-          </ul>
-        </div>
-        <div class="flow">
-          <div class="step">Chìa khóa (Key)<br><span class="token">T</span></div>
-          <div class="step">Tra sổ<br><code>stoi["T"]</code></div>
-          <div class="step">Giá trị (Value)<br><span class="token amber">10</span></div>
-        </div>
-      </div>
+      <div class="anim-stage" data-scene="L01_08"></div>
       <div class="analogy">Giống danh bạ điện thoại: tìm theo <b>tên người</b> (Key) để lấy <b>số điện thoại</b> (Value) trong nháy mắt!</div>
     </section>
 
@@ -184,20 +134,7 @@
     <!-- Slide 10: Viên gạch 5 - Vòng lặp For & Điều kiện If -->
     <section class="slide">
       <h2>5. Vòng lặp <code>for</code> &amp; Điều kiện <code>if</code> 🔁</h2>
-      <div class="two-col">
-        <div class="card">
-          <h3>Vòng lặp <code>for</code></h3>
-          <p>Duyệt qua từng phần tử trong chuỗi hoặc danh sách để xử lý tự động:</p>
-          <pre class="code">for ch in "Kiều":
-    print(ch)</pre>
-        </div>
-        <div class="card">
-          <h3>Điều kiện <code>if / else</code></h3>
-          <p>Kiểm tra đúng hay sai để rẽ nhánh quyết định:</p>
-          <pre class="code">if ch in stoi:
-    print("Đã có mã số!")</pre>
-        </div>
-      </div>
+      <div class="anim-stage" data-scene="L01_10"></div>
       <div class="warning">Các dòng nằm bên trong <code>for</code> hoặc <code>if</code> bắt buộc phải <b>thụt lề vào 4 dấu cách</b>!</div>
     </section>
 
@@ -221,23 +158,7 @@
     <!-- Slide 12: Viên gạch 6 - Hàm (def & return) -->
     <section class="slide">
       <h2>6. Hàm (<code>def</code>) = Cỗ máy đóng gói công thức 🍹</h2>
-      <div class="diagram">
-        <svg viewBox="0 0 860 210" width="100%" height="195" xmlns="http://www.w3.org/2000/svg">
-          <rect x="30" y="65" width="200" height="80" rx="14" fill="#eef2ff" stroke="#6366f1" stroke-width="3"/>
-          <text x="130" y="102" text-anchor="middle" font-size="21" font-weight="700" fill="#312e81">Đầu vào (Tham số)</text>
-          <text x="130" y="128" text-anchor="middle" font-size="19" fill="#4338ca"><code>"Trăm"</code></text>
-          <path d="M240 105 H315" stroke="#6366f1" stroke-width="5" stroke-linecap="round"/>
-          <polygon points="315,93 337,105 315,117" fill="#6366f1"/>
-          <rect x="345" y="40" width="200" height="130" rx="20" fill="#6366f1"/>
-          <text x="445" y="96" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">def ma_hoa(tu):</text>
-          <text x="445" y="130" text-anchor="middle" font-size="18" fill="#e0e7ff">Xử lý bên trong hàm</text>
-          <path d="M555 105 H630" stroke="#06b6d4" stroke-width="5" stroke-linecap="round"/>
-          <polygon points="630,93 652,105 630,117" fill="#06b6d4"/>
-          <rect x="660" y="65" width="175" height="80" rx="14" fill="#ecfeff" stroke="#06b6d4" stroke-width="3"/>
-          <text x="747" y="102" text-anchor="middle" font-size="21" font-weight="700" fill="#0e7490">Đầu ra (return)</text>
-          <text x="747" y="128" text-anchor="middle" font-size="19" fill="#0e7490"><code>[10,25,31,42]</code></text>
-        </svg>
-      </div>
+      <div class="anim-stage" data-scene="L01_12"></div>
       <div class="analogy">Viết công thức vào <code>def</code> một lần, sau đó gọi tên hàm bao nhiêu lần tùy thích!</div>
     </section>
 
@@ -342,7 +263,11 @@
     </section>
 
   </div>
-  <script src="../narration/lesson01.js?v=5"></script>
-  <script src="assets/engine.js?v=5"></script>
+  <script src="../narration/lesson01.js?v=6"></script>
+  <script src="assets/code_examples_part1.js?v=6"></script>
+  <script src="assets/lesson_diagrams.js?v=6"></script>
+  <script src="assets/anim_studio.js?v=6"></script>
+  <script src="assets/anim_part1.js?v=6"></script>
+  <script src="assets/engine.js?v=6"></script>
 </body>
 </html>

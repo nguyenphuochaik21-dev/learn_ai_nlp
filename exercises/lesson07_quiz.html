@@ -51,7 +51,6 @@
       <div class="q-card" data-q="1" data-correct="B">
         <div class="q-title"><span class="q-badge">Câu 1</span> Một tầng `Block` tiêu chuẩn trong tòa nhà Transformer (`GPTMini`) gồm hai bộ phận xử lý chính nào nối tiếp nhau?</div>
         <div class="q-opts">
-          
             <button type="button" class="q-opt" data-opt="A">
               <span class="opt-let">A</span>
               <span>`MultiHeadAttention` (họp bàn trao đổi thông tin giữa các chữ) rồi đến `FeedForward` (mỗi vị trí tự suy ngẫm riêng).</span>
@@ -71,14 +70,12 @@
               <span class="opt-let">D</span>
               <span>Bộ cắt chữ (`encode`) rồi đến bộ ghép chữ (`decode`).</span>
             </button>
-          
-        </div>
+          </div>
         <div class="q-feedback"></div>
       </div>
       <div class="q-card" data-q="2" data-correct="B">
         <div class="q-title"><span class="q-badge">Câu 2</span> Kỹ thuật viết code `x = x + self.sa(self.ln1(x))` (cộng kết quả xử lý vào lại chính tín hiệu gốc `x`) được gọi là gì và có tác dụng gì?</div>
         <div class="q-opts">
-          
             <button type="button" class="q-opt" data-opt="A">
               <span class="opt-let">A</span>
               <span>Gọi là **Dropout**, dùng để xóa bớt thông tin gốc.</span>
@@ -98,14 +95,12 @@
               <span class="opt-let">D</span>
               <span>Gọi là **Tokenization**, dùng để đổi chữ thành số.</span>
             </button>
-          
-        </div>
+          </div>
         <div class="q-feedback"></div>
       </div>
       <div class="q-card" data-q="3" data-correct="B">
         <div class="q-title"><span class="q-badge">Câu 3</span> Trong quá trình huấn luyện `GPTMini`, nếu bạn thấy điểm phạt trên tập học (`loss train`) giảm xuống rất thấp (ví dụ `0.5`), nhưng điểm phạt trên tập kiểm tra (`loss val`) lại tăng ngược lên cao (ví dụ `2.3`), đó là hiện tượng gì và thông số nào giúp hạn chế nó?</div>
         <div class="q-opts">
-          
             <button type="button" class="q-opt" data-opt="A">
               <span class="opt-let">A</span>
               <span>Hiện tượng **Overfitting (Học vẹt thuộc lòng thay vì hiểu)**; có thể hạn chế bằng **Dropout** (ví dụ `dropout = 0.2` – ngẫu nhiên tắt một phần kết nối khi học).</span>
@@ -125,14 +120,12 @@
               <span class="opt-let">D</span>
               <span>Hiện tượng GPU chạy quá nhanh; cần chuyển sang CPU.</span>
             </button>
-          
-        </div>
+          </div>
         <div class="q-feedback"></div>
       </div>
       <div class="q-card" data-q="4" data-correct="B">
         <div class="q-title"><span class="q-badge">Câu 4</span> Lớp cuối cùng `self.lm_head = nn.Linear(n_embd, vocab_size)` ở "sân thượng" của tòa nhà `GPTMini` trả ra kết quả gì cho mỗi vị trí chữ?</div>
         <div class="q-opts">
-          
             <button type="button" class="q-opt" data-opt="A">
               <span class="opt-let">A</span>
               <span>Trả ra ngay một chữ cái duy nhất bằng tiếng Việt.</span>
@@ -152,14 +145,12 @@
               <span class="opt-let">D</span>
               <span>Trả ra bản đồ nhiệt Attention.</span>
             </button>
-          
-        </div>
+          </div>
         <div class="q-feedback"></div>
       </div>
       <div class="q-card" data-q="5" data-correct="B">
         <div class="q-title"><span class="q-badge">Câu 5</span> Khi lưu mô hình vào file `gpt_mini_kieu.pt` bằng lệnh `torch.save(...)`, thành phần `"model": model.state_dict()` chứa thứ gì bên trong?</div>
         <div class="q-opts">
-          
             <button type="button" class="q-opt" data-opt="A">
               <span class="opt-let">A</span>
               <span>Toàn bộ văn bản Truyện Kiều gốc.</span>
@@ -179,8 +170,7 @@
               <span class="opt-let">D</span>
               <span>Trình duyệt Google Chrome và tài khoản Colab.</span>
             </button>
-          
-        </div>
+          </div>
         <div class="q-feedback"></div>
       </div>
       <div class="q-card essay">

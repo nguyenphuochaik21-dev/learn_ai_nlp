@@ -2,6 +2,8 @@
 %% md
 # Bài 07 – Lắp ráp & Train GPT mini (Dự án chính!) 🏗️✨
 
+> 🗺️ **Vị trí trong quy trình tạo GPT mini (Chặng 3/4 – Hoàn thiện & Train Tòa tháp GPTMini):** Đây là đỉnh cao kết nối toàn bộ Bài 00–06! Ta ghép **Token + Position Embedding → 4 tầng `Transformer Block` (MHA + FeedForward GELU + Residual + LayerNorm) → `lm_head`**, chạy vòng lặp "5 dòng vàng" 3.000 bước trên GPU và đóng gói bộ não **`gpt_mini_kieu.pt`**.
+
 Chào mừng bạn đến với **bài học quan trọng nhất của toàn khóa học**! Từ bài 00 đến bài 06, bạn đã tự tay chế tạo từng linh kiện: bộ cắt chữ (Tokenizer), bản đồ ý nghĩa (Embedding), thám tử chú ý (Attention) và cách máy học (Gradient Descent).
 
 Hôm nay, chúng ta sẽ **lắp tất cả thành một mô hình `GPTMini` hoàn chỉnh** – có cấu trúc bên trong **giống hệt kiến trúc GPT của OpenAI**, chỉ thu nhỏ kích thước để chạy vừa trên Google Colab. Cuối bài, bạn sẽ có một **"Thi sĩ AI"** biết sáng tác thơ lục bát mang âm hưởng Nguyễn Du!
@@ -341,7 +343,7 @@ print("=" * 45)
 %% md
 ### 👀 Bạn vừa thấy gì?
 Thật kỳ diệu! Hãy nhớ rằng **chúng ta chưa từng dạy mô hình bất kỳ quy tắc ngữ pháp hay luật thơ lục bát nào**:
-- Mô hìnhเริ่มต้น từ con số 0, chỉ học cách **đoán ký tự tiếp theo**.
+- Mô hình bắt đầu từ con số 0, chỉ học cách **đoán ký tự tiếp theo**.
 - Thế nhưng nó tự học được cách **ghép âm tiết tiếng Việt chuẩn xác**, tự biết **viết hoa đầu dòng**, **chấm câu cuối dòng**, và đặc biệt là tự bắt nhịp **câu 6 chữ xen kẽ câu 8 chữ** theo đúng thể thơ lục bát của Truyện Kiều!
 
 %% md

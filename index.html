@@ -291,6 +291,196 @@
       border-color: #cbd5e1;
     }
     .btn-quiz:hover { background: #e2e8f0; }
+    .btn-drawio {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+    }
+    .btn-drawio:hover { background: linear-gradient(135deg, #047857, #059669); }
+
+    /* Stage badges */
+    .badge-stage {
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+    .stage-1 { background: #ecfeff; color: #0e7490; border-color: #67e8f9; }
+    .stage-2 { background: #eef2ff; color: #3730a3; border-color: #c7d2fe; }
+    .stage-3 { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+    .stage-4 { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+
+    /* Visual Blueprint Showcase */
+    .blueprint-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+    }
+    .blueprint-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .blueprint-note {
+      font-size: 0.94rem;
+      color: var(--text-muted);
+    }
+    .blueprint-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .blueprint-svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .blueprint-svg-wrap svg {
+      min-width: 820px;
+      display: block;
+    }
+    #bp-orb {
+      transition: cx .45s cubic-bezier(.22, 1, .36, 1), cy .45s cubic-bezier(.22, 1, .36, 1);
+    }
+    .bp-player-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding: 8px 12px;
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 12px;
+    }
+    .bp-player-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .bp-btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, .35);
+      background: rgba(255, 255, 255, .08);
+      color: #e2e8f0;
+      cursor: pointer;
+      transition: background .15s, border-color .15s;
+    }
+    .bp-btn:hover { background: rgba(255, 255, 255, .18); }
+    .bp-btn.primary { background: linear-gradient(135deg, #4f46e5, #06b6d4); border-color: transparent; color: #fff; }
+    .bp-btn.step.active { background: #f59e0b; border-color: #fbbf24; color: #0f172a; }
+    .bp-caption {
+      font-size: 13.5px;
+      color: #e0f2fe;
+      font-weight: 500;
+      flex: 1 1 280px;
+    }
+    .bp-node { transition: opacity .35s ease, filter .35s ease; }
+    .bp-dim .bp-node { opacity: .34; filter: saturate(.6); }
+    .bp-node.bp-hot { opacity: 1 !important; filter: drop-shadow(0 6px 14px rgba(99, 102, 241, .35)); }
+
+    /* Sơ đồ quy trình cô đọng & Note từng bài trên trang chủ */
+    .lesson-diag-box {
+      margin-top: 20px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, .05);
+    }
+    .ld-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .ld-head h3 { margin: 0; font-size: 18px; color: #1e1b4b; }
+    .ld-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .ld-tab {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      cursor: pointer;
+      transition: all .15s ease;
+    }
+    .ld-tab:hover { border-color: #6366f1; color: #4338ca; }
+    .ld-tab.active { background: #4f46e5; border-color: #4f46e5; color: #ffffff; }
+    .ld-svg-wrap {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px;
+      overflow-x: auto;
+      margin-bottom: 12px;
+    }
+    .ld-svg-wrap svg { min-width: 720px; display: block; }
+    .ld-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .ld-step {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #06b6d4;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 13px;
+      line-height: 1.42;
+    }
+    .ld-step b { color: #0f172a; display: block; margin-bottom: 3px; }
+    .ld-step code {
+      display: block;
+      background: #e0e7ff;
+      color: #312e81;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 11.5px;
+      margin-bottom: 4px;
+    }
+    .ld-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+    }
+    .ld-foot-btns { display: flex; gap: 8px; flex-wrap: wrap; }
 
     /* Metaphors Table */
     .metaphor-grid {
@@ -331,16 +521,17 @@
       <div class="hero-badge">🇻🇳 Khóa học AI thực hành dành riêng cho người Non-IT</div>
       <h1>Tự tay train <span>GPT mini</span><br>Hiểu ChatGPT từ con số 0</h1>
       <p class="lead">
-        Không cần nền tảng lập trình, không sợ toán cao cấp. Qua 9 bài học trực quan và gần gũi, bạn sẽ tự tay huấn luyện một mô hình GPT mini biết <b>làm thơ lục bát giọng Truyện Kiều</b> và hiểu thấu bên trong ChatGPT hoạt động như thế nào!
+        Không cần nền tảng lập trình, không sợ toán cao cấp. Qua 9 bài học chia thành <b>4 Chặng mạch lạc</b>, bạn sẽ tự tay xây dựng mô hình GPT mini (1,85 triệu tham số) biết <b>làm thơ lục bát Truyện Kiều</b> và tinh chỉnh thành trợ lý hỏi đáp!
       </p>
       <div class="hero-pills">
         <div class="pill">🎯 Dành cho người mới bắt đầu</div>
-        <div class="pill">🗣️ Slide thuyết minh tiếng Việt</div>
+        <div class="pill">🗺️ Quy trình 4 Chặng rõ ràng</div>
         <div class="pill">☁️ Chạy 100% trên Google Colab miễn phí</div>
-        <div class="pill">📜 Dữ liệu: Truyện Kiều (3.254 câu thơ)</div>
+        <div class="pill">📜 Dữ liệu: Truyện Kiều (3.254 câu · 103.920 ký tự)</div>
       </div>
       <div class="cta-row">
         <a href="#danh-sach-bai-hoc" class="btn-hero btn-primary">🚀 Bắt đầu học ngay (Bài 00)</a>
+        <a href="#so-do-tong-the" class="btn-hero btn-outline">🗺️ Xem Sơ đồ Quy trình &amp; Tải Draw.io</a>
         <a href="#huong-dan-colab" class="btn-hero btn-outline">🧭 Hướng dẫn mở Google Colab</a>
       </div>
     </div>
@@ -395,23 +586,244 @@
       </div>
     </section>
 
+    <!-- Sơ đồ tổng thể & chi tiết quy trình tạo GPT mini -->
+    <section class="block" id="so-do-tong-the">
+      <h2 class="section-title">🗺️ Bản đồ Toàn cảnh Quy trình Tạo GPT mini → ChatGPT</h2>
+      <p class="section-sub">Toàn bộ khóa học đi qua 4 Chặng liên hoàn. Nhìn vào sơ đồ này, bạn sẽ luôn biết mỗi bài học là mảnh ghép nào trong bức tranh lớn.</p>
+
+      <div class="blueprint-card">
+        <div class="blueprint-toolbar">
+          <div class="blueprint-note">
+            <b>📐 Bản vẽ Draw.io chi tiết (11 trang):</b> Trang 1–2 tóm tắt luồng 4 Chặng &amp; kiến trúc <code>GPTMini</code> · Trang 3–11 là <b>9 sơ đồ quy trình riêng cho Bài 00 → Bài 08</b> kèm tóm tắt ghi chú.
+          </div>
+          <div class="blueprint-actions">
+            <button type="button" class="btn-action btn-drawio" data-dl-drawio="gpt_mini_quy_trinh_tong_the.drawio">⬇️ Tải file sơ đồ (.drawio)</button>
+            <a class="btn-action btn-colab" href="https://app.diagrams.net/" target="_blank" rel="noopener">🌐 Mở web app.diagrams.net</a>
+          </div>
+        </div>
+
+        <div class="bp-player-bar" id="bp-player">
+          <div class="bp-player-btns">
+            <button type="button" class="bp-btn primary" id="bp-toggle">⏸ Tạm dừng</button>
+            <button type="button" class="bp-btn" id="bp-replay">↻ Chạy lại</button>
+            <button type="button" class="bp-btn step active" data-bp-step="0">1. Dữ liệu</button>
+            <button type="button" class="bp-btn step" data-bp-step="1">2. Tự học</button>
+            <button type="button" class="bp-btn step" data-bp-step="2">3. GPTMini</button>
+            <button type="button" class="bp-btn step" data-bp-step="3">4. ChatGPT</button>
+            <button type="button" class="bp-btn step" data-bp-step="4">5. Kiến trúc</button>
+            <button type="button" class="bp-btn step" data-bp-step="5">6. Thang Loss</button>
+          </div>
+          <div class="bp-caption" id="bp-caption">Đang mô phỏng quy trình 4 chặng tạo GPTMini → ChatGPT...</div>
+        </div>
+
+        <div class="blueprint-svg-wrap">
+          <svg id="bp-svg" class="bp-dim" viewBox="0 0 1100 555" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, system-ui, sans-serif">
+            <!-- Row 1: 4 Stages -->
+            <!-- Stage 1 -->
+            <a href="#card-00" class="bp-node" data-bp-idx="0">
+              <rect x="20" y="14" width="250" height="200" rx="14" fill="#ecfeff" stroke="#06b6d4" stroke-width="2.2"/>
+              <rect x="20" y="14" width="250" height="36" rx="12" fill="#0891b2"/>
+              <text x="145" y="37" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">CHẶNG 1 · BÀI 00–02</text>
+              <text x="145" y="68" text-anchor="middle" font-size="13" font-weight="800" fill="#0e7490">📥 Dữ liệu &amp; Mã hóa</text>
+              <text x="34" y="92" font-size="11.5" fill="#1e293b">• Bài 00: Đoán chữ &amp; Google Colab</text>
+              <text x="34" y="112" font-size="11.5" fill="#1e293b">• Bài 01: 6 viên gạch Python + Bắt lỗi</text>
+              <text x="34" y="132" font-size="11.5" fill="#1e293b">• Bài 02: Unicode NFC → 126 ký tự</text>
+              <text x="34" y="152" font-size="11.5" fill="#1e293b">• Sổ stoi / itos ("Trăm" ↔ [24,44..])</text>
+              <text x="34" y="172" font-size="11.5" fill="#1e293b">• Chia Train 93.528 / Val 10.392</text>
+              <rect x="34" y="182" width="222" height="22" rx="6" fill="#cffafe"/>
+              <text x="145" y="197" text-anchor="middle" font-size="11" font-weight="700" fill="#0e7490">Đầu ra: Tensor (x, y) + Bộ 126 mã</text>
+            </a>
+
+            <!-- Arrow 1->2 -->
+            <line x1="270" y1="114" x2="284" y2="114" stroke="#475569" stroke-width="3"/>
+            <polygon points="282,107 291,114 282,121" fill="#475569"/>
+
+            <!-- Stage 2 -->
+            <a href="#card-03" class="bp-node" data-bp-idx="1">
+              <rect x="290" y="14" width="250" height="200" rx="14" fill="#eef2ff" stroke="#6366f1" stroke-width="2.2"/>
+              <rect x="290" y="14" width="250" height="36" rx="12" fill="#4f46e5"/>
+              <text x="415" y="37" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">CHẶNG 2 · BÀI 03–05</text>
+              <text x="415" y="68" text-anchor="middle" font-size="13" font-weight="800" fill="#3730a3">⚙️ Bigram, Tự học &amp; Embedding</text>
+              <text x="304" y="92" font-size="11.5" fill="#1e293b">• Bài 03: Bảng đếm N, P + Temperature</text>
+              <text x="304" y="112" font-size="11.5" fill="#1e293b">• Bài 04: Neural Bigram &amp; "5 dòng vàng"</text>
+              <text x="304" y="132" font-size="11.5" fill="#1e293b">• Forward → CE → zero → bwd → step</text>
+              <text x="304" y="152" font-size="11.5" fill="#1e293b">• Bài 05: Embedding 24–32d + get_batch</text>
+              <text x="304" y="172" font-size="11.5" fill="#1e293b">• MLPLM mở tầm nhìn block_size = 8</text>
+              <rect x="304" y="182" width="222" height="22" rx="6" fill="#e0e7ff"/>
+              <text x="415" y="197" text-anchor="middle" font-size="11" font-weight="700" fill="#3730a3">Loss giảm: 4.84 → 2.27 → ~1.98</text>
+            </a>
+
+            <!-- Arrow 2->3 -->
+            <line x1="540" y1="114" x2="554" y2="114" stroke="#475569" stroke-width="3"/>
+            <polygon points="552,107 561,114 552,121" fill="#475569"/>
+
+            <!-- Stage 3 -->
+            <a href="#card-06" class="bp-node" data-bp-idx="2">
+              <rect x="560" y="14" width="250" height="200" rx="14" fill="#fffbeb" stroke="#f59e0b" stroke-width="2.2"/>
+              <rect x="560" y="14" width="250" height="36" rx="12" fill="#d97706"/>
+              <text x="685" y="37" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">CHẶNG 3 · BÀI 06–07</text>
+              <text x="685" y="68" text-anchor="middle" font-size="13" font-weight="800" fill="#b45309">🔥 Attention &amp; GPTMini (1,85M)</text>
+              <text x="574" y="92" font-size="11.5" fill="#1e293b">• Bài 06: Pos Emb + Q-K-V + Mask -inf</text>
+              <text x="574" y="112" font-size="11.5" fill="#1e293b">• Multi-Head: 6 thám tử nhìn song song</text>
+              <text x="574" y="132" font-size="11.5" fill="#1e293b">• Bài 07: 4×Block (LN + MHA + GELU</text>
+              <text x="574" y="152" font-size="11.5" fill="#1e293b">  + đường cao tốc tắt Residual)</text>
+              <text x="574" y="172" font-size="11.5" fill="#1e293b">• Train GPU 3.000 bước → gpt_mini.pt</text>
+              <rect x="574" y="182" width="222" height="22" rx="6" fill="#fef3c7"/>
+              <text x="685" y="197" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">Loss 1.48 · Tự viết thơ lục bát 6–8!</text>
+            </a>
+
+            <!-- Arrow 3->4 -->
+            <line x1="810" y1="114" x2="824" y2="114" stroke="#475569" stroke-width="3"/>
+            <polygon points="822,107 831,114 822,121" fill="#475569"/>
+
+            <!-- Stage 4 -->
+            <a href="#card-08" class="bp-node" data-bp-idx="3">
+              <rect x="830" y="14" width="250" height="200" rx="14" fill="#ecfdf5" stroke="#10b981" stroke-width="2.2"/>
+              <rect x="830" y="14" width="250" height="36" rx="12" fill="#059669"/>
+              <text x="955" y="37" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">CHẶNG 4 · BÀI 08</text>
+              <text x="955" y="68" text-anchor="middle" font-size="13" font-weight="800" fill="#047857">💬 Từ GPTMini → ChatGPT</text>
+              <text x="844" y="92" font-size="11.5" fill="#1e293b">• Temperature (0.8) &amp; Top-k (lọc rác)</text>
+              <text x="844" y="112" font-size="11.5" fill="#1e293b">• Nâng tầm: BPE + Scaling Laws</text>
+              <text x="844" y="132" font-size="11.5" fill="#1e293b">• 3 bước: Pre-train → SFT → RLHF</text>
+              <text x="844" y="152" font-size="11.5" fill="#1e293b">• Tự fine-tune khuôn "Hỏi:\nĐáp:"</text>
+              <text x="844" y="172" font-size="11.5" fill="#1e293b">• Hiểu Ảo giác AI (Hallucination) &amp; RAG</text>
+              <rect x="844" y="182" width="222" height="22" rx="6" fill="#d1fae5"/>
+              <text x="955" y="197" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">Đầu ra: Trợ lý hỏi đáp ChatKiều-Mini!</text>
+            </a>
+
+            <!-- Row 2: Inside GPTMini Flow -->
+            <g class="bp-node" data-bp-idx="4">
+            <rect x="20" y="236" width="1060" height="160" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+            <text x="550" y="260" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">🏛️ DÒNG CHẢY DỮ LIỆU BÊN TRONG TÒA THÁP GPT MINI (Bài 07 – 08)</text>
+
+            <rect x="38" y="280" width="152" height="96" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+            <text x="114" y="304" text-anchor="middle" font-size="12" font-weight="800" fill="#0369a1">1. Đầu vào idx</text>
+            <text x="114" y="324" text-anchor="middle" font-size="11" fill="#334155">Batch (64, 128)</text>
+            <text x="114" y="342" text-anchor="middle" font-size="11" fill="#334155">TokEmb (126,192)</text>
+            <text x="114" y="360" text-anchor="middle" font-size="11" fill="#334155">+ PosEmb (128,192)</text>
+
+            <line x1="190" y1="328" x2="210" y2="328" stroke="#475569" stroke-width="2.5"/>
+            <polygon points="208,322 216,328 208,334" fill="#475569"/>
+
+            <rect x="216" y="276" width="380" height="104" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2" stroke-dasharray="5 3"/>
+            <text x="406" y="296" text-anchor="middle" font-size="12" font-weight="800" fill="#b45309">2. Lặp 4 tầng Transformer Block (192 chiều · +Residual)</text>
+            <rect x="228" y="306" width="174" height="62" rx="8" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.5"/>
+            <text x="315" y="326" text-anchor="middle" font-size="11" font-weight="700" fill="#3730a3">LN1 → 6×Head Q-K-V</text>
+            <text x="315" y="343" text-anchor="middle" font-size="10.5" fill="#1e293b">Mask -inf + Softmax</text>
+            <text x="315" y="359" text-anchor="middle" font-size="10.5" font-weight="700" fill="#15803d">+ x (Cao tốc tắt)</text>
+
+            <rect x="412" y="306" width="172" height="62" rx="8" fill="#ecfeff" stroke="#0891b2" stroke-width="1.5"/>
+            <text x="498" y="326" text-anchor="middle" font-size="11" font-weight="700" fill="#0e7490">LN2 → FFN (×4)</text>
+            <text x="498" y="343" text-anchor="middle" font-size="10.5" fill="#1e293b">192 → 768 GELU → 192</text>
+            <text x="498" y="359" text-anchor="middle" font-size="10.5" font-weight="700" fill="#15803d">+ x (Cao tốc tắt)</text>
+
+            <line x1="596" y1="328" x2="616" y2="328" stroke="#475569" stroke-width="2.5"/>
+            <polygon points="614,322 622,328 614,334" fill="#475569"/>
+
+            <rect x="622" y="280" width="144" height="96" rx="10" fill="#fef3c7" stroke="#ca8a04" stroke-width="1.8"/>
+            <text x="694" y="304" text-anchor="middle" font-size="12" font-weight="800" fill="#854d0e">3. Đỉnh tháp</text>
+            <text x="694" y="324" text-anchor="middle" font-size="11" fill="#334155">ln_f (LayerNorm)</text>
+            <text x="694" y="342" text-anchor="middle" font-size="11" fill="#334155">lm_head (192→126)</text>
+            <text x="694" y="360" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">logits (B,T,126)</text>
+
+            <line x1="766" y1="310" x2="788" y2="300" stroke="#dc2626" stroke-width="2.2"/>
+            <polygon points="786,294 795,297 790,305" fill="#dc2626"/>
+            <line x1="766" y1="346" x2="788" y2="356" stroke="#059669" stroke-width="2.2"/>
+            <polygon points="790,350 795,359 786,361" fill="#059669"/>
+
+            <rect x="795" y="274" width="268" height="46" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+            <text x="929" y="293" text-anchor="middle" font-size="11" font-weight="800" fill="#991b1b">🏋️ Train &amp; SFT: Cross-Entropy vs yb</text>
+            <text x="929" y="310" text-anchor="middle" font-size="10.5" fill="#7f1d1d">zero_grad → backward → AdamW.step()</text>
+
+            <rect x="795" y="330" width="268" height="48" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+            <text x="929" y="350" text-anchor="middle" font-size="11" font-weight="800" fill="#065f46">✍️ Sinh thơ/Chat: /Temp + Top-k + Softmax</text>
+            <text x="929" y="367" text-anchor="middle" font-size="10.5" fill="#064e3b">multinomial → cat vào đuôi → lặp từng chữ!</text>
+            </g>
+
+            <!-- Row 3: Loss Progression Ladder -->
+            <g class="bp-node" data-bp-idx="5">
+            <rect x="20" y="416" width="1060" height="126" rx="14" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+            <text x="550" y="438" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">📈 THANG TIẾN HÓA THỰC NGHIỆM: ĐIỂM PHẠT (LOSS) GIẢM DẦN TỪ MÙ CHỮ → THƠ LỤC BÁT &amp; HỎI ĐÁP</text>
+
+            <rect x="34" y="452" width="158" height="76" rx="10" fill="#fee2e2" stroke="#ef4444" stroke-width="1.6"/>
+            <text x="113" y="472" text-anchor="middle" font-size="11.5" font-weight="800" fill="#991b1b">Đoán mò 1/126</text>
+            <text x="113" y="492" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">Loss = 4.84</text>
+            <text x="113" y="513" text-anchor="middle" font-size="10.5" fill="#7f1d1d">"x?9ẠăpL,ộ!" rác</text>
+
+            <rect x="208" y="452" width="158" height="76" rx="10" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.6"/>
+            <text x="287" y="472" text-anchor="middle" font-size="11.5" font-weight="800" fill="#3730a3">Bài 03–04 Bigram</text>
+            <text x="287" y="492" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">Loss ≈ 2.27</text>
+            <text x="287" y="513" text-anchor="middle" font-size="10.5" fill="#312e81">Nhìn 1 chữ: ghép âm</text>
+
+            <rect x="382" y="452" width="158" height="76" rx="10" fill="#cffafe" stroke="#06b6d4" stroke-width="1.6"/>
+            <text x="461" y="472" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0e7490">Bài 05 MLPLM</text>
+            <text x="461" y="492" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">Loss ≈ 1.98</text>
+            <text x="461" y="513" text-anchor="middle" font-size="10.5" fill="#155e75">Nhìn 8 chữ: ra từ Việt</text>
+
+            <rect x="556" y="452" width="158" height="76" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.6"/>
+            <text x="635" y="472" text-anchor="middle" font-size="11.5" font-weight="800" fill="#b45309">Bài 06 Attention</text>
+            <text x="635" y="492" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">Loss ≈ 1.85</text>
+            <text x="635" y="513" text-anchor="middle" font-size="10.5" fill="#92400e">Nhìn 32 chữ + 4 Head</text>
+
+            <rect x="730" y="452" width="160" height="76" rx="10" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+            <text x="810" y="472" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400e">Bài 07 GPTMini</text>
+            <text x="810" y="492" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">Loss ≈ 1.48</text>
+            <text x="810" y="513" text-anchor="middle" font-size="10.5" fill="#78350f">Thơ lục bát 6–8!</text>
+
+            <rect x="906" y="452" width="160" height="76" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+            <text x="986" y="472" text-anchor="middle" font-size="11.5" font-weight="800" fill="#047857">Bài 08 SFT Chat</text>
+            <text x="986" y="492" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">SFT ≈ 0.35</text>
+            <text x="986" y="513" text-anchor="middle" font-size="10.5" fill="#065f46">Biết Hỏi–Đáp trợ lý!</text>
+
+            <line x1="192" y1="490" x2="205" y2="490" stroke="#334155" stroke-width="2"/>
+            <line x1="366" y1="490" x2="379" y2="490" stroke="#334155" stroke-width="2"/>
+            <line x1="540" y1="490" x2="553" y2="490" stroke="#334155" stroke-width="2"/>
+            <line x1="714" y1="490" x2="727" y2="490" stroke="#334155" stroke-width="2"/>
+            <line x1="890" y1="490" x2="903" y2="490" stroke="#334155" stroke-width="2"/>
+            </g>
+            <!-- Hạt tín hiệu phát sáng chạy dọc toàn bộ quy trình -->
+            <circle id="bp-orb" cx="145" cy="114" r="9" fill="#f59e0b" stroke="#ffffff" stroke-width="2.5" opacity="0.95"/>
+          </svg>
+        </div>
+
+        <div class="lesson-diag-box" id="lesson-diag-switcher">
+          <div class="ld-head">
+            <h3>🗂️ Sơ đồ quy trình cô đọng từng bài (Bài 00 → Bài 08) — Dễ học &amp; Ghi chú nhanh</h3>
+            <span id="ld-stage-tag" style="font-size:12.5px;font-weight:800;color:#4338ca;background:#e0e7ff;padding:4px 10px;border-radius:999px;">Chặng 1</span>
+          </div>
+          <div class="ld-tabs" id="ld-tabs"></div>
+          <p id="ld-summary" style="margin:0 0 10px;color:#334155;font-size:14px;"></p>
+          <div class="ld-svg-wrap" id="ld-svg-wrap"></div>
+          <div class="ld-steps" id="ld-steps"></div>
+          <div class="ld-foot">
+            <span>📝 Bấm <b>Copy Note Markdown</b> để chép ngay bản tóm tắt chuẩn của bài vào vở / Notion.</span>
+            <div class="ld-foot-btns">
+              <button type="button" class="bp-btn primary" id="ld-copy-btn">📋 Copy Note Markdown</button>
+              <a class="bp-btn" id="ld-open-slide" href="slides/lesson00.html" style="text-decoration:none;">▶️ Mở Slide Bài 00</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Danh sách 9 bài học -->
     <section class="block" id="danh-sach-bai-hoc">
       <h2 class="section-title">📚 Lộ trình 9 bài học: Từ Con Số 0 đến GPT mini</h2>
-      <p class="section-sub">Hãy đi lần lượt từ Bài 00 đến Bài 08. Mỗi khái niệm mới đều bắt đầu bằng hình ảnh ẩn dụ đời thường trước khi chạm vào code.</p>
+      <p class="section-sub">Hãy đi lần lượt từ Bài 00 đến Bài 08 qua 4 Chặng. Mỗi khái niệm mới đều bắt đầu bằng hình ảnh ẩn dụ đời thường trước khi chạm vào code.</p>
 
       <div class="lessons-grid">
 
         <!-- Bài 00 -->
-        <div class="lesson-card">
+        <div class="lesson-card" id="card-00">
           <div class="lesson-info">
             <div class="lesson-meta">
               <span class="badge-num">Bài 00</span>
+              <span class="badge-stage stage-1">Chặng 1: Dữ liệu &amp; Mã hóa</span>
               <span class="badge-cpu">💻 Không cần GPU</span>
               <code>lesson00_welcome</code>
             </div>
             <h3>Chào mừng! AI, ChatGPT &amp; Google Colab</h3>
-            <p>Khám phá nguyên lý “trò chơi đoán chữ tiếp theo” đằng sau ChatGPT và làm quen với cuốn vở tương tác Google Colab.</p>
+            <p>Khám phá nguyên lý “trò chơi đoán chữ tiếp theo” đằng sau ChatGPT, bản đồ lộ trình 4 Chặng và làm quen Google Colab.</p>
           </div>
           <div class="lesson-actions">
             <a class="btn-action btn-slide" href="slides/lesson00.html">📊 Xem Slide bài giảng</a>
@@ -421,15 +833,16 @@
         </div>
 
         <!-- Bài 01 -->
-        <div class="lesson-card">
+        <div class="lesson-card" id="card-01">
           <div class="lesson-info">
             <div class="lesson-meta">
               <span class="badge-num">Bài 01</span>
+              <span class="badge-stage stage-1">Chặng 1: Dữ liệu &amp; Mã hóa</span>
               <span class="badge-cpu">💻 Không cần GPU</span>
               <code>lesson01_python_basics</code>
             </div>
             <h3>Python vừa đủ dùng</h3>
-            <p>Chỉ học đúng 5 công cụ Python cốt lõi cần cho AI: biến, chuỗi ký tự, danh sách (list), từ điển (dict) và vòng lặp trên dữ liệu Truyện Kiều.</p>
+            <p>Nắm vững 6 viên gạch Python cốt lõi cho AI (biến, chuỗi, list, dict, hàm <code>def</code>, vòng lặp) + bắt bệnh 3 lỗi chữ đỏ hay gặp trên Truyện Kiều.</p>
           </div>
           <div class="lesson-actions">
             <a class="btn-action btn-slide" href="slides/lesson01.html">📊 Xem Slide bài giảng</a>
@@ -439,15 +852,16 @@
         </div>
 
         <!-- Bài 02 -->
-        <div class="lesson-card">
+        <div class="lesson-card" id="card-02">
           <div class="lesson-info">
             <div class="lesson-meta">
               <span class="badge-num">Bài 02</span>
+              <span class="badge-stage stage-1">Chặng 1: Dữ liệu &amp; Mã hóa</span>
               <span class="badge-cpu">💻 Không cần GPU</span>
               <code>lesson02_text_to_numbers</code>
             </div>
             <h3>Biến chữ thành số (Tokenization)</h3>
-            <p>Máy tính không biết đọc chữ! Tự tay xây cuốn từ điển đánh số ~126 ký tự trong Truyện Kiều với hai hàm <code>encode</code> và <code>decode</code>.</p>
+            <p>Chuẩn hóa Unicode NFC, xây từ điển 126 ký tự từ 103.920 chữ Truyện Kiều với <code>encode</code> / <code>decode</code>, chia 90% Train / 10% Val và cắt cặp <code>(x, y)</code>.</p>
           </div>
           <div class="lesson-actions">
             <a class="btn-action btn-slide" href="slides/lesson02.html">📊 Xem Slide bài giảng</a>
@@ -457,15 +871,16 @@
         </div>
 
         <!-- Bài 03 -->
-        <div class="lesson-card">
+        <div class="lesson-card" id="card-03">
           <div class="lesson-info">
             <div class="lesson-meta">
               <span class="badge-num">Bài 03</span>
+              <span class="badge-stage stage-2">Chặng 2: Bigram &amp; Học máy</span>
               <span class="badge-cpu">💻 Không cần GPU</span>
               <code>lesson03_bigram_counting</code>
             </div>
             <h3>Mô hình đoán chữ đơn giản nhất: Bigram</h3>
-            <p>Đếm tần suất cặp chữ liền kề trong Truyện Kiều, vẽ bản đồ nhiệt xác suất và cho máy “sáng tác” những dòng thơ đầu tiên.</p>
+            <p>Đếm cặp chữ lập bảng xác suất <code>126×126</code>, đạt cột mốc <code>Loss ≈ 2.27</code>, chỉnh độ sáng tạo Temperature và sinh những vần thơ đầu tiên.</p>
           </div>
           <div class="lesson-actions">
             <a class="btn-action btn-slide" href="slides/lesson03.html">📊 Xem Slide bài giảng</a>
@@ -475,15 +890,16 @@
         </div>
 
         <!-- Bài 04 -->
-        <div class="lesson-card">
+        <div class="lesson-card" id="card-04">
           <div class="lesson-info">
             <div class="lesson-meta">
               <span class="badge-num">Bài 04</span>
+              <span class="badge-stage stage-2">Chặng 2: Bigram &amp; Học máy</span>
               <span class="badge-cpu">💻 Không cần GPU (có thì tốt)</span>
               <code>lesson04_how_machines_learn</code>
             </div>
             <h3>Máy học như thế nào? (Loss &amp; Gradient Descent)</h3>
-            <p>Hiểu 3 khái niệm trụ cột của AI: Tham số (núm vặn), Loss (điểm phạt) và Gradient Descent (dò dốc xuống núi trong sương mù).</p>
+            <p>Hiểu 3 trụ cột Tham số – Loss – Gradient Descent và giải phẫu “5 dòng vàng PyTorch” giúp mạng nơ-ron tự học tiến sát mốc <code>Loss ≈ 2.3</code>.</p>
           </div>
           <div class="lesson-actions">
             <a class="btn-action btn-slide" href="slides/lesson04.html">📊 Xem Slide bài giảng</a>
@@ -493,15 +909,16 @@
         </div>
 
         <!-- Bài 05 -->
-        <div class="lesson-card">
+        <div class="lesson-card" id="card-05">
           <div class="lesson-info">
             <div class="lesson-meta">
               <span class="badge-num">Bài 05</span>
+              <span class="badge-stage stage-2">Chặng 2: Bigram &amp; Học máy</span>
               <span class="badge-gpu">⚡ Khuyên bật GPU T4</span>
               <code>lesson05_embeddings_context</code>
             </div>
             <h3>Embedding &amp; Ngữ cảnh</h3>
-            <p>Cấp “tọa độ trên bản đồ ý nghĩa” (Embedding) cho từng ký tự và mở rộng cửa sổ ngữ cảnh (<code>block_size</code>) để nhìn nhiều chữ cùng lúc.</p>
+            <p>Cấp “tọa độ trên bản đồ ý nghĩa” (Embedding) và mở cửa sổ ngữ cảnh (<code>block_size = 8</code>) cùng mạng MLPLM, kéo Loss xuống sâu <code>~1.98</code>.</p>
           </div>
           <div class="lesson-actions">
             <a class="btn-action btn-slide" href="slides/lesson05.html">📊 Xem Slide bài giảng</a>
@@ -511,15 +928,16 @@
         </div>
 
         <!-- Bài 06 -->
-        <div class="lesson-card">
+        <div class="lesson-card" id="card-06">
           <div class="lesson-info">
             <div class="lesson-meta">
               <span class="badge-num">Bài 06</span>
+              <span class="badge-stage stage-3">Chặng 3: Attention &amp; GPTMini</span>
               <span class="badge-gpu">⚡ Khuyên bật GPU T4</span>
               <code>lesson06_attention</code>
             </div>
             <h3>Attention – Trái tim của Transformer</h3>
-            <p>Giải mã cơ chế Query – Key – Value qua ẩn dụ thư viện, mặt nạ che tương lai (Causal Mask) và đội thám tử Multi-Head Attention.</p>
+            <p>Giải mã Query – Key – Value qua ẩn dụ thư viện, Positional Embedding, mặt nạ che tương lai (Causal Mask) và đội thám tử Multi-Head Attention.</p>
           </div>
           <div class="lesson-actions">
             <a class="btn-action btn-slide" href="slides/lesson06.html">📊 Xem Slide bài giảng</a>
@@ -529,15 +947,16 @@
         </div>
 
         <!-- Bài 07 -->
-        <div class="lesson-card">
+        <div class="lesson-card" id="card-07">
           <div class="lesson-info">
             <div class="lesson-meta">
               <span class="badge-num">Bài 07</span>
+              <span class="badge-stage stage-3">Chặng 3: Attention &amp; GPTMini</span>
               <span class="badge-gpu">🔥 Bắt buộc bật GPU T4</span>
               <code>lesson07_build_gpt_mini</code>
             </div>
             <h3>Lắp ráp &amp; Train GPT mini</h3>
-            <p>Lắp ghép Transformer Block, đường cao tốc tắt Residual và huấn luyện mô hình GPT mini (~1,8 triệu tham số) làm thơ lục bát Truyện Kiều!</p>
+            <p>Ghép 4 tầng Transformer Block (MHA, FeedForward GELU, Residual, LayerNorm), train 3.000 bước (~1,85 triệu tham số, Loss <code>~1.48</code>) và lưu <code>gpt_mini_kieu.pt</code>!</p>
           </div>
           <div class="lesson-actions">
             <a class="btn-action btn-slide" href="slides/lesson07.html">📊 Xem Slide bài giảng</a>
@@ -547,15 +966,16 @@
         </div>
 
         <!-- Bài 08 -->
-        <div class="lesson-card">
+        <div class="lesson-card" id="card-08">
           <div class="lesson-info">
             <div class="lesson-meta">
               <span class="badge-num">Bài 08</span>
+              <span class="badge-stage stage-4">Chặng 4: Thành Trợ lý Chat</span>
               <span class="badge-gpu">⚡ Khuyên bật GPU T4</span>
               <code>lesson08_from_gpt_to_chatgpt</code>
             </div>
             <h3>Từ GPT mini đến ChatGPT</h3>
-            <p>Điều chỉnh độ sáng tạo bằng Temperature &amp; Top-k; hiểu trọn vẹn 3 giai đoạn Pre-training → SFT → RLHF và hiện tượng AI bịa chuyện (Hallucination).</p>
+            <p>Nâng cấp Temperature &amp; Top-k, BPE &amp; Scaling Laws; tự tay chạy SFT biến GPTMini thành trợ lý <b>ChatKiều-Mini</b>, hiểu RLHF và cách tránh Ảo giác AI (RAG).</p>
           </div>
           <div class="lesson-actions">
             <a class="btn-action btn-slide" href="slides/lesson08.html">📊 Xem Slide bài giảng</a>
@@ -579,7 +999,7 @@
         <div class="metaphor-item"><strong>Embedding</strong><span>Tọa độ của chữ trên bản đồ ý nghĩa nhiều chiều.</span></div>
         <div class="metaphor-item"><strong>Attention (Q, K, V)</strong><span>Tìm sách trong thư viện: Câu hỏi (Q), Nhãn gáy sách (K), Nội dung (V).</span></div>
         <div class="metaphor-item"><strong>Multi-Head Attention</strong><span>Đội ngũ nhiều thám tử, mỗi người để ý một manh mối khác nhau.</span></div>
-        <div class="metaphor-item"><strong>Temperature</strong><span>Độ liều lĩnh / bay bổng khi mô hình chọn chữ tiếp theo.</span></div>
+        <div class="metaphor-item"><strong>Temperature &amp; Top-k</strong><span>Độ liều lĩnh / bay bổng và vòng lọc các ứng viên tinh hoa khi chọn chữ.</span></div>
       </div>
     </section>
 
@@ -590,26 +1010,185 @@
   </footer>
 
   <script src="slides/assets/course_bundle.js"></script>
+  <script src="slides/assets/lesson_diagrams.js?v=6"></script>
   <script>
-    // Xử lý nút tải trực tiếp file .ipynb về thư mục Downloads của máy (hoạt động ngay cả khi mở file://)
+    // Tải trực tiếp file .ipynb hoặc .drawio về thư mục Downloads (hoạt động ngay cả khi mở offline file://)
+    function triggerBlobDownload(content, mime, filename) {
+      var blob = new Blob([content], { type: mime });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function() { URL.revokeObjectURL(a.href); a.remove(); }, 300);
+    }
+
     document.querySelectorAll('[data-dl-nb]').forEach(function(btn) {
       btn.style.cursor = 'pointer';
       btn.addEventListener('click', function() {
         var name = btn.getAttribute('data-dl-nb');
         var bundle = window.COURSE_BUNDLE && window.COURSE_BUNDLE.notebooks;
         if (bundle && bundle[name]) {
-          var blob = new Blob([bundle[name]], { type: 'application/x-ipynb+json;charset=utf-8' });
-          var a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
-          a.download = name;
-          document.body.appendChild(a);
-          a.click();
-          setTimeout(function() { URL.revokeObjectURL(a.href); a.remove(); }, 300);
+          triggerBlobDownload(bundle[name], 'application/x-ipynb+json;charset=utf-8', name);
         } else {
           window.location.href = 'notebooks/' + name;
         }
       });
     });
+
+    document.querySelectorAll('[data-dl-drawio]').forEach(function(btn) {
+      btn.style.cursor = 'pointer';
+      btn.addEventListener('click', function() {
+        var name = btn.getAttribute('data-dl-drawio');
+        var bundle = window.COURSE_BUNDLE && window.COURSE_BUNDLE.diagrams;
+        if (bundle && bundle[name]) {
+          triggerBlobDownload(bundle[name], 'application/xml;charset=utf-8', name);
+        } else {
+          window.location.href = 'diagrams/' + name;
+        }
+      });
+    });
+
+    // Interactive Animated Walkthrough Player cho Sơ đồ Tổng thể (#so-do-tong-the)
+    (function initBlueprintPlayer() {
+      var svg = document.getElementById('bp-svg');
+      var orb = document.getElementById('bp-orb');
+      var capEl = document.getElementById('bp-caption');
+      var btnToggle = document.getElementById('bp-toggle');
+      var btnReplay = document.getElementById('bp-replay');
+      var stepBtns = Array.prototype.slice.call(document.querySelectorAll('[data-bp-step]'));
+      if (!svg || !orb || !capEl) return;
+
+      var nodes = Array.prototype.slice.call(svg.querySelectorAll('.bp-node'));
+      var STEPS = [
+        { cx: 145, cy: 114, text: '<b>Chặng 1 (Bài 00–02):</b> Đọc 103.920 ký tự Truyện Kiều NFC, lập bộ từ điển 126 mã stoi/itos & chia Train/Val 90/10.' },
+        { cx: 415, cy: 114, text: '<b>Chặng 2 (Bài 03–05):</b> Đếm Bigram → 5 dòng vàng Autograd → Embedding & MLPLM mở tầm nhìn 8 chữ (Loss 4.84 → ~1.98).' },
+        { cx: 685, cy: 114, text: '<b>Chặng 3 (Bài 06–07):</b> Self-Attention Q-K-V + 4 tầng Transformer GPTMini (1,85M tham số) viết thơ lục bát (Loss 1.48).' },
+        { cx: 955, cy: 114, text: '<b>Chặng 4 (Bài 08):</b> Chỉnh Temperature/Top-k & tinh chỉnh SFT khuôn Hỏi–Đáp thành trợ lý ChatKiều-Mini.' },
+        { cx: 480, cy: 328, text: '<b>Bên trong Tòa tháp GPTMini:</b> TokEmb + PosEmb → 4×Block (6 Head Attention + FFN + đường tắt Residual) → lm_head 126 chữ.' },
+        { cx: 550, cy: 490, text: '<b>Thang tiến hóa Loss thực nghiệm:</b> Từ đoán mò rác (4.84) xuống thơ lục bát (1.48) và hội thoại SFT (~0.35).' }
+      ];
+
+      var cur = 0;
+      var paused = false;
+      var timer = null;
+
+      function renderStep(idxStep) {
+        cur = ((idxStep % STEPS.length) + STEPS.length) % STEPS.length;
+        var s = STEPS[cur];
+        nodes.forEach(function (nd) {
+          var nIdx = parseInt(nd.getAttribute('data-bp-idx'), 10);
+          nd.classList.toggle('bp-hot', nIdx === cur);
+        });
+        stepBtns.forEach(function (b) {
+          b.classList.toggle('active', parseInt(b.getAttribute('data-bp-step'), 10) === cur);
+        });
+        capEl.innerHTML = s.text;
+        orb.setAttribute('cx', s.cx);
+        orb.setAttribute('cy', s.cy);
+      }
+
+      function scheduleNext() {
+        clearInterval(timer);
+        if (paused) return;
+        timer = setInterval(function () {
+          renderStep(cur + 1);
+        }, 2800);
+      }
+
+      btnToggle.addEventListener('click', function () {
+        paused = !paused;
+        btnToggle.textContent = paused ? '▶ Chạy tiếp' : '⏸ Tạm dừng';
+        if (paused) clearInterval(timer);
+        else scheduleNext();
+      });
+
+      btnReplay.addEventListener('click', function () {
+        paused = false;
+        btnToggle.textContent = '⏸ Tạm dừng';
+        renderStep(0);
+        scheduleNext();
+      });
+
+      stepBtns.forEach(function (b) {
+        b.addEventListener('click', function () {
+          renderStep(parseInt(b.getAttribute('data-bp-step'), 10) || 0);
+          if (!paused) scheduleNext();
+        });
+      });
+
+      renderStep(0);
+      scheduleNext();
+    })();
+
+    // Interactive Tab Switcher cho 9 Sơ đồ Quy trình từng bài
+    (function initLessonDiagramTabs() {
+      var dataMap = window.LESSON_DIAGRAMS;
+      var tabsEl = document.getElementById('ld-tabs');
+      var svgWrap = document.getElementById('ld-svg-wrap');
+      var stepsEl = document.getElementById('ld-steps');
+      var sumEl = document.getElementById('ld-summary');
+      var stageEl = document.getElementById('ld-stage-tag');
+      var copyBtn = document.getElementById('ld-copy-btn');
+      var slideLink = document.getElementById('ld-open-slide');
+      if (!dataMap || !tabsEl || !svgWrap || !stepsEl) return;
+
+      var keys = ['00', '01', '02', '03', '04', '05', '06', '07', '08'];
+      var currentKey = '00';
+
+      function esc(s) {
+        return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function selectLesson(k) {
+        var d = dataMap[k];
+        if (!d) return;
+        currentKey = k;
+        Array.prototype.forEach.call(tabsEl.querySelectorAll('.ld-tab'), function (b) {
+          b.classList.toggle('active', b.getAttribute('data-lid') === k);
+        });
+        stageEl.textContent = d.stage || ('Bài ' + k);
+        sumEl.innerHTML = '<b>' + esc(d.title) + ':</b> ' + esc(d.summary);
+        svgWrap.innerHTML = d.svg;
+        stepsEl.innerHTML = (d.steps || []).map(function (st) {
+          return '<div class="ld-step"><b>Bước ' + esc(st.num) + '. ' + esc(st.title) + '</b><code>' + esc(st.formula) + '</code><span>' + esc(st.note) + '</span></div>';
+        }).join('');
+        slideLink.href = 'slides/lesson' + k + '.html';
+        slideLink.textContent = '▶️ Mở Slide Bài ' + k;
+      }
+
+      keys.forEach(function (k) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ld-tab';
+        b.setAttribute('data-lid', k);
+        b.textContent = 'Bài ' + k;
+        b.addEventListener('click', function () { selectLesson(k); });
+        tabsEl.appendChild(b);
+      });
+
+      copyBtn.addEventListener('click', function () {
+        var d = dataMap[currentKey];
+        if (!d || !d.markdownNote) return;
+        var ok = function () {
+          var prev = copyBtn.textContent;
+          copyBtn.textContent = '✅ Đã copy Note Bài ' + currentKey + '!';
+          setTimeout(function () { copyBtn.textContent = prev; }, 2200);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(d.markdownNote).then(ok);
+        } else {
+          var ta = document.createElement('textarea');
+          ta.value = d.markdownNote;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); ok(); } catch (e) {}
+          ta.remove();
+        }
+      });
+
+      selectLesson('00');
+    })();
   </script>
 </body>
 </html>

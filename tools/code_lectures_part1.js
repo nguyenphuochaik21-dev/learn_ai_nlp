@@ -20,11 +20,11 @@ module.exports = {
         simOut: "🖥️ Màn hình hiện: Xin chào GPT mini!"
       },
       {
-        exp: "Ở dòng số 3: Dấu sao (*) là phép nhân trong lập trình. Máy tự động lấy 3254 câu thơ nhân với 14 chữ mỗi cặp lục bát (6 cộng 8 bằng 14) để tính ra ngay 45556 chữ rồi in lên màn hình.",
-        spoken: "Ở dòng số ba: Dấu sao là phép nhân trong lập trình. Máy tự động lấy ba nghìn hai trăm năm mươi tư câu thơ nhân với mười bốn chữ mỗi cặp lục bát, sáu cộng tám bằng mười bốn, để tính ra ngay bốn mươi lăm nghìn năm trăm năm mươi sáu chữ rồi in lên màn hình.",
-        simIn: "📥 Phép tính 3254 * 14",
-        simOp: "🧮 Máy tính nhẩm: 3254 × 14 = 45556 rồi ghép sau câu chữ",
-        simOut: "🖥️ Tổng số chữ ước tính: 45556"
+        exp: "Ở dòng số 3: Dấu sao (*) là phép nhân trong lập trình. Máy tự động lấy 1627 cặp câu lục bát nhân với 14 chữ mỗi cặp (6 cộng 8 bằng 14) để tính ra ngay 22778 chữ rồi in lên màn hình.",
+        spoken: "Ở dòng số ba: Dấu sao là phép nhân trong lập trình. Máy tự động lấy một nghìn sáu trăm hai mươi bảy cặp câu lục bát nhân với mười bốn chữ mỗi cặp, sáu cộng tám bằng mười bốn, để tính ra ngay hai mươi hai nghìn bảy trăm bảy mươi tám chữ rồi in lên màn hình.",
+        simIn: "📥 Phép tính 1627 * 14",
+        simOp: "🧮 Máy tính nhẩm: 1627 × 14 = 22778 rồi ghép sau câu chữ",
+        simOut: "🖥️ Tổng số chữ ước tính: 22778"
       },
       {
         exp: "Và ở dòng số 4: Dấu gạch chéo (/) là phép chia. Máy lấy 72 lần chữ 'người' xuất hiện chia cho tổng 100 lần rồi nhân 100 để báo cáo xác suất dự đoán là 72.0%!",
@@ -447,7 +447,7 @@ module.exports = {
         spoken: "Ở dòng số hai: Hàm ô-pừn với bảng mã u-tê-ép tám mở phai truyện kiều chấm tê-ích-tê theo chuẩn tiếng Việt, và lệnh chấm rít đọc một mạch toàn bộ hơn một trăm nghìn chữ cất vào hộp ro tếch.",
         simIn: "📥 File 'truyen_kieu.txt' trên ổ đĩa",
         simOp: "📖 Mở file chế độ UTF-8 ➔ Đọc toàn bộ 3.254 câu thơ vào RAM",
-        simOut: "💾 raw_text chứa 104.352 ký tự thô"
+        simOut: "💾 raw_text chứa 103.920 ký tự thô"
       },
       {
         exp: "Ở dòng số 3: Đây là bước sống còn với tiếng Việt! Hàm unicodedata.normalize(\"NFC\", raw_text) gộp mọi chữ cái và dấu thanh bị rời về dạng dựng sẵn NFC đồng nhất 100%, lưu vào biến text.",
@@ -457,11 +457,11 @@ module.exports = {
         simOut: "💾 text đã chuẩn hóa NFC sạch sẽ 100%"
       },
       {
-        exp: "Ở dòng số 4: Lệnh print(\"Tổng số ký tự:\", len(text)) dùng hàm len đếm tổng số toa tàu ký tự trong toàn bộ Truyện Kiều và in ra con số 104352 ký tự.",
-        spoken: "Ở dòng số bốn: Lệnh pờ-rin tổng số ký tự phẩy len của tếch dùng hàm len đếm tổng số toa tàu ký tự trong toàn bộ Truyện Kiều và in ra con số một trăm linh bốn nghìn ba trăm năm mươi hai ký tự.",
+        exp: "Ở dòng số 4: Lệnh print(\"Tổng số ký tự:\", len(text)) dùng hàm len đếm tổng số toa tàu ký tự trong toàn bộ Truyện Kiều và in ra con số 103920 ký tự.",
+        spoken: "Ở dòng số bốn: Lệnh pờ-rin tổng số ký tự phẩy len của tếch dùng hàm len đếm tổng số toa tàu ký tự trong toàn bộ Truyện Kiều và in ra con số một trăm linh ba nghìn chín trăm hai mươi ký tự.",
         simIn: "📥 Chuỗi text toàn bộ Truyện Kiều",
         simOp: "🔢 Hàm len(text) đếm từ ký tự đầu đến ký tự cuối",
-        simOut: "🖥️ Tổng số ký tự: 104352"
+        simOut: "🖥️ Tổng số ký tự: 103920"
       },
       {
         exp: "Và ở dòng số 5: Cú pháp cắt lát text[:56] trích ra 56 ký tự đầu tiên của tác phẩm để in thử hai câu thơ lục bát mở đầu quen thuộc lên màn hình!",
@@ -474,16 +474,16 @@ module.exports = {
   },
 
   "02_7": {
-    introText: "Bây giờ hãy xem Python tự động quét qua 104.352 ký tự Truyện Kiều để lập ra bộ từ điển 126 ký tự cùng hai cuốn sổ tra cứu stoi và itos chỉ trong nháy mắt!",
-    introSpoken: "Bây giờ hãy xem Pai-thơn tự động quét qua một trăm linh bốn nghìn ba trăm năm mươi hai ký tự Truyện Kiều để lập ra bộ từ điển một trăm hai mươi sáu ký tự cùng hai cuốn sổ tra cứu ét-ti-ô-ai và ai-ti-ô-ét chỉ trong nháy mắt!",
-    analogy: "Hãy tưởng tượng bạn đổ 104.352 chữ cái trong Truyện Kiều qua một chiếc rổ lọc trùng lặp tên là set(): chữ nào xuất hiện hàng nghìn lần cũng chỉ giữ lại 1 đại diện duy nhất. Sau đó sorted() xếp chúng ngay ngắn theo thứ tự bảng chữ cái rồi enumerate() dán nhãn số thứ tự từ 0 đến 125!",
+    introText: "Bây giờ hãy xem Python tự động quét qua 103.920 ký tự Truyện Kiều để lập ra bộ từ điển 126 ký tự cùng hai cuốn sổ tra cứu stoi và itos chỉ trong nháy mắt!",
+    introSpoken: "Bây giờ hãy xem Pai-thơn tự động quét qua một trăm linh ba nghìn chín trăm hai mươi ký tự Truyện Kiều để lập ra bộ từ điển một trăm hai mươi sáu ký tự cùng hai cuốn sổ tra cứu ét-ti-ô-ai và ai-ti-ô-ét chỉ trong nháy mắt!",
+    analogy: "Hãy tưởng tượng bạn đổ 103.920 chữ cái trong Truyện Kiều qua một chiếc rổ lọc trùng lặp tên là set(): chữ nào xuất hiện hàng nghìn lần cũng chỉ giữ lại 1 đại diện duy nhất. Sau đó sorted() xếp chúng ngay ngắn theo thứ tự bảng chữ cái rồi enumerate() dán nhãn số thứ tự từ 0 đến 125!",
     lines: [
       {
-        exp: "Ở dòng số 1: Hàm set(text) lọc bỏ toàn bộ các ký tự trùng nhau trong 104.352 ký tự, rồi hàm sorted(...) sắp xếp các ký tự độc nhất đó theo thứ tự chuẩn và cất vào danh sách chars.",
-        spoken: "Ở dòng số một: Hàm sét của tếch lọc bỏ toàn bộ các ký tự trùng nhau trong một trăm linh bốn nghìn ba trăm năm mươi hai ký tự, rồi hàm sọt-tựt sắp xếp các ký tự độc nhất đó theo thứ tự chuẩn và cất vào danh sách cha.",
-        simIn: "📥 104.352 ký tự của biến text",
-        simOp: "🧹 set() lọc trùng còn 126 ký tự ➔ sorted() xếp thứ tự từ '\\n', ' ', '!'... đến 'ỷ'",
-        simOut: "💾 chars = ['\\n', ' ', '!', ',', ..., 'ự', 'ỷ'] (126 ký tự)"
+        exp: "Ở dòng số 1: Hàm set(text) lọc bỏ toàn bộ các ký tự trùng nhau trong 103.920 ký tự, rồi hàm sorted(...) sắp xếp các ký tự độc nhất đó theo thứ tự chuẩn và cất vào danh sách chars.",
+        spoken: "Ở dòng số một: Hàm sét của tếch lọc bỏ toàn bộ các ký tự trùng nhau trong một trăm linh ba nghìn chín trăm hai mươi ký tự, rồi hàm sọt-tựt sắp xếp các ký tự độc nhất đó theo thứ tự chuẩn và cất vào danh sách cha.",
+        simIn: "📥 103.920 ký tự của biến text",
+        simOp: "🧹 set() lọc trùng còn 126 ký tự ➔ sorted() xếp thứ tự từ '\\n', ' ', '!'... đến 'ỹ'",
+        simOut: "💾 chars = ['\\n', ' ', '!', ',', ..., 'ỷ', 'ỹ'] (126 ký tự)"
       },
       {
         exp: "Ở dòng số 2: Hàm len(chars) đếm số lượng phần tử trong danh sách chars, cho ta biết kích thước bộ từ điển vocab_size của Truyện Kiều có đúng 126 ký tự khác nhau.",
@@ -496,22 +496,22 @@ module.exports = {
         exp: "Ở dòng số 3: Hàm enumerate(chars) đi qua danh sách chars và phát cho mỗi ký tự ch một số thứ tự i (từ 0 đến 125) để tạo cuốn sổ chiều thuận stoi (Chữ sang Số).",
         spoken: "Ở dòng số ba: Hàm i-niu-mơ-rết của cha đi qua danh sách cha và phát cho mỗi ký tự xê-hát một số thứ tự i từ không đến một trăm hai mươi lăm để tạo cuốn sổ chiều thuận ét-ti-ô-ai, tức Chữ sang Số.",
         simIn: "📥 Danh sách 126 ký tự chars",
-        simOp: "🏷️ Đánh số: (0,'\\n'), (1,' ')...(38,'T')...(78,'ă') ➔ Đóng thành sổ {ch: i}",
-        simOut: "💾 stoi = {'\\n':0, ' ':1, ..., 'T':38, ..., 'ă':78, ...}"
+        simOp: "🏷️ Đánh số: (0,'\\n'), (1,' ')...(24,'T')...(75,'ă') ➔ Đóng thành sổ {ch: i}",
+        simOut: "💾 stoi = {'\\n':0, ' ':1, ..., 'T':24, ..., 'ă':75, ...}"
       },
       {
         exp: "Ở dòng số 4: Đảo ngược vị trí thành {i: ch}, ta thu được cuốn sổ chiều ngược itos (Số sang Chữ) để sau này máy đoán ra số mấy thì ta dịch ngược về chữ tiếng Việt tương ứng.",
         spoken: "Ở dòng số bốn: Đảo ngược vị trí thành i hai chấm xê-hát, ta thu được cuốn sổ chiều ngược ai-ti-ô-ét, tức Số sang Chữ, để sau này máy đoán ra số mấy thì ta dịch ngược về chữ tiếng Việt tương ứng.",
         simIn: "📥 Các cặp (số thứ tự i, ký tự ch)",
         simOp: "🔄 Đảo chiều khóa-giá trị thành {i: ch} (Số ➔ Chữ)",
-        simOut: "💾 itos = {0:'\\n', 1:' ', ..., 38:'T', ..., 78:'ă', ...}"
+        simOut: "💾 itos = {0:'\\n', 1:' ', ..., 24:'T', ..., 75:'ă', ...}"
       },
       {
-        exp: "Cuối cùng ở dòng số 5: Lệnh print in ra tổng số token là 126, đồng thời tra thử sổ stoi để thấy chữ 'T' hoa mang mã số 38 và chữ 'ă' mang mã số 78!",
-        spoken: "Cuối cùng ở dòng số năm: Lệnh pờ-rin in ra tổng số tô-kừn là một trăm hai mươi sáu, đồng thời tra thử sổ ét-ti-ô-ai để thấy chữ Tê hoa mang mã số ba mươi tám và chữ á mang mã số bảy mươi tám!",
+        exp: "Cuối cùng ở dòng số 5: Lệnh print in ra tổng số token là 126, đồng thời tra thử sổ stoi để thấy chữ 'T' hoa mang mã số 24 và chữ 'ă' mang mã số 75!",
+        spoken: "Cuối cùng ở dòng số năm: Lệnh pờ-rin in ra tổng số tô-kừn là một trăm hai mươi sáu, đồng thời tra thử sổ ét-ti-ô-ai để thấy chữ Tê hoa mang mã số hai mươi tư và chữ á mang mã số bảy mươi lăm!",
         simIn: "📥 vocab_size, stoi['T'], stoi['ă']",
-        simOp: "🖨️ Tra sổ lấy mã của 'T' (38) và 'ă' (78) rồi in lên màn hình",
-        simOut: "🖥️ Số token: 126 | Mã chữ T: 38 | Mã chữ ă: 78"
+        simOp: "🖨️ Tra sổ lấy mã của 'T' (24) và 'ă' (75) rồi in lên màn hình",
+        simOut: "🖥️ Số token: 126 | Mã chữ T: 24 | Mã chữ ă: 75"
       }
     ]
   },
@@ -532,8 +532,8 @@ module.exports = {
         exp: "Ở dòng số 2: Bên trong hàm encode, lệnh [stoi[c] for c in s] tự động bốc từng ký tự c trong chuỗi s, tra sổ stoi lấy mã số rồi trả về danh sách các con số nguyên.",
         spoken: "Ở dòng số hai: Bên trong hàm en-cốt, lệnh ét-ti-ô-ai xê pho xê in ét tự động bốc từng ký tự xê trong chuỗi ét, tra sổ ét-ti-ô-ai lấy mã số rồi trả về danh sách các con số nguyên.",
         simIn: "📥 Giả sử s = 'Trăm'",
-        simOp: "🔍 Tra sổ từng chữ: 'T'➔38, 'r'➔61, 'ă'➔78, 'm'➔56",
-        simOut: "📤 Trả về danh sách [38, 61, 78, 56]"
+        simOp: "🔍 Tra sổ từng chữ: 'T'➔24, 'r'➔44, 'ă'➔75, 'm'➔39",
+        simOut: "📤 Trả về danh sách [24, 44, 75, 39]"
       },
       {
         exp: "Ở dòng số 3: Tiếp theo, ta khai báo hàm giải mã decode nhận đầu vào là một danh sách các mã số nguyên đặt tên là ids.",
@@ -545,7 +545,7 @@ module.exports = {
       {
         exp: "Ở dòng số 4: Trong hàm decode, máy tra sổ itos[i] cho từng con số i để lấy lại các chữ cái rời, rồi dùng lệnh \"\".join(...) dán liền các chữ cái đó lại thành chuỗi văn bản hoàn chỉnh.",
         spoken: "Ở dòng số bốn: Trong hàm đi-cốt, máy tra sổ ai-ti-ô-ét cho từng con số i để lấy lại các chữ cái rời, rồi dùng lệnh chấm gioin dán liền các chữ cái đó lại thành chuỗi văn bản hoàn chỉnh.",
-        simIn: "📥 Giả sử ids = [38, 61, 78, 56]",
+        simIn: "📥 Giả sử ids = [24, 44, 75, 39]",
         simOp: "🔗 Tra itos ra ['T','r','ă','m'] ➔ dùng ''.join() dán liền không kẽ hở",
         simOut: "📤 Trả về chuỗi 'Trăm'"
       },
@@ -554,14 +554,14 @@ module.exports = {
         spoken: "Ở dòng số năm: Ta thử nghiệm ngay bằng cách gọi en-cốt Trăm năm để đổi tám ký tự, kể cả dấu cách, thành dãy tám con số và cất vào hộp mã số.",
         simIn: "📥 Chuỗi thử nghiệm \"Trăm năm\"",
         simOp: "⚡ Chạy encode('Trăm năm') qua sổ stoi",
-        simOut: "💾 ma_so = [38, 61, 78, 56, 1, 57, 78, 56]"
+        simOut: "💾 ma_so = [24, 44, 75, 39, 1, 40, 75, 39]"
       },
       {
         exp: "Và ở dòng số 6: Ta in dãy ma_so kèm kết quả giải mã ngược decode(ma_so) ra màn hình — chữ 'Trăm năm' được khôi phục nguyên vẹn 100% không sai một dấu!",
         spoken: "Và ở dòng số sáu: Ta in dãy mã số kèm kết quả giải mã ngược đi-cốt của mã số ra màn hình, chữ Trăm năm được khôi phục nguyên vẹn một trăm phần trăm không sai một dấu!",
-        simIn: "📥 Dãy số ma_so = [38, 61, 78, 56, 1, 57, 78, 56]",
+        simIn: "📥 Dãy số ma_so = [24, 44, 75, 39, 1, 40, 75, 39]",
         simOp: "🖨️ Chạy decode(ma_so) khôi phục lại câu chữ rồi in ra màn hình",
-        simOut: "🖥️ [38, 61, 78, 56, 1, 57, 78, 56] -> Trăm năm"
+        simOut: "🖥️ [24, 44, 75, 39, 1, 40, 75, 39] -> Trăm năm"
       }
     ]
   },
@@ -569,7 +569,7 @@ module.exports = {
   "02_13": {
     introText: "Chúng ta cùng giải phẫu 5 dòng code đóng gói toàn bộ Truyện Kiều vào khay số siêu tốc Tensor của PyTorch và chia thành 2 phần: 90% để học, 10% để thi thử nhé!",
     introSpoken: "Chúng ta cùng giải phẫu năm dòng cốt đóng gói toàn bộ Truyện Kiều vào khay số siêu tốc Ten-xơ của Pai-tót và chia thành hai phần: chín mươi phần trăm để học, mười phần trăm để thi thử nhé!",
-    analogy: "Tại sao phải chia 90% / 10%? Giống như ôn thi đại học: 만약 thầy giáo đưa cả 100% ngân hàng câu hỏi cho học sinh học trước, học sinh sẽ học thuộc lòng đáp án (Học vẹt / Overfitting). Vì vậy ta chỉ cho máy học 90% đầu cuốn Truyện Kiều (train_data) và cất kín 10% cuối (val_data) làm đề thi thử!",
+    analogy: "Tại sao phải chia 90% / 10%? Giống như ôn thi đại học: nếu thầy giáo đưa cả 100% ngân hàng câu hỏi cho học sinh học trước, học sinh sẽ học thuộc lòng đáp án (Học vẹt / Overfitting). Vì vậy ta chỉ cho máy học 90% đầu cuốn Truyện Kiều (train_data) và cất kín 10% cuối (val_data) làm đề thi thử!",
     lines: [
       {
         exp: "Ở dòng số 1: Lệnh import torch nạp thư viện PyTorch để chúng ta sử dụng cấu trúc mảng số siêu tốc Tensor.",
@@ -579,32 +579,32 @@ module.exports = {
         simOut: "✅ Sẵn sàng tạo Tensor"
       },
       {
-        exp: "Ở dòng số 2: Máy gọi encode(text) đổi toàn bộ 104.352 ký tự Truyện Kiều thành danh sách số, rồi dùng torch.tensor(..., dtype=torch.long) đóng gói thành một khay số nguyên 64-bit lưu vào biến data.",
-        spoken: "Ở dòng số hai: Máy gọi en-cốt của tếch đổi toàn bộ một trăm linh bốn nghìn ba trăm năm mươi hai ký tự Truyện Kiều thành danh sách số, rồi dùng tót chấm ten-xơ kiểu số nguyên long đóng gói thành một khay số lưu vào biến đa-ta.",
-        simIn: "📥 104.352 ký tự văn bản Truyện Kiều",
+        exp: "Ở dòng số 2: Máy gọi encode(text) đổi toàn bộ 103.920 ký tự Truyện Kiều thành danh sách số, rồi dùng torch.tensor(..., dtype=torch.long) đóng gói thành một khay số nguyên 64-bit lưu vào biến data.",
+        spoken: "Ở dòng số hai: Máy gọi en-cốt của tếch đổi toàn bộ một trăm linh ba nghìn chín trăm hai mươi ký tự Truyện Kiều thành danh sách số, rồi dùng tót chấm ten-xơ kiểu số nguyên long đóng gói thành một khay số lưu vào biến đa-ta.",
+        simIn: "📥 103.920 ký tự văn bản Truyện Kiều",
         simOp: "🚀 encode() đổi ra số ➔ đóng gói vào torch.tensor kiểu số nguyên (long)",
-        simOut: "💾 data = tensor([38, 61, 78, 56, 1, ...]) (dài 104.352 số)"
+        simOut: "💾 data = tensor([38, 61, 78, 56, 1, ...]) (dài 103.920 số)"
       },
       {
-        exp: "Ở dòng số 3: Ta lấy tổng độ dài len(data) nhân với 0.9 (tức 90%) rồi dùng hàm int(...) làm tròn thành số nguyên, tìm được vạch cắt tại vị trí n = 93916.",
-        spoken: "Ở dòng số ba: Ta lấy tổng độ dài len của đa-ta nhân với không phẩy chín, tức chín mươi phần trăm, rồi dùng hàm in làm tròn thành số nguyên, tìm được vạch cắt tại vị trí nờ bằng chín mươi ba nghìn chín trăm mười sáu.",
-        simIn: "📥 Tổng độ dài 104.352 × 0.9",
-        simOp: "🧮 Tính mốc cắt 90%: int(104352 * 0.9) = 93916",
-        simOut: "💾 n = 93916"
+        exp: "Ở dòng số 3: Ta lấy tổng độ dài len(data) nhân với 0.9 (tức 90%) rồi dùng hàm int(...) làm tròn thành số nguyên, tìm được vạch cắt tại vị trí n = 93528.",
+        spoken: "Ở dòng số ba: Ta lấy tổng độ dài len của đa-ta nhân với không phẩy chín, tức chín mươi phần trăm, rồi dùng hàm in làm tròn thành số nguyên, tìm được vạch cắt tại vị trí nờ bằng chín mươi ba nghìn năm trăm hai mươi tám.",
+        simIn: "📥 Tổng độ dài 103.920 × 0.9",
+        simOp: "🧮 Tính mốc cắt 90%: int(103920 * 0.9) = 93528",
+        simOut: "💾 n = 93528"
       },
       {
-        exp: "Ở dòng số 4: Cú pháp cắt lát data[:n] lấy từ đầu đến vị trí 93916 (90% đầu tác phẩm) cất vào biến train_data làm sách giáo khoa cho mô hình học.",
-        spoken: "Ở dòng số bốn: Cú pháp cắt lát đa-ta hai chấm nờ lấy từ đầu đến vị trí chín mươi ba nghìn chín trăm mười sáu, tức chín mươi phần trăm đầu tác phẩm, cất vào biến trên đa-ta làm sách giáo khoa cho mô hình học.",
-        simIn: "📥 Khay data (104.352 số), cắt từ đầu đến n",
-        simOp: "✂️ Lấy 93.916 con số đầu tiên làm tập huấn luyện",
-        simOut: "💾 train_data có 93.916 token (90%)"
+        exp: "Ở dòng số 4: Cú pháp cắt lát data[:n] lấy từ đầu đến vị trí 93528 (90% đầu tác phẩm) cất vào biến train_data làm sách giáo khoa cho mô hình học.",
+        spoken: "Ở dòng số bốn: Cú pháp cắt lát đa-ta hai chấm nờ lấy từ đầu đến vị trí chín mươi ba nghìn năm trăm hai mươi tám, tức chín mươi phần trăm đầu tác phẩm, cất vào biến trên đa-ta làm sách giáo khoa cho mô hình học.",
+        simIn: "📥 Khay data (103.920 số), cắt từ đầu đến n",
+        simOp: "✂️ Lấy 93.528 con số đầu tiên làm tập huấn luyện",
+        simOut: "💾 train_data có 93.528 token (90%)"
       },
       {
-        exp: "Và ở dòng số 5: Cú pháp data[n:] lấy phần còn lại từ vị trí n đến hết (10.436 con số cuối) cất vào val_data làm đề thi kín, rồi in kích thước cả hai tập ra màn hình!",
-        spoken: "Và ở dòng số năm: Cú pháp đa-ta từ nờ hai chấm lấy phần còn lại từ vị trí nờ đến hết, mười nghìn bốn trăm ba mươi sáu con số cuối, cất vào van đa-ta làm đề thi kín, rồi in kích thước cả hai tập ra màn hình!",
+        exp: "Và ở dòng số 5: Cú pháp data[n:] lấy phần còn lại từ vị trí n đến hết (10.392 con số cuối) cất vào val_data làm đề thi kín, rồi in kích thước cả hai tập ra màn hình!",
+        spoken: "Và ở dòng số năm: Cú pháp đa-ta từ nờ hai chấm lấy phần còn lại từ vị trí nờ đến hết, mười nghìn ba trăm chín mươi hai con số cuối, cất vào van đa-ta làm đề thi kín, rồi in kích thước cả hai tập ra màn hình!",
         simIn: "📥 Khay data, cắt từ vị trí n đến cuối",
-        simOp: "✂️ Lấy 10.436 con số cuối làm đề thi thử và in thống kê",
-        simOut: "🖥️ Train: 93916 | Val: 10436"
+        simOp: "✂️ Lấy 10.392 con số cuối làm đề thi thử và in thống kê",
+        simOut: "🖥️ Train: 93528 | Val: 10392"
       }
     ]
   },
@@ -626,14 +626,14 @@ module.exports = {
         spoken: "Ở dòng số hai: Đề bài ích cắt tám con số đầu tiên từ vị trí không đến trước vị trí tám của trên đa-ta, tương ứng với tám ký tự của cụm Trăm năm.",
         simIn: "📥 train_data[0 : 8]",
         simOp: "✂️ Cắt 8 mã số đầu tiên làm chuỗi đề bài x",
-        simOut: "💾 x = [38, 61, 78, 56, 1, 57, 78, 56] ('Trăm năm')"
+        simOut: "💾 x = [24, 44, 75, 39, 1, 40, 75, 39] ('Trăm năm')"
       },
       {
         exp: "Ở dòng số 3: Đáp án y cắt 8 con số dịch sang phải đúng 1 vị trí (từ vị trí 1 đến vị trí 8), tương ứng với cụm 'răm năm ' để làm mục tiêu cần đoán tại mỗi bước.",
         spoken: "Ở dòng số ba: Đáp án y dài cắt tám con số dịch sang phải đúng một vị trí, từ vị trí một đến vị trí tám, tương ứng với cụm răm năm cách, để làm mục tiêu cần đoán tại mỗi bước.",
         simIn: "📥 train_data[1 : 9] (dịch phải 1 ô so với x)",
         simOp: "✂️ Cắt 8 mã số kế tiếp làm đáp án y",
-        simOut: "💾 y = [61, 78, 56, 1, 57, 78, 56, 1] ('răm năm ')"
+        simOut: "💾 y = [44, 75, 39, 1, 40, 75, 39, 1] ('răm năm ')"
       },
       {
         exp: "Ở dòng số 4: Vòng lặp for t in range(block_size): cho biến thời gian t chạy lần lượt qua 8 mốc: từ t = 0 (nhìn 1 chữ) đến t = 7 (nhìn đủ 8 chữ).",
@@ -646,7 +646,7 @@ module.exports = {
         exp: "Và ở dòng số 5: Tại mỗi bước t, máy lấy các chữ từ đầu đến vị trí t là x[:t+1] làm đề bài, và chữ đúng cần đoán ngay sau đó chính là con số y[t]!",
         spoken: "Và ở dòng số năm: Tại mỗi bước tê, máy lấy các chữ từ đầu đến vị trí tê là ích từ đầu đến tê cộng một làm đề bài, và chữ đúng cần đoán ngay sau đó chính là con số y tại vị trí tê!",
         simIn: "📥 Ngữ cảnh x[:t+1] và mục tiêu y[t]",
-        simOp: "🖨️ t=0: nhìn [38] ('T') đoán 61 ('r') ... t=3: nhìn [38,61,78,56] ('Trăm') đoán 1 (' ')",
+        simOp: "🖨️ t=0: nhìn [24] ('T') đoán 44 ('r') ... t=3: nhìn [24,44,75,39] ('Trăm') đoán 1 (' ')",
         simOut: "🖥️ In ra trọn bộ 8 bài tập đoán chữ liên hoàn!"
       }
     ]
@@ -669,7 +669,7 @@ module.exports = {
         spoken: "Ở dòng số hai: Ta ghép dãy chữ đứng trước với dãy chữ đứng ngay sau bằng hàm díp, rồi dùng vòng lặp pho lấy ra lần lượt từng cặp chữ liền kề a và bê.",
         simIn: "📥 Dãy trước 'Trăm...' và dãy sau 'răm ...'",
         simOp: "🤐 Hàm zip ghép từng đôi: Lượt 1 ('T','r') ➔ Lượt 2 ('r','ă') ➔ Lượt 3 ('ă','m')...",
-        simOut: "⚡ Duyệt qua toàn bộ 93.915 cặp chữ liền kề (a, b)"
+        simOut: "⚡ Duyệt qua toàn bộ 93.527 cặp chữ liền kề (a, b)"
       },
       {
         exp: "Ở dòng số 3: Với mỗi cặp (a, b) bắt gặp, lệnh N[a, b] += 1 tìm đúng ô giao giữa hàng thứ a và cột thứ b trong bảng N rồi cộng thêm 1 phiếu bầu vào ô đó!",
@@ -679,11 +679,11 @@ module.exports = {
         simOut: "💾 Bảng N tích lũy toàn bộ số lần xuất hiện của mọi cặp chữ"
       },
       {
-        exp: "Cuối cùng ở dòng số 4: Ta tra thử ô giao giữa hàng chữ 't' thường và cột chữ 'h' thường bằng N[stoi['t'], stoi['h']].item() — máy báo cặp 'th' xuất hiện tới 2150 lần!",
-        spoken: "Cuối cùng ở dòng số bốn: Ta tra thử ô giao giữa hàng chữ tờ thường và cột chữ hờ thường, máy báo cặp thờ xuất hiện tới hai nghìn một trăm năm mươi lần!",
+        exp: "Cuối cùng ở dòng số 4: Ta tra thử ô giao giữa hàng chữ 't' thường và cột chữ 'h' thường bằng N[stoi['t'], stoi['h']].item() — máy báo cặp 'th' xuất hiện tới 1.060 lần!",
+        spoken: "Cuối cùng ở dòng số bốn: Ta tra thử ô giao giữa hàng chữ tờ thường và cột chữ hờ thường, máy báo cặp thờ xuất hiện tới một nghìn không trăm sáu mươi lần!",
         simIn: "📥 Hàng a = stoi['t'], Cột b = stoi['h']",
         simOp: "🔍 Mở ô giao giữa hàng 't' và cột 'h' trong bảng N lấy con số ra",
-        simOut: "🖥️ Kết quả in ra: 2150 (cặp 'th' xuất hiện 2.150 lần)"
+        simOut: "🖥️ Kết quả in ra: 1060 (cặp 'th' xuất hiện 1.060 lần trong train_data)"
       }
     ]
   },
@@ -789,7 +789,7 @@ module.exports = {
       {
         exp: "Ở dòng số 2: Vòng lặp for a, b in zip(val_data[:-1], val_data[1:]): lấy lần lượt từng cặp chữ thật (a, b) đứng liền nhau trong tập đề thi thử val_data.",
         spoken: "Ở dòng số hai: Vòng lặp pho a phẩy bê in díp của van đa-ta lấy lần lượt từng cặp chữ thật a và bê đứng liền nhau trong tập đề thi thử van đa-ta.",
-        simIn: "📥 Tập đề thi thử val_data (10.436 ký tự)",
+        simIn: "📥 Tập đề thi thử val_data (10.392 ký tự)",
         simOp: "🔁 Ghép từng cặp chữ thật liền kề (a, b) để đưa vào chấm điểm",
         simOut: "⚡ Ví dụ cặp thật: a = 't', b = 'r'"
       },
@@ -873,17 +873,17 @@ module.exports = {
         simOut: "✅ Tự động thừa hưởng tính năng quản lý tham số & đạo hàm"
       },
       {
-        exp: "Ở dòng số 2: Hàm __init__ là hàm khởi tạo chạy ngay khi lắp máy: nhận vào kích thước từ điển vocab_size (126 chữ) và gọi super().__init__() để kích hoạt lớp cha.",
-        spoken: "Ở dòng số hai: Hàm i-nít là hàm khởi tạo chạy ngay khi lắp máy: nhận vào kích thước từ điển vô-cáp sai một trăm hai mươi sáu chữ và gọi su-pơ chấm i-nít để kích hoạt lớp cha.",
+        exp: "Ở dòng số 2: Hàm __init__ là hàm khởi tạo chạy ngay khi lắp máy: nhận vào kích thước từ điển vocab_size (126 chữ) và ở dòng 3 gọi super().__init__() để kích hoạt lớp cha.",
+        spoken: "Ở dòng số hai: Hàm i-nít là hàm khởi tạo chạy ngay khi lắp máy: nhận vào kích thước từ điển vô-cáp sai một trăm hai mươi sáu chữ và ở dòng ba gọi su-pơ chấm i-nít để kích hoạt lớp cha.",
         simIn: "📥 Tham số vocab_size = 126",
         simOp: "⚙️ Khởi động khung chứa các tầng mạng bên trong mô hình",
         simOut: "💾 Chuẩn bị lắp bảng tham số cho 126 ký tự"
       },
       {
-        exp: "Ở dòng số 3: Lệnh nn.Embedding(vocab_size, vocab_size) tạo ra bảng tra gồm 126 hàng nhân 126 cột (15.876 núm vặn ngẫu nhiên), trong đó hàng thứ i chứa 126 điểm dự đoán cho chữ đi sau chữ i.",
-        spoken: "Ở dòng số ba: Lệnh en-en chấm Em-bét-đinh tạo ra bảng tra gồm một trăm hai mươi sáu hàng nhân một trăm hai mươi sáu cột, tức mười lăm nghìn tám trăm bảy mươi sáu núm vặn ngẫu nhiên, trong đó hàng thứ i chứa một trăm hai mươi sáu điểm dự đoán cho chữ đi sau chữ i.",
+        exp: "Ở dòng số 3: Sau khi gọi super().__init__(), lệnh nn.Embedding(vocab_size, vocab_size) tạo bảng tra 126×126 gồm 15.876 núm vặn ngẫu nhiên, hàng thứ i chứa 126 điểm dự đoán cho chữ đi sau chữ i.",
+        spoken: "Ở dòng số ba: Sau khi gọi su-pơ chấm i-nít, lệnh en-en chấm Em-bét-đinh tạo bảng tra một trăm hai mươi sáu hàng nhân một trăm hai mươi sáu cột gồm mười lăm nghìn tám trăm bảy mươi sáu núm vặn ngẫu nhiên, hàng thứ i chứa một trăm hai mươi sáu điểm dự đoán cho chữ đi sau chữ i.",
         simIn: "📥 Kích thước (126 hàng, 126 cột)",
-        simOp: "🎚️ Tạo bảng 15.876 núm vặn khởi tạo bằng các số ngẫu nhiên",
+        simOp: "🎚️ Khởi tạo lớp cha + bảng 15.876 núm vặn ngẫu nhiên",
         simOut: "💾 token_embedding_table: bảng trọng số (126, 126)"
       },
       {
@@ -901,8 +901,8 @@ module.exports = {
         simOut: "💾 logits có kích thước 3 chiều: (32, 8, 126)"
       },
       {
-        exp: "Và ở dòng số 6: Ta dùng .view(-1, 126) trải phẳng 32 nhân 8 thành 256 hàng để hàm F.cross_entropy chấm điểm phạt loss so với đáp án targets rồi trả về cả (logits, loss)!",
-        spoken: "Và ở dòng số sáu: Ta dùng lệnh viu trải phẳng ba mươi hai nhân tám thành hai trăm năm mươi sáu hàng để hàm ép chấm cờ-rót en-trô-pi chấm điểm phạt lót so với đáp án ta-gét rồi trả về cả lô-gít và lót!",
+        exp: "Và ở dòng số 6: Khi có đáp án targets, ta dùng .view(-1, 126) trải phẳng 32×8 thành 256 hàng để F.cross_entropy chấm điểm phạt loss rồi trả về cả (logits, loss)!",
+        spoken: "Và ở dòng số sáu: Khi có đáp án ta-gét, ta dùng lệnh viu trải phẳng ba mươi hai nhân tám thành hai trăm năm mươi sáu hàng để ép chấm cờ-rót en-trô-pi chấm điểm phạt lót rồi trả về cả lô-gít và lót!",
         simIn: "📥 logits (32, 8, 126) và targets (32, 8)",
         simOp: "📏 Duỗi thành (256, 126) và (256,) ➔ chấm điểm phạt Cross-Entropy",
         simOut: "📤 Trả về (logits, loss ≈ 4.84 lúc mới khởi tạo)"
@@ -911,8 +911,8 @@ module.exports = {
   },
 
   "04_15": {
-    introText: "Tiếp theo, hãy giải phẫu từng dòng trong vòng lặp huấn luyện 3.000 bước với bộ tối ưu AdamW để xem máy tự vặn 15.876 núm tham số về đúng đích 2.45 như thế nào!",
-    introSpoken: "Tiếp theo, hãy giải phẫu từng dòng trong vòng lặp huấn luyện ba nghìn bước với bộ tối ưu A-đam đắp-bồ-diu để xem máy tự vặn mười lăm nghìn tám trăm bảy mươi sáu núm tham số về đúng đích hai phẩy bốn mươi lăm như thế nào!",
+    introText: "Tiếp theo, hãy giải phẫu từng dòng trong vòng lặp huấn luyện 3.000 bước với bộ tối ưu AdamW để xem máy tự vặn 15.876 núm tham số tiến sát mốc ~2.3 như thế nào!",
+    introSpoken: "Tiếp theo, hãy giải phẫu từng dòng trong vòng lặp huấn luyện ba nghìn bước với bộ tối ưu A-đam đắp-bồ-diu để xem máy tự vặn mười lăm nghìn tám trăm bảy mươi sáu núm tham số tiến sát mốc hai phẩy ba như thế nào!",
     analogy: "Đây là toàn bộ dây chuyền tự động huấn luyện AI: Tạo mô hình ngẫu nhiên (Dòng 1) -> Thuê chuyên gia chỉnh núm AdamW (Dòng 2) -> Cho lặp 3.000 vòng: bốc đề thi (Dòng 4), làm bài và chấm điểm (Dòng 5), rồi rút kinh nghiệm vặn núm (Dòng 6)!",
     lines: [
       {
@@ -948,14 +948,14 @@ module.exports = {
         spoken: "Ở dòng số năm: Máy đưa lô đề bài ích-bê và đáp án y-bê vào mô-đồ để vừa tính điểm dự đoán lô-gít vừa chấm ra điểm phạt lót của lượt hiện tại.",
         simIn: "📥 Cặp lô dữ liệu (xb, yb)",
         simOp: "🏹 Mô hình đoán chữ và chấm điểm phạt Cross-Entropy",
-        simOut: "📉 Bước 0: loss=4.84 ➔ Bước 1000: 2.58 ➔ Bước 3000: 2.45"
+        simOut: "📉 Bước 0: loss=4.84 ➔ Bước 1000: ~2.5 ➔ Bước 3000: ~2.3"
       },
       {
-        exp: "Và ở dòng số 6: Cụm 3 lệnh vàng xóa đạo hàm cũ (zero_grad), đo độ dốc mới (backward) và vặn nhẹ 15.876 núm (step) — đưa điểm phạt hội tụ về đúng 2.45 như bảng đếm Bài 03!",
-        spoken: "Và ở dòng số sáu: Cụm ba lệnh vàng xóa đạo hàm cũ di-rô gờ-rát, đo độ dốc mới bách-guốt và vặn nhẹ mười lăm nghìn tám trăm bảy mươi sáu núm bằng lệnh sờ-tép, đưa điểm phạt hội tụ về đúng hai phẩy bốn mươi lăm như bảng đếm Bài không ba!",
+        exp: "Và ở dòng số 6: Cụm 3 lệnh vàng xóa đạo hàm cũ (zero_grad), đo độ dốc mới (backward) và vặn nhẹ 15.876 núm (step) — đưa điểm phạt hội tụ gần sát mốc 2.27 của bảng đếm Bài 03!",
+        spoken: "Và ở dòng số sáu: Cụm ba lệnh vàng xóa đạo hàm cũ di-rô gờ-rát, đo độ dốc mới bách-guốt và vặn nhẹ mười lăm nghìn tám trăm bảy mươi sáu núm bằng lệnh sờ-tép, đưa điểm phạt hội tụ gần sát mốc hai phẩy hai mươi bảy của bảng đếm Bài không ba!",
         simIn: "📥 Điểm phạt loss ở mỗi bước",
         simOp: "🧹 Xóa dốc cũ ➔ 🧭 Tính dốc mới ➔ 🎚️ Vặn 15.876 núm",
-        simOut: "🎯 Hoàn tất 3.000 bước: máy tự học đạt Loss = 2.45!"
+        simOut: "🎯 Hoàn tất 3.000 bước: máy tự học đạt Loss ≈ 2.3!"
       }
     ]
   }

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bài 04 – Máy học như thế nào? (Loss &amp; Gradient Descent)</title>
-  <link rel="stylesheet" href="assets/engine.css?v=5">
+  <link rel="stylesheet" href="assets/engine.css?v=6">
 </head>
 <body>
   <div class="deck" data-lesson="04">
@@ -20,18 +20,8 @@
     <!-- 2. Nhắc lại bigram: Từ Đếm hộ sang Tự học -->
     <section class="slide">
       <h2>Bước ngoặt: Từ "Đếm hộ máy" sang "Để máy tự học"</h2>
-      <div class="two-col">
-        <div class="card center">
-          <div class="big-emoji">🧮</div>
-          <h3>Bài 03: Ta đếm hộ máy</h3>
-          <p>Viết vòng lặp đếm từng cặp chữ trong Truyện Kiều rồi chia tổng hàng.<br><span class="muted">→ Đạt <code>Loss ≈ 2.45</code> nhưng nổ bộ nhớ nếu nhìn xa.</span></p>
-        </div>
-        <div class="card center">
-          <div class="big-emoji">🤖</div>
-          <h3>Bài 04: Máy tự mò quy luật</h3>
-          <p>Khởi tạo một bảng số <b>hoàn toàn ngẫu nhiên</b>, rồi cho máy tự sửa sai qua hàng nghìn bước!<br><span class="muted">→ Đây chính là cách ChatGPT học!</span></p>
-        </div>
-      </div>
+      <div class="anim-stage" data-scene="L04_02"></div>
+      <div class="analogy">Thay vì viết tay luật đếm, ta khởi tạo trọng số ngẫu nhiên rồi cho <b>PyTorch Autograd</b> tự dò chỉnh về <b>Loss ≈ 2.27</b>!</div>
     </section>
 
     <!-- 3. Nơ-ron = hàm có núm vặn -->
@@ -109,27 +99,9 @@
     </section>
 
     <!-- 7. Gradient descent = xuống núi trong sương -->
-    <section class="slide">
+    <section class="slide anim-full">
       <h2>Gradient Descent = Xuống núi trong sương mù dày đặc ⛰️</h2>
-      <div class="diagram">
-        <svg viewBox="0 0 880 340" width="100%" height="320" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
-          <path d="M60,60 Q440,510 820,85" fill="none" stroke="#6366f1" stroke-width="6"/>
-          <g fill="#f59e0b" stroke="#ffffff" stroke-width="2">
-            <circle cx="105" cy="108" r="10"/>
-            <circle cx="175" cy="175" r="10"/>
-            <circle cx="245" cy="227" r="10"/>
-            <circle cx="305" cy="260" r="10"/>
-            <circle cx="360" cy="280" r="10"/>
-            <circle cx="425" cy="292" r="10"/>
-          </g>
-          <text x="82" y="88" font-size="38">🚶</text>
-          <text x="445" y="330" text-anchor="middle" font-size="22" font-weight="700" fill="#047857">🏁 Đáy thung lũng = Điểm phạt Loss thấp nhất (w = 3)</text>
-          <text x="580" y="60" font-size="21" fill="#64748b">🌫️ Sương mù che khuất: không nhìn thấy đáy</text>
-          <text x="580" y="90" font-size="21" fill="#64748b">Chỉ cảm nhận được độ dốc ngay dưới bàn chân!</text>
-          <text x="20" y="32" font-size="20" font-weight="700" fill="#0f172a">Loss ↑</text>
-          <text x="735" y="235" font-size="20" font-weight="700" fill="#0f172a">Vị trí núm vặn w →</text>
-        </svg>
-      </div>
+      <div class="anim-stage" data-scene="L04_07"></div>
     </section>
 
     <!-- 8. Gradient = tấm biển chỉ đường -->
@@ -144,42 +116,15 @@
     </section>
 
     <!-- 9. Learning rate = độ dài bước chân -->
-    <section class="slide">
+    <section class="slide anim-full">
       <h2>Learning Rate (<code>lr</code>) = Độ dài sải chân khi xuống núi</h2>
-      <div class="diagram">
-        <svg viewBox="0 0 860 280" width="100%" height="270" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
-          <g transform="translate(10,15)">
-            <path d="M20,35 Q130,245 240,35" fill="none" stroke="#6366f1" stroke-width="4"/>
-            <g fill="#f59e0b"><circle cx="30" cy="54" r="6"/><circle cx="36" cy="64" r="6"/><circle cx="42" cy="74" r="6"/><circle cx="48" cy="83" r="6"/></g>
-            <text x="130" y="195" text-anchor="middle" font-size="22" font-weight="700" fill="#0f172a">🐢 Quá nhỏ (1e-6)</text>
-            <text x="130" y="225" text-anchor="middle" font-size="18" fill="#64748b">Bò mãi chưa tới đáy</text>
-          </g>
-          <g transform="translate(300,15)">
-            <path d="M20,35 Q130,245 240,35" fill="none" stroke="#6366f1" stroke-width="4"/>
-            <polyline points="30,54 70,112 105,138 128,142" fill="none" stroke="#10b981" stroke-width="3"/>
-            <g fill="#10b981"><circle cx="30" cy="54" r="6"/><circle cx="70" cy="112" r="6"/><circle cx="105" cy="138" r="6"/><circle cx="128" cy="142" r="6"/></g>
-            <text x="130" y="195" text-anchor="middle" font-size="22" font-weight="700" fill="#047857">✅ Vừa phải (1e-2 / 1e-3)</text>
-            <text x="130" y="225" text-anchor="middle" font-size="18" fill="#64748b">Hội tụ nhanh và êm ái</text>
-          </g>
-          <g transform="translate(590,15)">
-            <path d="M20,35 Q130,245 240,35" fill="none" stroke="#6366f1" stroke-width="4"/>
-            <polyline points="40,71 225,63 22,44 5,5" fill="none" stroke="#ef4444" stroke-width="3"/>
-            <g fill="#ef4444"><circle cx="40" cy="71" r="6"/><circle cx="225" cy="63" r="6"/><circle cx="22" cy="44" r="6"/></g>
-            <text x="130" y="195" text-anchor="middle" font-size="22" font-weight="700" fill="#b91c1c">🦘 Quá lớn (10.0)</text>
-            <text x="130" y="225" text-anchor="middle" font-size="18" fill="#64748b">Vọt qua đáy, văng khỏi núi!</text>
-          </g>
-        </svg>
-      </div>
+      <div class="anim-stage" data-scene="L04_09"></div>
     </section>
 
     <!-- 10. Từ điểm số thô Logits sang Softmax & Cross-Entropy -->
     <section class="slide">
       <h2>Từ Điểm số thô (Logits) → Xác suất (Softmax) → Loss</h2>
-      <div class="flow">
-        <div class="step"><b>Logits (Điểm thô)</b><br><code>[-1.2, 3.5, 0.4, ...]</code><br><small>126 số âm dương tùy ý</small></div>
-        <div class="step"><b>Hàm Softmax</b><br><code>eᶻ / ∑eᶻ</code><br><small>Biến thành xác suất 0..1</small></div>
-        <div class="step"><b>Cross-Entropy</b><br><code>-ln(p_đúng)</code><br><small>Chấm điểm phạt Loss</small></div>
-      </div>
+      <div class="anim-stage" data-scene="L04_10"></div>
       <div class="tip">Trong PyTorch, hàm <code>F.cross_entropy(logits, y)</code> tự động gộp cả 2 bước <b>Softmax + Negative Log-Likelihood</b> vào chung 1 lệnh cực nhanh và chính xác!</div>
     </section>
 
@@ -234,11 +179,13 @@
       <h2>💻 Giải phẫu Code: Xây dựng <code>BigramNeuralModel</code></h2>
       <div class="code-walk" data-analogy="Nếu ở Bài 03 chúng ta phải tự đi đếm từng cặp chữ để điền vào bảng 126×126, thì ở lớp BigramNeuralModel này, ta tạo ra một bảng 126×126 chứa toàn các 'núm vặn ngẫu nhiên' (nn.Embedding) rồi để máy tự vặn núm qua từng bài tập!" data-intro="Chúng ta cùng giải phẫu từng dòng code xây dựng lớp mô hình BigramNeuralModel — mạng nơ-ron đầu tiên học cách đoán chữ bằng các núm vặn tham số!" data-intro-spoken="Chúng ta cùng giải phẫu từng dòng cốt xây dựng lớp mô hình Bai-gờ-ram Niu-rồ Mô-đồ, mạng nơ-ron đầu tiên học cách đoán chữ bằng các núm vặn tham số!">
         <pre class="code"><span class="code-line" data-exp="Ở dòng số 1: Từ khóa class khai báo bản thiết kế mô hình tên là BigramNeuralModel, kế thừa từ nn.Module (khuôn mẫu chuẩn của mọi mạng nơ-ron trong PyTorch)." data-spoken="Ở dòng số một: Từ khóa cờ-lát khai báo bản thiết kế mô hình tên là Bai-gờ-ram Niu-rồ Mô-đồ, kế thừa từ en-en chấm Mô-đun, khuôn mẫu chuẩn của mọi mạng nơ-ron trong Pai-tót." data-sim-in="📥 Khuôn mẫu mạng nơ-ron nn.Module" data-sim-op="🏗️ Mở bản thiết kế lớp mô hình BigramNeuralModel" data-sim-out="✅ Tự động thừa hưởng tính năng quản lý tham số &amp; đạo hàm" data-vars="Kế thừa tính năng tự quản lý tham số & đạo hàm của nn.Module"><span class="ln-num">1</span>class BigramNeuralModel(nn.Module):</span>
-<span class="code-line" data-exp="Ở dòng số 2: Hàm __init__ là hàm khởi tạo chạy ngay khi lắp máy: nhận vào kích thước từ điển vocab_size (126 chữ) và gọi super().__init__() để kích hoạt lớp cha." data-spoken="Ở dòng số hai: Hàm i-nít là hàm khởi tạo chạy ngay khi lắp máy: nhận vào kích thước từ điển vô-cáp sai một trăm hai mươi sáu chữ và gọi su-pơ chấm i-nít để kích hoạt lớp cha." data-sim-in="📥 Tham số vocab_size = 126" data-sim-op="⚙️ Khởi động khung chứa các tầng mạng bên trong mô hình" data-sim-out="💾 Chuẩn bị lắp bảng tham số cho 126 ký tự" data-vars="vocab_size = 126"><span class="ln-num">2</span>    def __init__(self, vocab_size): super().__init__()</span>
-<span class="code-line" data-exp="Ở dòng số 3: Lệnh nn.Embedding(vocab_size, vocab_size) tạo ra bảng tra gồm 126 hàng nhân 126 cột (15.876 núm vặn ngẫu nhiên), trong đó hàng thứ i chứa 126 điểm dự đoán cho chữ đi sau chữ i." data-spoken="Ở dòng số ba: Lệnh en-en chấm Em-bét-đinh tạo ra bảng tra gồm một trăm hai mươi sáu hàng nhân một trăm hai mươi sáu cột, tức mười lăm nghìn tám trăm bảy mươi sáu núm vặn ngẫu nhiên, trong đó hàng thứ i chứa một trăm hai mươi sáu điểm dự đoán cho chữ đi sau chữ i." data-sim-in="📥 Kích thước (126 hàng, 126 cột)" data-sim-op="🎚️ Tạo bảng 15.876 núm vặn khởi tạo bằng các số ngẫu nhiên" data-sim-out="💾 token_embedding_table: bảng trọng số (126, 126)" data-vars="token_embedding_table.weight.shape = (126, 126) -&gt; 15.876 tham số"><span class="ln-num">3</span>        self.token_embedding_table = nn.Embedding(vocab_size, vocab_size)</span>
+<span class="code-line" data-exp="Ở dòng số 2: Hàm __init__ là hàm khởi tạo chạy ngay khi lắp máy: nhận vào kích thước từ điển vocab_size (126 chữ) và ở dòng 3 gọi super().__init__() để kích hoạt lớp cha." data-spoken="Ở dòng số hai: Hàm i-nít là hàm khởi tạo chạy ngay khi lắp máy: nhận vào kích thước từ điển vô-cáp sai một trăm hai mươi sáu chữ và ở dòng ba gọi su-pơ chấm i-nít để kích hoạt lớp cha." data-sim-in="📥 Tham số vocab_size = 126" data-sim-op="⚙️ Khởi động khung chứa các tầng mạng bên trong mô hình" data-sim-out="💾 Chuẩn bị lắp bảng tham số cho 126 ký tự" data-vars="vocab_size = 126"><span class="ln-num">2</span>    def __init__(self, vocab_size):</span>
+<span class="code-line" data-exp="Ở dòng số 3: Sau khi gọi super().__init__(), lệnh nn.Embedding(vocab_size, vocab_size) tạo bảng tra 126×126 gồm 15.876 núm vặn ngẫu nhiên, hàng thứ i chứa 126 điểm dự đoán cho chữ đi sau chữ i." data-spoken="Ở dòng số ba: Sau khi gọi su-pơ chấm i-nít, lệnh en-en chấm Em-bét-đinh tạo bảng tra một trăm hai mươi sáu hàng nhân một trăm hai mươi sáu cột gồm mười lăm nghìn tám trăm bảy mươi sáu núm vặn ngẫu nhiên, hàng thứ i chứa một trăm hai mươi sáu điểm dự đoán cho chữ đi sau chữ i." data-sim-in="📥 Kích thước (126 hàng, 126 cột)" data-sim-op="🎚️ Khởi tạo lớp cha + bảng 15.876 núm vặn ngẫu nhiên" data-sim-out="💾 token_embedding_table: bảng trọng số (126, 126)" data-vars="token_embedding_table.weight.shape = (126, 126) -&gt; 15.876 tham số"><span class="ln-num">3</span>        super().__init__()
+        self.token_embedding_table = nn.Embedding(vocab_size, vocab_size)</span>
 <span class="code-line" data-exp="Ở dòng số 4: Hàm forward(self, idx, targets=None) quy định luồng tính toán khi đưa lô đề bài idx (32 câu, mỗi câu 8 chữ) và đáp án targets vào mô hình." data-spoken="Ở dòng số bốn: Hàm pho-guốt quy định luồng tính toán khi đưa lô đề bài ai-đi-ích gồm ba mươi hai câu, mỗi câu tám chữ, và đáp án ta-gét vào mô hình." data-sim-in="📥 Đề bài idx: (32, 8) và đáp án targets: (32, 8)" data-sim-op="➡️ Bắt đầu luồng tính toán xuôi (Forward pass)" data-sim-out="⚡ Chuyển idx vào tra bảng ở Dòng 5" data-vars="idx.shape = (32, 8), targets.shape = (32, 8)"><span class="ln-num">4</span>    def forward(self, idx, targets=None):</span>
 <span class="code-line" data-exp="Ở dòng số 5: Khi gọi self.token_embedding_table(idx), mỗi chữ trong lô đề bài (32, 8) rút ra 1 hàng gồm 126 điểm số dự đoán, tạo thành khối điểm thô logits 3 chiều (32, 8, 126)." data-spoken="Ở dòng số năm: Khi gọi bảng tra tô-kừn em-bét-đinh thây-bồ của ai-đi-ích, mỗi chữ trong lô đề bài ba mươi hai nhân tám rút ra một hàng gồm một trăm hai mươi sáu điểm số dự đoán, tạo thành khối điểm thô lô-gít ba chiều ba mươi hai, tám, một trăm hai mươi sáu." data-sim-in="📥 Lô đề bài idx kích thước (32 câu, 8 vị trí)" data-sim-op="🔍 Tra bảng cho 32×8 = 256 chữ cùng lúc ➔ mỗi chữ lấy ra 126 điểm" data-sim-out="💾 logits có kích thước 3 chiều: (32, 8, 126)" data-vars="logits.shape = (32, 8, 126)"><span class="ln-num">5</span>        logits = self.token_embedding_table(idx)</span>
-<span class="code-line" data-exp="Và ở dòng số 6: Ta dùng .view(-1, 126) trải phẳng 32 nhân 8 thành 256 hàng để hàm F.cross_entropy chấm điểm phạt loss so với đáp án targets rồi trả về cả (logits, loss)!" data-spoken="Và ở dòng số sáu: Ta dùng lệnh viu trải phẳng ba mươi hai nhân tám thành hai trăm năm mươi sáu hàng để hàm ép chấm cờ-rót en-trô-pi chấm điểm phạt lót so với đáp án ta-gét rồi trả về cả lô-gít và lót!" data-sim-in="📥 logits (32, 8, 126) và targets (32, 8)" data-sim-op="📏 Duỗi thành (256, 126) và (256,) ➔ chấm điểm phạt Cross-Entropy" data-sim-out="📤 Trả về (logits, loss ≈ 4.84 lúc mới khởi tạo)" data-vars="loss = 4.84 (lúc mới khởi tạo) -&gt; trả về (logits, loss)"><span class="ln-num">6</span>        loss = F.cross_entropy(logits.view(-1, 126), targets.view(-1)); return logits, loss</span></pre>
+<span class="code-line" data-exp="Và ở dòng số 6: Khi có đáp án targets, ta dùng .view(-1, 126) trải phẳng 32×8 thành 256 hàng để F.cross_entropy chấm điểm phạt loss rồi trả về cả (logits, loss)!" data-spoken="Và ở dòng số sáu: Khi có đáp án ta-gét, ta dùng lệnh viu trải phẳng ba mươi hai nhân tám thành hai trăm năm mươi sáu hàng để ép chấm cờ-rót en-trô-pi chấm điểm phạt lót rồi trả về cả lô-gít và lót!" data-sim-in="📥 logits (32, 8, 126) và targets (32, 8)" data-sim-op="📏 Duỗi thành (256, 126) và (256,) ➔ chấm điểm phạt Cross-Entropy" data-sim-out="📤 Trả về (logits, loss ≈ 4.84 lúc mới khởi tạo)" data-vars="loss = 4.84 (lúc mới khởi tạo) -&gt; trả về (logits, loss)"><span class="ln-num">6</span>        loss = None if targets is None else F.cross_entropy(logits.view(-1, 126), targets.view(-1))
+        return logits, loss</span></pre>
         <div class="trace-panel">
           <div class="trace-header"><span>🔍 Giải phẫu từng dòng code</span><button type="button" class="trace-step-btn">▶ Bước tiếp</button></div>
           <div class="trace-explain">Bấm vào từng dòng code hoặc nút Bước tiếp...</div>
@@ -250,13 +197,13 @@
     <!-- 15. Code-walk 3: Vòng lặp huấn luyện 3000 bước với AdamW -->
     <section class="slide">
       <h2>💻 Giải phẫu Code: Huấn luyện 3000 bước với <code>AdamW</code></h2>
-      <div class="code-walk" data-analogy="Đây là toàn bộ dây chuyền tự động huấn luyện AI: Tạo mô hình ngẫu nhiên (Dòng 1) -&gt; Thuê chuyên gia chỉnh núm AdamW (Dòng 2) -&gt; Cho lặp 3.000 vòng: bốc đề thi (Dòng 4), làm bài và chấm điểm (Dòng 5), rồi rút kinh nghiệm vặn núm (Dòng 6)!" data-intro="Tiếp theo, hãy giải phẫu từng dòng trong vòng lặp huấn luyện 3.000 bước với bộ tối ưu AdamW để xem máy tự vặn 15.876 núm tham số về đúng đích 2.45 như thế nào!" data-intro-spoken="Tiếp theo, hãy giải phẫu từng dòng trong vòng lặp huấn luyện ba nghìn bước với bộ tối ưu A-đam đắp-bồ-diu để xem máy tự vặn mười lăm nghìn tám trăm bảy mươi sáu núm tham số về đúng đích hai phẩy bốn mươi lăm như thế nào!">
+      <div class="code-walk" data-analogy="Đây là toàn bộ dây chuyền tự động huấn luyện AI: Tạo mô hình ngẫu nhiên (Dòng 1) -&gt; Thuê chuyên gia chỉnh núm AdamW (Dòng 2) -&gt; Cho lặp 3.000 vòng: bốc đề thi (Dòng 4), làm bài và chấm điểm (Dòng 5), rồi rút kinh nghiệm vặn núm (Dòng 6)!" data-intro="Tiếp theo, hãy giải phẫu từng dòng trong vòng lặp huấn luyện 3.000 bước với bộ tối ưu AdamW để xem máy tự vặn 15.876 núm tham số tiến sát mốc ~2.3 như thế nào!" data-intro-spoken="Tiếp theo, hãy giải phẫu từng dòng trong vòng lặp huấn luyện ba nghìn bước với bộ tối ưu A-đam đắp-bồ-diu để xem máy tự vặn mười lăm nghìn tám trăm bảy mươi sáu núm tham số tiến sát mốc hai phẩy ba như thế nào!">
         <pre class="code"><span class="code-line" data-exp="Ở dòng số 1: Ta lắp ráp một mô hình BigramNeuralModel mới tinh (các núm vặn đang ở vị trí ngẫu nhiên) và dùng .to(device) đẩy toàn bộ mô hình lên chip GPU." data-spoken="Ở dòng số một: Ta lắp ráp một mô hình Bai-gờ-ram Niu-rồ Mô-đồ mới tinh, các núm vặn đang ở vị trí ngẫu nhiên, và dùng lệnh tu đi-vai đẩy toàn bộ mô hình lên chíp Gờ-Pê-U." data-sim-in="📥 Bản thiết kế BigramNeuralModel(126)" data-sim-op="🚀 Khởi tạo 15.876 tham số ngẫu nhiên và chuyển lên GPU" data-sim-out="💾 model nằm trên GPU (Loss ban đầu ~ 4.84)" data-vars="model có 15.876 núm vặn ngẫu nhiên | Loss ban đầu ~ 4.84"><span class="ln-num">1</span>model = BigramNeuralModel(vocab_size).to(device)</span>
 <span class="code-line" data-exp="Ở dòng số 2: Ta khởi tạo chuyên gia vặn núm torch.optim.AdamW quản lý toàn bộ model.parameters() với tốc độ học (độ dài bước chân) lr = 1e-2 (tức 0.01)." data-spoken="Ở dòng số hai: Ta khởi tạo chuyên gia vặn núm A-đam đắp-bồ-diu quản lý toàn bộ tham số mô hình với tốc độ học, tức độ dài bước chân, eo-a bằng không phẩy không một." data-sim-in="📥 Danh sách 15.876 núm vặn và lr = 0.01" data-sim-op="🎛️ Gắn bộ tối ưu thông minh AdamW vào từng núm vặn" data-sim-out="💾 optimizer sẵn sàng điều chỉnh tham số" data-vars="optimizer quản lý 15.876 tham số với lr = 1e-2"><span class="ln-num">2</span>optimizer = torch.optim.AdamW(model.parameters(), lr=1e-2)</span>
 <span class="code-line" data-exp="Ở dòng số 3: Lệnh for step in range(3000): mở vòng lặp rèn luyện suốt 3.000 lượt liên tiếp (từ lượt 0 đến lượt 2999)." data-spoken="Ở dòng số ba: Lệnh pho sờ-tép in rên ba nghìn mở vòng lặp rèn luyện suốt ba nghìn lượt liên tiếp, từ lượt không đến lượt hai nghìn chín trăm chín mươi chín." data-sim-in="📥 range(3000)" data-sim-op="🔁 Lặp lại chu trình học (Dòng 4, 5, 6) đúng 3.000 lần" data-sim-out="⚡ Bắt đầu quá trình rèn luyện..." data-vars="step chạy từ 0 đến 2999"><span class="ln-num">3</span>for step in range(3000):</span>
 <span class="code-line" data-exp="Ở dòng số 4: Trong mỗi lượt, hàm get_batch('train') bốc ngẫu nhiên 1 lô gồm 32 đoạn thơ đề bài (xb) và 32 đoạn đáp án liền kề (yb) từ tập huấn luyện." data-spoken="Ở dòng số bốn: Trong mỗi lượt, hàm gét bát trên bốc ngẫu nhiên một lô gồm ba mươi hai đoạn thơ đề bài ích-bê và ba mươi hai đoạn đáp án liền kề y-bê từ tập huấn luyện." data-sim-in="📥 Tập huấn luyện train_data" data-sim-op="🎲 Rút ngẫu nhiên 32 đoạn thơ, mỗi đoạn dài 8 ký tự" data-sim-out="💾 xb: (32, 8) đề bài | yb: (32, 8) đáp án" data-vars="xb.shape = (32, 8) | yb.shape = (32, 8)"><span class="ln-num">4</span>    xb, yb = get_batch('train')</span>
-<span class="code-line" data-exp="Ở dòng số 5: Máy đưa lô đề bài xb và đáp án yb vào model(xb, yb) để vừa tính điểm dự đoán logits vừa chấm ra điểm phạt loss của lượt hiện tại." data-spoken="Ở dòng số năm: Máy đưa lô đề bài ích-bê và đáp án y-bê vào mô-đồ để vừa tính điểm dự đoán lô-gít vừa chấm ra điểm phạt lót của lượt hiện tại." data-sim-in="📥 Cặp lô dữ liệu (xb, yb)" data-sim-op="🏹 Mô hình đoán chữ và chấm điểm phạt Cross-Entropy" data-sim-out="📉 Bước 0: loss=4.84 ➔ Bước 1000: 2.58 ➔ Bước 3000: 2.45" data-vars="Bước 0: loss=4.84 -&gt; Bước 1000: loss=2.58 -&gt; Bước 3000: loss=2.45"><span class="ln-num">5</span>    logits, loss = model(xb, yb)</span>
-<span class="code-line" data-exp="Và ở dòng số 6: Cụm 3 lệnh vàng xóa đạo hàm cũ (zero_grad), đo độ dốc mới (backward) và vặn nhẹ 15.876 núm (step) — đưa điểm phạt hội tụ về đúng 2.45 như bảng đếm Bài 03!" data-spoken="Và ở dòng số sáu: Cụm ba lệnh vàng xóa đạo hàm cũ di-rô gờ-rát, đo độ dốc mới bách-guốt và vặn nhẹ mười lăm nghìn tám trăm bảy mươi sáu núm bằng lệnh sờ-tép, đưa điểm phạt hội tụ về đúng hai phẩy bốn mươi lăm như bảng đếm Bài không ba!" data-sim-in="📥 Điểm phạt loss ở mỗi bước" data-sim-op="🧹 Xóa dốc cũ ➔ 🧭 Tính dốc mới ➔ 🎚️ Vặn 15.876 núm" data-sim-out="🎯 Hoàn tất 3.000 bước: máy tự học đạt Loss = 2.45!" data-vars="Hội tụ về đúng Loss = 2.45 của bảng đếm Bài 03!"><span class="ln-num">6</span>    optimizer.zero_grad(set_to_none=True); loss.backward(); optimizer.step()</span></pre>
+<span class="code-line" data-exp="Ở dòng số 5: Máy đưa lô đề bài xb và đáp án yb vào model(xb, yb) để vừa tính điểm dự đoán logits vừa chấm ra điểm phạt loss của lượt hiện tại." data-spoken="Ở dòng số năm: Máy đưa lô đề bài ích-bê và đáp án y-bê vào mô-đồ để vừa tính điểm dự đoán lô-gít vừa chấm ra điểm phạt lót của lượt hiện tại." data-sim-in="📥 Cặp lô dữ liệu (xb, yb)" data-sim-op="🏹 Mô hình đoán chữ và chấm điểm phạt Cross-Entropy" data-sim-out="📉 Bước 0: loss=4.84 ➔ Bước 1000: ~2.5 ➔ Bước 3000: ~2.3" data-vars="Bước 0: loss=4.84 -&gt; Bước 1000: loss≈2.5 -&gt; Bước 3000: loss≈2.3"><span class="ln-num">5</span>    logits, loss = model(xb, yb)</span>
+<span class="code-line" data-exp="Và ở dòng số 6: Cụm 3 lệnh vàng xóa đạo hàm cũ (zero_grad), đo độ dốc mới (backward) và vặn nhẹ 15.876 núm (step) — đưa điểm phạt hội tụ gần sát mốc 2.27 của bảng đếm Bài 03!" data-spoken="Và ở dòng số sáu: Cụm ba lệnh vàng xóa đạo hàm cũ di-rô gờ-rát, đo độ dốc mới bách-guốt và vặn nhẹ mười lăm nghìn tám trăm bảy mươi sáu núm bằng lệnh sờ-tép, đưa điểm phạt hội tụ gần sát mốc hai phẩy hai mươi bảy của bảng đếm Bài không ba!" data-sim-in="📥 Điểm phạt loss ở mỗi bước" data-sim-op="🧹 Xóa dốc cũ ➔ 🧭 Tính dốc mới ➔ 🎚️ Vặn 15.876 núm" data-sim-out="🎯 Hoàn tất 3.000 bước: máy tự học đạt Loss ≈ 2.3!" data-vars="Hội tụ về Loss ≈ 2.3 (sát mốc 2.27 của bảng đếm Bài 03!)"><span class="ln-num">6</span>    optimizer.zero_grad(set_to_none=True); loss.backward(); optimizer.step()</span></pre>
         <div class="trace-panel">
           <div class="trace-header"><span>🔍 Giải phẫu từng dòng code</span><button type="button" class="trace-step-btn">▶ Bước tiếp</button></div>
           <div class="trace-explain">Bấm vào từng dòng code hoặc nút Bước tiếp...</div>
@@ -265,9 +212,9 @@
       </div>
     </section>
 
-    <!-- 16. Chứng minh kết quả: Đường Loss hội tụ về đúng 2.45 -->
+    <!-- 16. Chứng minh kết quả: Đường Loss hội tụ sát mốc Bảng đếm -->
     <section class="slide">
-      <h2>Kết quả kỳ diệu: Tự học chạm đúng đích Bảng đếm! 🎯</h2>
+      <h2>Kết quả kỳ diệu: Tự học chạm sát đích Bảng đếm! 🎯</h2>
       <div class="diagram">
         <svg viewBox="0 0 860 300" width="100%" height="285" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
           <line x1="80" y1="250" x2="820" y2="250" stroke="#0f172a" stroke-width="2"/>
@@ -276,7 +223,7 @@
           <text x="20" y="38" font-size="20" font-weight="700" fill="#0f172a">Loss</text>
           <path d="M80,42 C160,170 260,198 400,208 S650,214 820,215" fill="none" stroke="#6366f1" stroke-width="5"/>
           <line x1="80" y1="216" x2="820" y2="216" stroke="#10b981" stroke-width="3" stroke-dasharray="8 6"/>
-          <text x="530" y="198" font-size="20" font-weight="700" fill="#047857">🏁 Loss ≈ 2.45 (Bằng hệt bảng đếm Bài 03!)</text>
+          <text x="505" y="198" font-size="20" font-weight="700" fill="#047857">🏁 Loss ≈ 2.3 (Sát mốc 2.27 Bài 03!)</text>
           <text x="95" y="42" font-size="19" font-weight="700" fill="#b91c1c">Khởi đầu đoán bừa: Loss ≈ 4.84</text>
         </svg>
       </div>
@@ -303,7 +250,7 @@
         <li><b>Tham số (Parameters)</b> là các núm vặn số thực; <b>Loss</b> đo điểm phạt sai số.</li>
         <li><b>Gradient Descent</b> tính đạo hàm <code>grad</code> để cập nhật núm: <code>w_mới = w_cũ - lr * grad</code>.</li>
         <li><b>5 dòng vàng PyTorch:</b> <code>model(x)</code> → <code>cross_entropy</code> → <code>zero_grad()</code> → <code>backward()</code> → <code>step()</code>.</li>
-        <li>Mạng <code>BigramNeuralModel</code> dùng <code>AdamW</code> tự học từ <code>Loss 4.84</code> xuống đúng <code>2.45</code> của bảng đếm!</li>
+        <li>Mạng <code>BigramNeuralModel</code> dùng <code>AdamW</code> tự học từ <code>Loss 4.84</code> xuống <code>~2.3</code> (tiến sát mốc <code>2.27</code> của bảng đếm)!</li>
       </ul>
       <div class="notebook-link">
         <span class="nb-icon">📓</span>
@@ -312,7 +259,11 @@
     </section>
 
   </div>
-  <script src="../narration/lesson04.js?v=5"></script>
-  <script src="assets/engine.js?v=5"></script>
+  <script src="../narration/lesson04.js?v=6"></script>
+  <script src="assets/code_examples_part1.js?v=6"></script>
+  <script src="assets/lesson_diagrams.js?v=6"></script>
+  <script src="assets/anim_studio.js?v=6"></script>
+  <script src="assets/anim_part1.js?v=6"></script>
+  <script src="assets/engine.js?v=6"></script>
 </body>
 </html>

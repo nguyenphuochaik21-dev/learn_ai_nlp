@@ -10,8 +10,10 @@ Thay vào đó, ta tạo ra một mô hình có các **tham số (parameters)** 
 ## 🎯 Mục tiêu bài học
 - Hiểu **Loss (điểm phạt)** là gì: thước đo xem máy đang đoán tệ đến mức nào.
 - Hiểu **Tham số (Parameters)**, **Gradient Descent (xuống núi trong sương mù)** và **Learning rate (độ dài bước chân)**.
-- Xây dựng mô hình Bigram bằng **mạng nơ-ron (`nn.Embedding`)** và tự tay chạy vòng lặp huấn luyện (**Training loop**).
-- Chứng kiến khoảnh khắc kỳ diệu: máy bắt đầu từ tiếng "ngoại hành tinh", sau vài nghìn bước tự học đã viết ra chữ giống hệt bảng đếm ở Bài 03!
+- Xây dựng mô hình Bigram bằng **mạng nơ-ron (`nn.Embedding`)** và tự tay chạy **"5 dòng vàng" vòng lặp huấn luyện**.
+- Chứng kiến khoảnh khắc kỳ diệu: máy bắt đầu từ tiếng "ngoại hành tinh", sau vài nghìn bước tự học đã hội tụ về đúng mức Loss của bảng đếm ở Bài 03!
+
+> 🗺️ **Vị trí trong quy trình tạo GPT mini (Chặng 2/4 – Động cơ Tự học):** Ở Bài 03 ta phải đếm thủ công. Hôm nay bạn chế tạo **động cơ tự học 5 dòng vàng** (`Forward → Loss → zero_grad → backward → step`). Từ Bài 05 đến Bài 08, ta **giữ nguyên 100% động cơ này**, chỉ nâng cấp dần bộ não mô hình!
 
 ⏱ **Thời gian:** ~40 phút
 %% md
@@ -236,7 +238,7 @@ def get_batch(split):
     return x, y
 
 # Dùng bộ tối ưu AdamW – "người dẫn đường xuống núi" thông minh nhất hiện nay
-optimizer = torch.optim.AdamW(model.parameters(), lr=1e-1)
+optimizer = torch.optim.AdamW(model.parameters(), lr=1e-2)
 lich_su_loss_train = []
 
 for step in range(3000):
@@ -251,7 +253,7 @@ for step in range(3000):
         print(f"Lượt {step:4d}/3000  |  Điểm phạt (Loss): {loss.item():.4f}")
 %% md
 ### 👀 Bạn vừa thấy gì?
-- Hãy nhìn cột **Điểm phạt (Loss)**: từ gần **`5.3`** ở lượt 0, nó giảm vùn vụt xuống **`~2.5`** sau 3.000 lượt luyện tập!
+- Hãy nhìn cột **Điểm phạt (Loss)**: từ gần **`5.3`** ở lượt 0, nó giảm vùn vụt xuống **`~2.3 – 2.5`** sau 3.000 lượt luyện tập — chạm đúng mức bảng đếm ở Bài 03!
 - 5 dòng code bên trong vòng lặp `for step in range(3000):` chính là **trái tim của mọi quá trình huấn luyện AI** (từ mô hình tí hon này cho đến siêu máy tính huấn luyện GPT-4 trong nhiều tháng).
 
 Hãy kiểm tra xem sau 3.000 lượt tự vặn núm, "người ngoài hành tinh" lúc nãy giờ đã biết viết tiếng Việt chưa!

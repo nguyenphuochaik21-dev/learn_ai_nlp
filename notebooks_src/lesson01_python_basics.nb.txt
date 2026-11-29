@@ -1,14 +1,15 @@
 %% meta {"gpu": false, "title": "Bài 01 – Python vừa đủ dùng"}
 %% md
-# 🐍 Bài 01 – Python vừa đủ dùng
+# 🐍 Bài 01 – Python vừa đủ dùng (6 viên gạch cốt lõi)
 
-Chào mừng bạn đến với Bài 01! Banyak người nghĩ muốn làm AI phải học lập trình hàng năm trời. Thực tế, để hiểu và tự tay lắp ráp GPT mini trong khóa học này, bạn chỉ cần **khoảng 20% kiến thức Python cốt lõi** – vừa vặn trong một buổi học!
+Chào mừng bạn đến với Bài 01! Nhiều người nghĩ muốn làm AI phải học lập trình hàng năm trời. Thực tế, để hiểu và tự tay lắp ráp GPT mini trong khóa học này, bạn chỉ cần **đúng 6 viên gạch Python cốt lõi** – vừa vặn trong một buổi học!
 
 ## 🎯 Mục tiêu bài học
-- Nắm vững **biến (variable)**, **số** và **chuỗi ký tự (string)** qua các câu thơ Truyện Kiều.
-- Hiểu cách gom nhiều dữ liệu vào **danh sách (`list`)** và tra cứu nhanh bằng **từ điển (`dict`)**.
-- Biết dùng **vòng lặp (`for`)**, **điều kiện (`if`)** và **hàm (`def`)** để tự động hóa công việc lặp đi lặp lại.
-- Tự tay viết chương trình **"Máy thống kê Truyện Kiều"** đếm số chữ, số ký tự và tìm chữ xuất hiện nhiều nhất.
+- Làm chủ **6 viên gạch Python cốt lõi**: ① **Biến**, ② **Chuỗi (`str`)**, ③ **Danh sách (`list`)**, ④ **Từ điển (`dict`)**, ⑤ **Vòng lặp (`for`) & Điều kiện (`if`)**, ⑥ **Hàm (`def`)**.
+- Biết cách bắt bệnh **3 lỗi chữ đỏ thường gặp** (`NameError`, `KeyError`, `IndentationError`).
+- Tự tay viết chương trình **"Máy thống kê Truyện Kiều"** đếm số từ, số ký tự và vẽ biểu đồ.
+
+> 🗺️ **Vị trí trong quy trình tạo GPT mini (Chặng 1/4 – Hộp đồ nghề lập trình):** Mọi dòng code của `GPTMini` ở Bài 07 đều được xây từ chính 6 viên gạch hôm nay (`Biến/Chuỗi` giữ văn bản, `List/Dict` làm bộ từ điển mã hóa ở Bài 02, `For/If` chạy vòng lặp huấn luyện ở Bài 04, `def` đóng gói mô hình).
 
 ⏱ **Thời gian:** ~35 phút
 %% md
@@ -18,12 +19,11 @@ Chào mừng bạn đến với Bài 01! Banyak người nghĩ muốn làm AI ph
 - Đừng ngại sửa thử chữ hoặc con số trong ô code rồi bấm ▶ chạy lại để xem điều gì xảy ra!
 %% md
 ---
-# Phần 1. Biến (Variable) & Chuỗi chữ (String) 📦
+# Viên gạch 1. Biến (Variable) – Chiếc hộp dán nhãn 📦
 
 Trong lập trình, **biến (variable)** là cách ta đặt tên cho một dữ liệu để dùng lại sau.
-Còn một đoạn văn bản nằm trong cặp dấu nháy kép `"..."` hoặc nháy đơn `'...'` được gọi là **string (chuỗi ký tự)**.
 
-> 💡 **Ẩn dụ:** **Biến** giống như một **chiếc hộp có dán nhãn tên** bên ngoài. Khi bạn viết `cau_tho = "Trăm năm trong cõi người ta"`, bạn đang cất câu thơ vào chiếc hộp mang nhãn `cau_tho`. Lần sau chỉ cần gọi tên nhãn hộp, máy sẽ lấy đúng câu thơ đó ra.
+> 💡 **Ẩn dụ:** **Biến** giống như một **chiếc hộp có dán nhãn tên** bên ngoài. Khi bạn viết `cau_1 = "Trăm năm trong cõi người ta,"`, bạn đang cất câu thơ vào chiếc hộp mang nhãn `cau_1`. Lần sau chỉ cần gọi tên nhãn hộp, máy sẽ lấy đúng câu thơ đó ra.
 %% code
 # Cất dữ liệu vào các "chiếc hộp" (biến)
 tac_gia = "Nguyễn Du"
@@ -40,8 +40,10 @@ print(f"Điểm yêu thích: {diem_danh_gia}/10")
 - Chữ phải đặt trong dấu nháy `"Nguyễn Du"`, còn số như `1820` hay `9.9` thì viết thẳng.
 - Chữ `f` đặt ngay trước dấu nháy mở đầu `f"...{tac_gia}..."` báo cho Python biết: *"hãy lấy thứ bên trong hộp `tac_gia` điền vào chỗ ngoặc nhọn `{}`"*. Cách này gọi là **f-string**.
 %% md
-### ✂️ Đo độ dài, cắt chuỗi và tách chữ
-Với một chuỗi chữ, Python cho phép ta đếm số ký tự bằng `len()`, lấy từng ký tự theo vị trí, hoặc cắt câu thành từng từ bằng `.split()`.
+---
+# Viên gạch 2. Chuỗi ký tự (`str`) – Đoàn tàu chở chữ 🚃
+
+Một đoạn văn bản nằm trong cặp dấu nháy kép `"..."` hoặc nháy đơn `'...'` được gọi là **string (chuỗi ký tự)**. Với một chuỗi chữ, Python cho phép ta đếm số ký tự bằng `len()`, lấy từng ký tự theo vị trí, hoặc cắt câu thành từng từ bằng `.split()`.
 
 > ⚠️ **Lưu ý:** Trong Python (và hầu hết ngôn ngữ lập trình), **số thứ tự luôn đếm từ 0** chứ không phải từ 1! Ký tự đầu tiên ở vị trí `0`, ký tự thứ hai ở vị trí `1`...
 %% code
@@ -63,7 +65,7 @@ print("Số từ trong câu:", len(cac_tu))
 - `.lower()` biến tất cả chữ hoa thành chữ thường (`"Trăm"` → `"trăm"`), giúp máy không nhầm `"Trăm"` và `"trăm"` là hai từ khác nhau.
 %% md
 ---
-# Phần 2. Danh sách (`list`) – Kệ sách đánh số 📚
+# Viên gạch 3. Danh sách (`list`) – Kệ sách đánh số 📚
 
 Khi `.split()` cắt câu thơ ở trên, kết quả `['trăm', 'năm', 'trong', 'cõi', 'người', 'ta']` nằm trong ngoặc vuông `[...]`. Đó là một **list (danh sách)** – dùng để chứa nhiều món đồ theo thứ tự.
 
@@ -91,7 +93,7 @@ print("Câu vừa thêm ở cuối (ngăn -1):", kieu_4_cau[-1])
 - `.append(...)` gắn thêm một phần tử mới vào đuôi danh sách. Ở Bài 00, khi máy đoán được chữ mới, ta đã dùng `cau.append(tu)` để nối dài câu thơ!
 %% md
 ---
-# Phần 3. Từ điển (`dict`) – Cuốn sổ tra cứu nhanh 📖
+# Viên gạch 4. Từ điển (`dict`) – Cuốn sổ tra cứu nhanh 📖
 
 Nếu muốn lưu *"chữ `trăm` xuất hiện 186 lần, chữ `người` xuất hiện 312 lần"*, dùng `list` sẽ rất bất tiện vì phải nhớ số thứ tự ngăn. Thay vào đó, Python có **dict (dictionary – từ điển)** viết trong ngoặc nhọn `{khóa: giá_trị}`.
 
@@ -121,7 +123,7 @@ print("Kiểm tra từ 'duyên' có trong sổ chưa:", "duyên" in dem_tu)
 - Ở Bài 02 (Tokenization), ta sẽ dùng `dict` để làm cuốn từ điển biến mỗi chữ cái thành một con số!
 %% md
 ---
-# Phần 4. Vòng lặp (`for`) & Điều kiện (`if`) 🔄
+# Viên gạch 5. Vòng lặp (`for`) & Điều kiện (`if`) 🔄
 
 Máy tính giỏi nhất là làm những việc lặp đi lặp lại hàng triệu lần mà không biết mệt.
 - **`for ... in ...:`** giúp duyệt qua từng phần tử trong một danh sách (hoặc từng ký tự trong chuỗi).
@@ -174,7 +176,7 @@ print("Bảng đếm chi tiết:", bang_dem)
 > 🔍 **Dành cho bạn tò mò:** Trong Python có cách viết gọn một dòng để tạo danh sách mới, gọi là **list comprehension**: ví dụ `[len(tu) for tu in cac_tu]` nghĩa là *"với mỗi `tu` trong `cac_tu`, hãy đo độ dài `len(tu)` rồi gom vào một danh sách"*. Từ bài 02 trở đi bạn sẽ thấy cách viết ngắn gọn này rất nhiều!
 %% md
 ---
-# Phần 5. Hàm (`def`) – Công thức pha chế dùng lại nhiều lần 🧋
+# Viên gạch 6. Hàm (`def`) – Công thức pha chế dùng lại nhiều lần 🧋
 
 Khi một đoạn code hữu ích (như đoạn đếm từ ở trên) cần dùng đi dùng lại ở nhiều nơi, ta đóng gói nó thành một **hàm (function)** bằng từ khóa `def`.
 
@@ -283,14 +285,22 @@ plt.show()
 > 🏋️ **Bài tập:**
 > 1. Trong ô code biểu đồ ở trên, nếu **không** bỏ qua dấu cách `" "` (xóa `" "` khỏi danh sách `[" ", "\n", ",", "."]`), theo bạn ký tự nào sẽ đứng vị trí số 1? Hãy sửa thử và bấm ▶ kiểm tra!
 > 2. Viết thêm 1 dòng in ra xem chữ cái `'k'` xuất hiện mấy lần trong đoạn trích (`dem_ky_tu.get('k', 0)`).
+
+---
+## 🛟 Bắt bệnh 3 lỗi chữ đỏ hay gặp khi mới code
+Nếu chẳng may thấy khung báo lỗi màu đỏ dưới ô code, đừng hoảng! Hãy nhìn vào **dòng cuối cùng** của thông báo:
+1. **`NameError`** (ví dụ `print(so_cauu)`): Gõ nhầm tên biến hoặc bạn **chưa bấm ▶ chạy ô tạo biến ở phía trên**.
+2. **`KeyError`** (ví dụ `dem_tu["Kiều"]`): Tra một chữ không có trong từ điển `dict` — hãy dùng `.get(tu, 0)` hoặc kiểm tra `if tu in dem_tu:` trước.
+3. **`IndentationError`**: Quên thụt lề 4 dấu cách ở dòng bên dưới `for ...:`, `if ...:` hoặc `def ...:`.
 %% md
 ---
-## ✅ Tóm tắt
-- **Biến (`variable`)**: chiếc hộp có dán nhãn để lưu số hoặc chữ (`ten = "Kiều"`).
-- **Chuỗi (`string`)**: văn bản trong dấu nháy; dùng `len()` đo độ dài, `[0]` lấy ký tự đầu, `[:4]` cắt lát, `.split()` tách thành từ.
-- **Danh sách (`list` – `[...]`)**: kệ sách đánh số từ `0`, giữ thứ tự các phần tử.
-- **Từ điển (`dict` – `{khóa: giá_trị}`)**: cuốn sổ tra cứu nhanh theo khóa, cực hợp để đếm tần suất hoặc làm bảng mã.
-- **Vòng lặp `for`, điều kiện `if`, và hàm `def`**: bộ ba giúp máy tự động duyệt qua hàng nghìn câu thơ và tái sử dụng code gọn gàng.
+## ✅ Tóm tắt (6 viên gạch Python cốt lõi)
+- **① Biến (`variable`)**: chiếc hộp có dán nhãn để lưu số hoặc chữ (`ten = "Kiều"`).
+- **② Chuỗi (`string`)**: văn bản trong dấu nháy; dùng `len()` đo độ dài, `[0]` lấy ký tự đầu, `[:4]` cắt lát, `.split()` tách thành từ.
+- **③ Danh sách (`list` – `[...]`)**: kệ sách đánh số từ `0`, giữ thứ tự các phần tử.
+- **④ Từ điển (`dict` – `{khóa: giá_trị}`)**: cuốn sổ tra cứu nhanh theo khóa, cực hợp để đếm tần suất hoặc làm bảng mã.
+- **⑤ Vòng lặp `for` & điều kiện `if`**: giúp máy tự động duyệt qua hàng nghìn câu thơ và rẽ nhánh quyết định.
+- **⑥ Hàm `def`**: đóng gói công thức tái sử dụng gọn gàng.
 
 ## ➡️ Bài tiếp theo
 **Bài 02 – Biến chữ thành số (Tokenization)**: Máy tính thực ra chỉ biết cộng trừ nhân chia trên các **con số**, hoàn toàn không biết chữ `"Trăm"` hay chữ `"Kiều"` là gì. Làm sao biến toàn bộ 3.254 câu Truyện Kiều thành một dãy số để đưa vào mô hình AI? Hẹn gặp bạn ở Bài 02! 👋

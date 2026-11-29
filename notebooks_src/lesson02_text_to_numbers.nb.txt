@@ -7,10 +7,12 @@ Chào mừng bạn đến với Bài 02! Ở bài trước, ta đã biết cách
 Vậy làm sao để dạy máy đọc Truyện Kiều? Câu trả lời là: trước tiên phải **dịch toàn bộ chữ thành số** – quá trình đó gọi là **Tokenization**.
 
 ## 🎯 Mục tiêu bài học
-- Tải toàn bộ **3.254 câu thơ Truyện Kiều** về máy Colab và khám phá dữ liệu.
+- Tải toàn bộ **3.254 câu thơ Truyện Kiều** về máy Colab và chuẩn hóa tiếng Việt (`NFC`).
 - Hiểu khái niệm **token (mảnh chữ)**, **tokenization** và **vocabulary (bộ từ vựng)**.
 - Tự tay xây dựng bộ **encode (mã hóa chữ → số)** và **decode (giải mã số → chữ)** cho Truyện Kiều.
-- Làm quen với **Tensor** của PyTorch và cách chia dữ liệu thành tập **Train / Validation** để chuẩn bị dạy máy học.
+- Làm quen với **Tensor** của PyTorch và cách chia dữ liệu thành tập **Train / Validation** + cặp bài tập `(x, y)` để chuẩn bị dạy máy học.
+
+> 🗺️ **Vị trí trong quy trình tạo GPT mini (Chặng 1/4 – Đưa dữ liệu qua Cổng Số hóa):** Bộ mã hóa `encode`/`decode`, khay số `Tensor`, cách chia `90% Train / 10% Val` và cặp `(x, y)` dịch phải 1 bước mà bạn tạo hôm nay sẽ là **công thức chuẩn** dùng lại từ Bài 03 đến tận Bài 08!
 
 ⏱ **Thời gian:** ~35 phút
 %% md
@@ -66,7 +68,7 @@ print(text[:200])
 
 > 💡 **Ẩn dụ:**
 > - **Tokenization** giống như **tháo rời một mô hình thành từng viên gạch LEGO**, trên mỗi viên gạch có in một **mã số hiệu**.
-> - **Từ vựng (vocab)** chính là **cuốn каталог (từ điển đánh số)** liệt kê tất cả các loại viên gạch LEGO khác nhau mà bạn có.
+> - **Từ vựng (vocab)** chính là **cuốn danh mục (catalog – từ điển đánh số)** liệt kê tất cả các loại viên gạch LEGO khác nhau mà bạn có.
 
 Có 3 cách cắt mảnh phổ biến:
 | Cách cắt | Mỗi token là... | Ưu điểm | Nhược điểm |

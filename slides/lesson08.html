@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bài 08 – Từ GPT mini đến ChatGPT</title>
-  <link rel="stylesheet" href="assets/engine.css?v=5">
+  <link rel="stylesheet" href="assets/engine.css?v=6">
 </head>
 <body>
   <div class="deck" data-lesson="08">
@@ -81,41 +81,8 @@ itos = {i: ch for i, ch in enumerate(chars)}</span>
     <!-- 6. Minh họa xác suất theo Temperature -->
     <section class="slide">
       <h2>Trực quan hóa cột xác suất theo Temperature &amp; Top-k 📊</h2>
-      <div class="diagram">
-        <svg viewBox="0 0 860 280" width="100%" height="265" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
-          <g transform="translate(40,15)">
-            <text x="110" y="25" text-anchor="middle" font-size="20" font-weight="bold" fill="#0f172a">🧊 T = 0.5 (Nhọn hoắt)</text>
-            <rect x="30" y="45" width="42" height="170" fill="#6366f1"/>
-            <rect x="90" y="208" width="42" height="7" fill="#94a3b8"/>
-            <rect x="150" y="213" width="42" height="2" fill="#cbd5e1"/>
-            <line x1="15" y1="215" x2="210" y2="215" stroke="#0f172a" stroke-width="2"/>
-            <text x="51" y="240" text-anchor="middle" font-size="16" font-weight="bold">98.2%</text>
-            <text x="111" y="240" text-anchor="middle" font-size="16">1.8%</text>
-            <text x="171" y="240" text-anchor="middle" font-size="16">0%</text>
-          </g>
-          <g transform="translate(320,15)">
-            <text x="110" y="25" text-anchor="middle" font-size="20" font-weight="bold" fill="#10b981">🌤️ T = 1.0 (Cân bằng)</text>
-            <rect x="30" y="65" width="42" height="150" fill="#10b981"/>
-            <rect x="90" y="190" width="42" height="25" fill="#34d399"/>
-            <rect x="150" y="210" width="42" height="5" fill="#a7f3d0"/>
-            <line x1="15" y1="215" x2="210" y2="215" stroke="#0f172a" stroke-width="2"/>
-            <text x="51" y="240" text-anchor="middle" font-size="16" font-weight="bold">86.7%</text>
-            <text x="111" y="240" text-anchor="middle" font-size="16">11.7%</text>
-            <text x="171" y="240" text-anchor="middle" font-size="16">1.6%</text>
-          </g>
-          <g transform="translate(600,15)">
-            <text x="110" y="25" text-anchor="middle" font-size="20" font-weight="bold" fill="#ef4444">🔥 T = 2.0 (San phẳng)</text>
-            <rect x="30" y="100" width="42" height="115" fill="#ef4444"/>
-            <rect x="90" y="170" width="42" height="45" fill="#f87171"/>
-            <rect x="150" y="196" width="42" height="19" fill="#fca5a5"/>
-            <line x1="15" y1="215" x2="210" y2="215" stroke="#0f172a" stroke-width="2"/>
-            <text x="51" y="240" text-anchor="middle" font-size="16" font-weight="bold">66.5%</text>
-            <text x="111" y="240" text-anchor="middle" font-size="16">24.5%</text>
-            <text x="171" y="240" text-anchor="middle" font-size="16">9.0%</text>
-          </g>
-        </svg>
-      </div>
-      <p class="center muted">Kết hợp <code>temperature = 0.8</code> và <code>top_k = 10</code>: vừa giàu cảm xúc vừa loại bỏ hoàn toàn 116 ký tự rác đuôi bảng!</p>
+      <div class="anim-stage" data-scene="L08_06"></div>
+      <p class="center muted" style="margin-top:8px;">Kết hợp <code>temperature = 0.8</code> và <code>top_k = 10</code>: câu chữ vừa giàu cảm xúc vừa loại bỏ hoàn toàn các ký tự rác.</p>
     </section>
 
     <!-- 7. Code-walk 2: Nâng cấp hàm generate() thêm temperature & top_k -->
@@ -163,29 +130,25 @@ itos = {i: ch for i, ch in enumerate(chars)}</span>
       <h2>Nâng cấp 2: Quy luật mở rộng quy mô (Scaling Laws) 📈</h2>
       <div class="cards">
         <div class="card">
-          <h3>1. Tham số ($N$)</h3>
+          <h3>1. Tham số (<i>N</i>)</h3>
           <p>Từ <b>1,85 triệu</b> núm vặn của GPTMini tăng lên <b>hàng trăm tỷ – nghìn tỷ</b> núm vặn (dung lượng não bộ).</p>
         </div>
         <div class="card">
-          <h3>2. Dữ liệu ($D$)</h3>
+          <h3>2. Dữ liệu (<i>D</i>)</h3>
           <p>Từ <b>104 nghìn ký tự</b> Truyện Kiều tăng lên <b>hàng chục nghìn tỷ token</b> sách báo, mã nguồn, khoa học toàn cầu.</p>
         </div>
         <div class="card">
-          <h3>3. Tính toán ($C$)</h3>
+          <h3>3. Tính toán (<i>C</i>)</h3>
           <p>Từ <b>1 GPU T4 trong 4 phút</b> tăng lên <b>hàng chục nghìn siêu chip H100</b> chạy liên tục nhiều tháng.</p>
         </div>
       </div>
-      <div class="curious"><b>Phát hiện chấn động (Scaling Laws):</b> Khi tăng đồng bộ cả $N, D, C$, điểm phạt Loss cứ thế giảm thẳng tắp và các năng lực dịch thuật, lập trình, giải toán tự động nảy sinh!</div>
+      <div class="curious"><b>Phát hiện chấn động (Scaling Laws):</b> Khi tăng đồng bộ cả <i>N</i>, <i>D</i>, <i>C</i>, điểm phạt Loss cứ thế giảm thẳng tắp và các năng lực dịch thuật, lập trình, giải toán tự động nảy sinh!</div>
     </section>
 
     <!-- 10. 3 giai đoạn tạo nên ChatGPT -->
     <section class="slide">
       <h2>Toàn cảnh 3 giai đoạn biến “máy đoán chữ” thành ChatGPT 🎓</h2>
-      <div class="flow">
-        <div class="step"><b>1. Pre-training</b><br>📚 Đọc vạn cuốn sách<br><small>(Thành cỗ máy nối chữ)</small></div>
-        <div class="step"><b>2. SFT (Fine-tuning)</b><br>🧑‍🏫 Học mẫu Hỏi – Đáp<br><small>(Thành trợ lý biết vâng lời)</small></div>
-        <div class="step"><b>3. RLHF / DPO</b><br>🏅 Chấm điểm thưởng phạt<br><small>(Lịch sự, sâu sắc, an toàn)</small></div>
-      </div>
+      <div class="anim-stage" data-scene="L08_10"></div>
       <div class="analogy">Mô hình <code>GPTMini</code> ở Bài 07 đã hoàn thành <b>Giai đoạn 1</b>. Ngay bây giờ, ta sẽ tự tay code tiếp <b>Giai đoạn 2 (SFT)</b> để biến nó thành trợ lý <b><code>ChatKiều-Mini</code></b>!</div>
     </section>
 
@@ -234,15 +197,17 @@ Cung thương làu bậc ngũ âm.</pre>
       <h2>Giải phẫu code: Vòng lặp SFT &amp; Trò chuyện cùng <code>ChatKiều-Mini</code> 💻</h2>
       <div class="code-walk" data-analogy="Bí mật bất ngờ nhất của Giai đoạn 2 (SFT) là: Công thức toán học và hàm chấm điểm Cross-Entropy KHÔNG HỀ THAY ĐỔI một chữ nào so với Giai đoạn 1! Chúng ta chỉ giảm nhỏ bước chân học (lr = 1e-4) và cho máy học thêm 30 giây trên tập Hỏi - Đáp để máy quen với phản xạ trả lời!" data-intro="Cuối cùng, hãy giải phẫu 4 cụm code thực hiện vòng lặp tinh chỉnh SFT và hàm trò chuyện chat_kieu(cau_hoi) để bạn trực tiếp trò chuyện với trợ lý ChatKiều-Mini!" data-intro-spoken="Cuối cùng, hãy giải phẫu bốn cụm cốt thực hiện vòng lặp tinh chỉnh Ét-Ép-Tê và hàm trò chuyện chát kiều để bạn trực tiếp trò chuyện với trợ lý Chát Kiều Mi-ni!">
         <pre class="code"><span class="code-line" data-exp="Ở dòng số 1: Vì mô hình đã biết tiếng Việt từ Bài 07, ta khởi tạo bộ tối ưu sft_optimizer với tốc độ học nhỏ hơn (lr = 1e-4, tức 0.0001) để tinh chỉnh nhẹ nhàng mà không làm xóa mất kiến thức thơ Kiều cũ." data-spoken="Ở dòng số một: Vì mô hình đã biết tiếng Việt từ Bài không bảy, ta khởi tạo bộ tối ưu với tốc độ học nhỏ hơn, một nhân mười mũ âm bốn, để tinh chỉnh nhẹ nhàng mà không làm xóa mất kiến thức thơ Kiều cũ." data-sim-in="📥 Bộ não GPTMini đã học xong Bài 07 và lr = 0.0001" data-sim-op="🎛️ Chỉnh bước chân nhỏ lại (1e-4) để học thêm kỹ năng đối thoại" data-sim-out="💾 sft_optimizer sẵn sàng tinh chỉnh nhẹ nhàng" data-vars="Fine-tune trên nền trọng số đã Pre-train"><span class="ln-num">1</span>sft_optimizer = torch.optim.AdamW(model.parameters(), lr=1e-4)</span>
-<span class="code-line" data-exp="Ở dòng số 2: Vòng lặp chỉ cần chạy 400 bước (khoảng 30 giây trên GPU): bốc lô Hỏi - Đáp, tính điểm phạt loss bằng đúng hàm Cross-Entropy cũ, rồi xóa dốc, đo dốc và vặn núm!" data-spoken="Ở dòng số hai: Vòng lặp chỉ cần chạy bốn trăm bước, khoảng ba mươi giây trên Gờ-Pê-U: bốc lô Hỏi Đáp, tính điểm phạt lót bằng đúng hàm Cờ-rót En-trô-pi cũ, rồi xóa dốc, đo dốc và vặn núm!" data-sim-in="📥 Lô dữ liệu Hỏi - Đáp từ sft_data" data-sim-op="🔁 Chạy 400 bước: đoán chữ ➔ chấm Loss ➔ backward ➔ step" data-sim-out="📉 Loss hội thoại giảm nhanh xuống ~0.35 — máy nắm vững khuôn Hỏi-Đáp!" data-vars="Loss trên tập Hỏi-Đáp giảm nhanh về ~0.35"><span class="ln-num">2</span>for step in range(400):
-    xb, yb = get_sft_batch(batch_size=32)
+<span class="code-line" data-exp="Ở dòng số 2: Vòng lặp chạy 400 bước (~30 giây trên GPU): bốc lô (xb, yb) ngay trên sft_data, tính loss bằng Cross-Entropy rồi zero_grad, backward và step!" data-spoken="Ở dòng số hai: Vòng lặp chạy bốn trăm bước, khoảng ba mươi giây trên Gờ-Pê-U: bốc lô ích-bê y-bê ngay trên ét-ép-tê đa-ta, tính lót bằng Cờ-rót En-trô-pi rồi xóa dốc, đo dốc và vặn núm!" data-sim-in="📥 Lô dữ liệu Hỏi - Đáp từ sft_data" data-sim-op="🔁 Chạy 400 bước: cắt lô ngẫu nhiên ➔ đoán chữ ➔ chấm Loss ➔ vặn núm" data-sim-out="📉 Loss hội thoại giảm nhanh xuống ~0.35 — máy nắm vững khuôn Hỏi-Đáp!" data-vars="Loss trên tập Hỏi-Đáp giảm nhanh về ~0.35"><span class="ln-num">2</span>for step in range(400):
+    ix = torch.randint(len(sft_data) - block_size, (32,))
+    xb = torch.stack([sft_data[i:i+block_size] for i in ix]).to(device)
+    yb = torch.stack([sft_data[i+1:i+block_size+1] for i in ix]).to(device)
     _, loss = model(xb, yb)
-    sft_optimizer.zero_grad(); loss.backward(); sft_optimizer.step()</span>
+    sft_optimizer.zero_grad(set_to_none=True); loss.backward(); sft_optimizer.step()</span>
 <span class="code-line" data-exp="Ở dòng số 3: Hàm chat_kieu(cau_hoi) nhận câu hỏi bất kỳ bạn gõ vào, tự động bọc vào khuôn f&quot;Hỏi: {cau_hoi}\nĐáp: &quot; rồi đổi thành Tensor mã số idx để làm mồi cho mô hình." data-spoken="Ở dòng số ba: Hàm chát kiều nhận câu hỏi bất kỳ bạn gõ vào, tự động bọc vào khuôn Hỏi hai chấm kèm câu hỏi của bạn, xuống dòng Đáp hai chấm, rồi đổi thành Ten-xơ mã số để làm mồi cho mô hình." data-sim-in="📥 Bạn hỏi: &quot;Nhan sắc Thúy Kiều thế nào?&quot;" data-sim-op="📦 Bọc vào khuôn: &quot;Hỏi: Nhan sắc Thúy Kiều thế nào?\nĐáp: &quot; ➔ đổi ra số" data-sim-out="💾 idx chứa chuỗi mồi dừng ngay sau chữ 'Đáp: '" data-vars="prompt = 'Hỏi: ' + cau_hoi + '\nĐáp: '"><span class="ln-num">3</span>def chat_kieu(cau_hoi):
     prompt = f"Hỏi: {cau_hoi}\nĐáp: "
     idx = torch.tensor([[stoi[c] for c in prompt if c in stoi]], device=device)</span>
-<span class="code-line" data-exp="Và ở dòng số 4: Máy gọi generate_pro viết tiếp phần trả lời ngay sau chữ 'Đáp: ', sau đó giải mã ra chữ tiếng Việt và cắt lấy đúng phần câu trả lời lục bát để hiển thị cho bạn!" data-spoken="Và ở dòng số bốn: Máy gọi gien-nơ-rết pờ-rô viết tiếp phần trả lời ngay sau chữ Đáp hai chấm, sau đó giải mã ra chữ tiếng Việt và cắt lấy đúng phần câu trả lời lục bát để hiển thị cho bạn!" data-sim-in="📥 Chuỗi mồi kết thúc bằng 'Đáp: '" data-sim-op="🤖 Mô hình tự động viết tiếp câu thơ trả lời ➔ cắt phần sau chữ 'Đáp: '" data-sim-out="🖥️ &quot;Làn thu thủy nét xuân sơn, Hoa ghen thua thắm liễu hờn kém xanh.&quot;" data-vars="Trích xuất câu trả lời thơ lục bát đúng trọng tâm câu hỏi!"><span class="ln-num">4</span>    out = generate_pro(model, idx, max_new_tokens=90, temperature=0.5, top_k=5)
-    return decode(out[0].tolist()).split("Đáp: ")[1].split("\nHỏi:")[0]</span></pre>
+<span class="code-line" data-exp="Và ở dòng số 4: Máy gọi generate_pro viết tiếp phần trả lời ngay sau chữ 'Đáp: ', sau đó giải mã ra chữ tiếng Việt và cắt an toàn lấy phần trả lời lục bát để hiển thị cho bạn!" data-spoken="Và ở dòng số bốn: Máy gọi gien-nơ-rết pờ-rô viết tiếp phần trả lời ngay sau chữ Đáp hai chấm, sau đó giải mã ra chữ tiếng Việt và cắt an toàn lấy phần trả lời lục bát để hiển thị cho bạn!" data-sim-in="📥 Chuỗi mồi kết thúc bằng 'Đáp: '" data-sim-op="🤖 Mô hình tự động viết tiếp câu thơ trả lời ➔ cắt an toàn sau 'Đáp: '" data-sim-out="🖥️ &quot;Làn thu thủy nét xuân sơn, Hoa ghen thua thắm liễu hờn kém xanh.&quot;" data-vars="Trích xuất câu trả lời thơ lục bát đúng trọng tâm câu hỏi!"><span class="ln-num">4</span>    out = generate_pro(model, idx, max_new_tokens=90, temperature=0.5, top_k=5)
+    return decode(out[0].tolist()).split("Đáp: ")[-1].split("\nHỏi:")[0]</span></pre>
         <div class="trace-panel">
           <div class="trace-header"><span>🔍 Giải phẫu từng dòng code</span><button type="button" class="trace-step-btn">▶ Bước tiếp</button></div>
           <div class="trace-explain">Bấm vào từng dòng code hoặc nút Bước tiếp...</div>
@@ -292,7 +257,7 @@ Cung thương làu bậc ngũ âm.</pre>
       <div class="two-col" style="margin-top:10px;">
         <div class="card">
           <h3>🔬 Nguyên nhân gốc rễ trong code</h3>
-          <p>• Toàn bộ kiến trúc GPT chỉ làm 1 việc: chọn token có <b>xác suất thống kê hợp lý nhất</b> $P(w_t \mid w_{<t})$.</p>
+          <p>• Toàn bộ kiến trúc GPT chỉ làm 1 việc: chọn token có <b>xác suất thống kê hợp lý nhất</b> <i>P</i>(<i>w</i><sub><i>t</i></sub> | <i>w</i><sub>&lt;<i>t</i></sub>).</p>
           <p>• Bên trong <code>GPTMini</code> hay <code>GPT-4</code> <b>không hề có cơ sở dữ liệu kiểm chứng sự thật</b>!</p>
         </div>
         <div class="card">
@@ -344,7 +309,11 @@ Cung thương làu bậc ngũ âm.</pre>
     </section>
 
   </div>
-  <script src="../narration/lesson08.js?v=5"></script>
-  <script src="assets/engine.js?v=5"></script>
+  <script src="../narration/lesson08.js?v=6"></script>
+  <script src="assets/code_examples_part2.js?v=6"></script>
+  <script src="assets/lesson_diagrams.js?v=6"></script>
+  <script src="assets/anim_studio.js?v=6"></script>
+  <script src="assets/anim_part2.js?v=6"></script>
+  <script src="assets/engine.js?v=6"></script>
 </body>
 </html>

@@ -8,9 +8,11 @@ Bạn **không cần** biết lập trình, cũng không cần giỏi toán. Mì
 ## 🎯 Mục tiêu bài học
 - Hiểu **AI, Machine Learning, NLP, LLM** là gì bằng những ví dụ đời thường.
 - Hiểu bí mật lớn nhất: **ChatGPT thực chất là "đoán chữ tiếp theo" lặp đi lặp lại**.
-- Biết lộ trình 9 bài của khóa học: từ con số 0 đến tự train một GPT mini làm thơ giọng Nguyễn Du.
+- Nắm được **bức tranh tổng thể 4 chặng** tạo ra một con **GPT mini** hoàn chỉnh (từ dữ liệu thô đến chatbot).
 - Thành thạo **Google Colab**: chạy ô code, lưu bản sao, bật GPU.
 - Tự viết chương trình đầu tiên: lời chào có tên bạn + trò "đoán chữ tiếp theo" thủ công.
+
+> 🗺️ **Vị trí trong quy trình tạo GPT mini (Chặng 1/4 – Khởi động & Tư duy cốt lõi):** Trước khi đụng vào mã nguồn AI, bài này giúp bạn nắm **nguyên lý gốc** ("đoán chữ tiếp theo") và làm quen **phòng thí nghiệm Google Colab** nơi ta sẽ xây dựng mọi mảnh ghép từ Bài 01 đến Bài 08.
 
 ⏱ **Thời gian:** ~30 phút
 %% md
@@ -57,21 +59,16 @@ Lặp lại hàng trăm lần như vậy, ta được cả một câu trả lờ
 
 > 🔍 **Dành cho bạn tò mò:** Thực ra máy không đoán "một chữ" mà đoán một **token (mảnh chữ)** – có thể là một ký tự, một từ, hoặc một phần của từ. Bài 02 sẽ nói kỹ về token.
 %% md
-## 🗺️ Lộ trình 9 bài
+## 🗺️ Toàn cảnh quy trình tạo GPT mini (4 chặng · 9 bài)
 
-| Bài | Tên | Bạn sẽ làm được gì |
+| Chặng | Bài | Bạn sẽ xây mảnh ghép nào? |
 |---|---|---|
-| 00 | Chào mừng! AI, ChatGPT & Colab | Chạy code đầu tiên (bài này) |
-| 01 | Python vừa đủ dùng | Viết "máy đếm chữ" cho thơ Kiều |
-| 02 | Biến chữ thành số (Tokenization) | Biến Truyện Kiều thành dãy số |
-| 03 | Mô hình đoán chữ đơn giản nhất: Bigram | Sinh "thơ" bằng bảng đếm |
-| 04 | Máy học như thế nào? | Cho máy tự học ra bảng đếm |
-| 05 | Embedding & Ngữ cảnh | Cho chữ một "tọa độ ý nghĩa" |
-| 06 | Attention – Trái tim của Transformer | Hiểu cơ chế "chú ý" |
-| 07 | Lắp ráp & train GPT mini | Train GPT mini làm thơ lục bát |
-| 08 | Từ GPT mini đến ChatGPT | Hiểu cách ChatGPT được "dạy dỗ" thêm |
+| **Chặng 1 · Nguyên liệu & Số hóa** | **00 – 02** | Làm chủ Colab & 6 viên gạch Python → Cắt Truyện Kiều thành **Token số** (`encode` / `decode`) & cặp bài tập `(x, y)` |
+| **Chặng 2 · Từ Đếm đến Tự học & Ngữ cảnh** | **03 – 05** | Mô hình **Bigram** đếm bảng → **5 dòng vàng tự học** (`Loss` + `Gradient Descent`) → **Embedding** & nhìn nhiều chữ (**MLP**) |
+| **Chặng 3 · Trái tim Transformer & GPT mini** | **06 – 07** | Cơ chế **Attention** (`Q, K, V` + mặt nạ `Mask`) → Lắp 4 tầng `Block` thành **`GPTMini`** & train làm thơ lục bát |
+| **Chặng 4 · Tiến lên ChatGPT** | **08** | Điều chỉnh sáng tạo (`Temperature`, `Top-k`) → **SFT** biến máy nối thơ thành trợ lý **Hỏi – Đáp** & hiểu **RLHF** |
 
-> 💡 **Ẩn dụ:** Mỗi bài là một **viên gạch**. Đến bài 07, bạn sẽ có cả một **ngôi nhà** – một GPT mini do chính tay bạn xây.
+> 💡 **Ẩn dụ:** Hãy coi đây như bản đồ lắp ráp một chiếc xe: **Chặng 1** chuẩn bị xăng và bánh răng (chữ → số); **Chặng 2** chế tạo động cơ tự học; **Chặng 3** lắp bộ não Attention thành **GPT mini** hoàn chỉnh; **Chặng 4** dạy xe biết nghe lệnh thành **ChatGPT**!
 %% md
 ---
 # Phần 2. Làm quen với Google Colab 💻

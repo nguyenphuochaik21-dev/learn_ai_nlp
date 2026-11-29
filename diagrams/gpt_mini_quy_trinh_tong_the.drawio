@@ -1,0 +1,696 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" modified="2026-11-26T12:00:00.000Z" agent="Antigravity-CourseBuilder" version="24.7.17" type="device" pages="11">
+  <diagram id="page_overview" name="1. Quy trình Tổng thể (Bài 00–08)">
+    <mxGraphModel dx="1420" dy="860" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1680" pageHeight="1120" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="box_2" value="&lt;div style='text-align:center'&gt;&lt;b style='font-size:18px;color:#ffffff'&gt;🗺️ BẢN ĐỒ TỔNG THỂ QUY TRÌNH TẠO GPT MINI → CHATGPT (BÀI 00 – 08)&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12.5px;color:#e0e7ff'&gt;Từ văn bản thô Truyện Kiều (103.920 ký tự · 3.254 dòng) → Tokenization → Bigram → Mạng Nơ-ron → GPTMini (1,85M tham số · Loss 1.48) → Trợ lý ChatKiều-Mini&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#1e1b4b;strokeColor=#6366f1;strokeWidth=3;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1600" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="grp_3" value="CHẶNG 1 · BÀI 00–02 📥 CHUẨN BỊ DỮ LIỆU &amp; MÃ HÓA" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;verticalAlign=top;align=center;spacingTop=10;fontStyle=1;fontSize=15;fillColor=#ecfeff;strokeColor=#06b6d4;strokeWidth=2;fontColor=#0e7490;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="40" y="112" width="376" height="725" as="geometry" />
+        </mxCell>
+        <mxCell id="grp_4" value="CHẶNG 2 · BÀI 03–05 ⚙️ MÔ HÌNH ĐẦU TIÊN &amp; TỰ HỌC" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;verticalAlign=top;align=center;spacingTop=10;fontStyle=1;fontSize=15;fillColor=#eef2ff;strokeColor=#6366f1;strokeWidth=2;fontColor=#3730a3;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="448" y="112" width="376" height="725" as="geometry" />
+        </mxCell>
+        <mxCell id="grp_5" value="CHẶNG 3 · BÀI 06–07 🔥 ATTENTION &amp; TÒA THÁP GPT MINI" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;verticalAlign=top;align=center;spacingTop=10;fontStyle=1;fontSize=15;fillColor=#fffbeb;strokeColor=#f59e0b;strokeWidth=2;fontColor=#b45309;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="856" y="112" width="376" height="725" as="geometry" />
+        </mxCell>
+        <mxCell id="grp_6" value="CHẶNG 4 · BÀI 08 💬 TỪ GPT MINI ĐẾN CHATGPT" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;verticalAlign=top;align=center;spacingTop=10;fontStyle=1;fontSize=15;fillColor=#ecfdf5;strokeColor=#10b981;strokeWidth=2;fontColor=#047857;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1264" y="112" width="376" height="725" as="geometry" />
+        </mxCell>
+        <mxCell id="box_7" value="&lt;b style='color:#0e7490'&gt;Bài 00 · Tư duy cốt lõi &amp; Phòng thí nghiệm&lt;/b&gt;&lt;br&gt;• ChatGPT = Trò chơi &lt;b&gt;&quot;đoán chữ tiếp theo&quot;&lt;/b&gt;.&lt;br&gt;• Môi trường: &lt;b&gt;Google Colab + GPU T4&lt;/b&gt; (miễn phí).&lt;br&gt;• Dữ liệu: &lt;code&gt;data/truyen_kieu.txt&lt;/code&gt; (3.254 câu thơ)." style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#ffffff;strokeColor=#06b6d4;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="60" y="170" width="336" height="102" as="geometry" />
+        </mxCell>
+        <mxCell id="box_8" value="&lt;b style='color:#0e7490'&gt;Bài 01 · 6 Viên gạch Python cho AI&lt;/b&gt;&lt;br&gt;Biến &amp; số, Chuỗi chữ, Danh sách &lt;code&gt;[]&lt;/code&gt;, Từ điển &lt;code&gt;{}&lt;/code&gt;, Hàm &lt;code&gt;def&lt;/code&gt;, Vòng lặp &lt;code&gt;for&lt;/code&gt; + Bắt bệnh 3 lỗi cơ bản." style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#ffffff;strokeColor=#06b6d4;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="60" y="294" width="336" height="94" as="geometry" />
+        </mxCell>
+        <mxCell id="box_9" value="&lt;b style='color:#0e7490'&gt;Bài 02 · Chuẩn hóa &amp; Bộ cắt chữ (Tokenizer)&lt;/b&gt;&lt;br&gt;• &lt;code&gt;Unicode NFC&lt;/code&gt; ép dấu tiếng Việt đồng nhất.&lt;br&gt;• Lọc &lt;code&gt;sorted(set(text))&lt;/code&gt; → &lt;b&gt;&lt;code&gt;vocab_size = 126&lt;/code&gt;&lt;/b&gt; ký tự.&lt;br&gt;• Sổ &lt;code&gt;stoi&lt;/code&gt; &amp; &lt;code&gt;itos&lt;/code&gt;: &lt;code&gt;&quot;Trăm&quot; ↔ [24, 44, 75, 39]&lt;/code&gt;." style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#ffffff;strokeColor=#06b6d4;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="60" y="410" width="336" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="box_10" value="&lt;b style='color:#0e7490'&gt;Bài 02 · Đóng gói Tensor &amp; Chia đề 90/10&lt;/b&gt;&lt;br&gt;• &lt;code&gt;data (103.920)&lt;/code&gt; → &lt;b&gt;Train 93.528 (90%)&lt;/b&gt; | &lt;b&gt;Val 10.392 (10%)&lt;/b&gt;.&lt;br&gt;• Cắt &lt;code&gt;x&lt;/code&gt; và &lt;code&gt;y&lt;/code&gt; dịch phải 1 chữ → &lt;b&gt;cặp ngữ cảnh → đáp án&lt;/b&gt;." style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#ffffff;strokeColor=#06b6d4;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="60" y="550" width="336" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="box_11" value="&lt;div style='text-align:center'&gt;&lt;b&gt;📦 ĐẦU RA CHẶNG 1&lt;/b&gt;&lt;br&gt;&lt;code&gt;train_data&lt;/code&gt;, &lt;code&gt;val_data&lt;/code&gt; &amp;amp; &lt;code&gt;encode/decode&lt;/code&gt; (126 mã)&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#cffafe;strokeColor=#0891b2;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="60" y="738" width="336" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_12" value="" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0891b2;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;" edge="1" parent="1" source="box_7" target="box_8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_13" value="" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0891b2;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;" edge="1" parent="1" source="box_8" target="box_9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_14" value="" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0891b2;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;" edge="1" parent="1" source="box_9" target="box_10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_15" value="Sẵn sàng dạy AI" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0891b2;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;" edge="1" parent="1" source="box_10" target="box_11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="box_16" value="&lt;b style='color:#3730a3'&gt;Bài 03 · Bigram Đếm bảng (Điểm mốc)&lt;/b&gt;&lt;br&gt;• Nhìn &lt;b&gt;1 chữ trước&lt;/b&gt; → Bảng đếm &lt;code&gt;N (126×126)&lt;/code&gt;.&lt;br&gt;• Làm mịn Laplace &lt;code&gt;+1&lt;/code&gt; → Bảng xác suất &lt;code&gt;P&lt;/code&gt;.&lt;br&gt;• Sinh thơ: &lt;code&gt;multinomial&lt;/code&gt; + &lt;code&gt;Temperature&lt;/code&gt;.&lt;br&gt;📉 &lt;b&gt;Loss: 4.84 → ~2.27&lt;/b&gt; | 🧱 Nhìn 10 chữ cần &lt;code&gt;126¹¹&lt;/code&gt; ô!" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#ffffff;strokeColor=#6366f1;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="468" y="170" width="336" height="134" as="geometry" />
+        </mxCell>
+        <mxCell id="box_17" value="&lt;b style='color:#3730a3'&gt;Bài 04 · Mạng Nơ-ron &amp; &quot;5 Dòng Vàng&quot; Tự học&lt;/b&gt;&lt;br&gt;Đổi bảng đếm thành &lt;b&gt;15.876 núm vặn&lt;/b&gt; &lt;code&gt;nn.Embedding&lt;/code&gt;:&lt;br&gt;&lt;b&gt;① Forward&lt;/b&gt; → &lt;b&gt;② Cross-Entropy&lt;/b&gt; → &lt;b&gt;③ zero_grad()&lt;/b&gt;&lt;br&gt;→ &lt;b&gt;④ loss.backward()&lt;/b&gt; → &lt;b&gt;⑤ AdamW.step()&lt;/b&gt;.&lt;br&gt;🎯 Không đếm hộ, máy tự mò về sát &lt;b&gt;Loss ≈ 2.3&lt;/b&gt;!" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#ffffff;strokeColor=#6366f1;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="468" y="330" width="336" height="134" as="geometry" />
+        </mxCell>
+        <mxCell id="box_18" value="&lt;b style='color:#3730a3'&gt;Bài 05 · Embedding + Cửa sổ Ngữ cảnh&lt;/b&gt;&lt;br&gt;• Mỗi chữ = Tọa độ &lt;b&gt;24–32 chiều&lt;/b&gt; (nguyên âm tụm gần nhau).&lt;br&gt;• &lt;code&gt;get_batch()&lt;/code&gt; gom lô &lt;code&gt;(B=32, block_size=8)&lt;/code&gt; trên GPU.&lt;br&gt;• Mạng &lt;b&gt;MLPLM&lt;/b&gt; (Linear → Tanh → Linear): &lt;b&gt;Loss ≈ 1.98&lt;/b&gt;.&lt;br&gt;⚠️ Khuyết điểm: Trộn cứng từng vị trí, phình tham số." style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#ffffff;strokeColor=#6366f1;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="468" y="490" width="336" height="138" as="geometry" />
+        </mxCell>
+        <mxCell id="box_19" value="&lt;div style='text-align:center'&gt;&lt;b&gt;⚙️ ĐẦU RA CHẶNG 2&lt;/b&gt;&lt;br&gt;Biết &lt;b&gt;Embedding&lt;/b&gt; + &lt;b&gt;Batching&lt;/b&gt; + &lt;b&gt;Autograd 5 dòng vàng&lt;/b&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#e0e7ff;strokeColor=#4338ca;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="468" y="738" width="336" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_20" value="Lô số nguyên" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6366f1;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;exitX=1.0;exitY=0.35;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="box_10" target="box_16">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_21" value="Thay bảng bằng núm vặn" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4f46e5;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;" edge="1" parent="1" source="box_16" target="box_17">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_22" value="Mở tầm nhìn 1 → 8 chữ" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4f46e5;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;" edge="1" parent="1" source="box_17" target="box_18">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_23" value="" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4f46e5;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;" edge="1" parent="1" source="box_18" target="box_19">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="box_24" value="&lt;b style='color:#b45309'&gt;Bài 06 · Cơ chế Self-Attention (Thư viện Q–K–V)&lt;/b&gt;&lt;br&gt;• Thêm &lt;code&gt;Positional Embedding&lt;/code&gt; (số thứ tự ghế &lt;code&gt;0..T-1&lt;/code&gt;).&lt;br&gt;• Mỗi chữ tự đặt Câu hỏi &lt;b&gt;Q&lt;/b&gt;, so Nhãn &lt;b&gt;K&lt;/b&gt;, lấy Nội dung &lt;b&gt;V&lt;/b&gt;.&lt;br&gt;• &lt;code&gt;Causal Mask (-inf)&lt;/code&gt; cấm nhìn trộm chữ tương lai.&lt;br&gt;• &lt;b&gt;Multi-Head&lt;/b&gt;: 4–6 thám tử nhìn song song! 📉 &lt;b&gt;Loss ~1.85&lt;/b&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#ffffff;strokeColor=#f59e0b;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="876" y="170" width="336" height="146" as="geometry" />
+        </mxCell>
+        <mxCell id="box_25" value="&lt;b style='color:#b45309'&gt;Bài 07 · Kiến trúc Tòa tháp GPTMini (1,85M)&lt;/b&gt;&lt;br&gt;• Ghép &lt;b&gt;4 tầng Transformer Block&lt;/b&gt; giống ~95% GPT-2/3:&lt;br&gt;  – &lt;code&gt;Pre-LayerNorm&lt;/code&gt; (ổn áp) + &lt;b&gt;MHA (6 Heads × 32d)&lt;/b&gt;&lt;br&gt;  – &lt;b&gt;FeedForward GELU&lt;/b&gt; (&lt;code&gt;192 → 768 → 192&lt;/code&gt;) + &lt;code&gt;Dropout 0.2&lt;/code&gt;&lt;br&gt;  – &lt;b&gt;Residual (&lt;code&gt;x + f(x)&lt;/code&gt;)&lt;/b&gt; đường cao tốc tắt cứu đạo hàm!" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#ffffff;strokeColor=#f59e0b;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="876" y="344" width="336" height="148" as="geometry" />
+        </mxCell>
+        <mxCell id="box_26" value="&lt;b style='color:#b45309'&gt;Bài 07 · Train GPU 3.000 bước &amp; Lưu .pt&lt;/b&gt;&lt;br&gt;• Cấu hình: &lt;code&gt;B=64, T=128, n_embd=192, lr=1e-3&lt;/code&gt;.&lt;br&gt;• 4–6 phút GPU T4: &lt;b&gt;Loss 4.84 → 1.48&lt;/b&gt; (lục bát 6–8 chuẩn!).&lt;br&gt;• &lt;code&gt;generate()&lt;/code&gt; tự hồi quy nối từng chữ + lưu checkpoint." style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#ffffff;strokeColor=#f59e0b;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="876" y="520" width="336" height="122" as="geometry" />
+        </mxCell>
+        <mxCell id="box_27" value="&lt;div style='text-align:center'&gt;&lt;b&gt;🏛️ ĐẦU RA CHẶNG 3&lt;/b&gt;&lt;br&gt;File &lt;b&gt;&lt;code&gt;gpt_mini_kieu.pt&lt;/code&gt;&lt;/b&gt; (~7.4 MB · Thi sĩ AI Kiều)&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#fef3c7;strokeColor=#d97706;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="876" y="738" width="336" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_28" value="Chấm dứt trộn cứng" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#d97706;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;exitX=1.0;exitY=0.45;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="box_18" target="box_24">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_29" value="Xếp 4 tầng + Cao tốc" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#d97706;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;" edge="1" parent="1" source="box_24" target="box_25">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_30" value="Train 3.000 bước" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#d97706;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;" edge="1" parent="1" source="box_25" target="box_26">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_31" value="Đóng gói bộ não" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#d97706;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;" edge="1" parent="1" source="box_26" target="box_27">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="box_32" value="&lt;b style='color:#047857'&gt;Bài 08 · Giải mã Thông minh (generate_pro)&lt;/b&gt;&lt;br&gt;• Nạp &lt;code&gt;gpt_mini_kieu.pt&lt;/code&gt; thức giấc trong &lt;b&gt;1 giây&lt;/b&gt;.&lt;br&gt;• &lt;b&gt;Temperature (0.8)&lt;/b&gt; điều độ bay bổng vs an toàn.&lt;br&gt;• &lt;b&gt;Top-k (10)&lt;/b&gt; giữ 10 chữ tinh hoa, ép 116 chữ rác = &lt;code&gt;-inf&lt;/code&gt;." style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#ffffff;strokeColor=#10b981;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1284" y="170" width="336" height="122" as="geometry" />
+        </mxCell>
+        <mxCell id="box_33" value="&lt;b style='color:#047857'&gt;Bài 08 · Phóng đại lên ChatGPT thực tế&lt;/b&gt;&lt;br&gt;• &lt;b&gt;Tokenizer BPE Subword&lt;/b&gt; (~100k token, đọc xa ×5).&lt;br&gt;• &lt;b&gt;Scaling Laws&lt;/b&gt;: mở đồng bộ Tham số × Dữ liệu × GPU." style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#ffffff;strokeColor=#10b981;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1284" y="314" width="336" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="box_34" value="&lt;b style='color:#047857'&gt;Bài 08 · 3 Giai đoạn &amp; Thực hành SFT&lt;/b&gt;&lt;br&gt;① &lt;b&gt;Pre-training&lt;/b&gt; (Bài 07: chỉ nối chữ theo quán tính)&lt;br&gt;② &lt;b&gt;SFT&lt;/b&gt; (Train 400 bước &lt;code&gt;lr=1e-4&lt;/code&gt; khuôn &lt;code&gt;Hỏi:\nĐáp:&lt;/code&gt; → &lt;b&gt;ChatKiều-Mini&lt;/b&gt;)&lt;br&gt;③ &lt;b&gt;RLHF / DPO&lt;/b&gt; (Reward Model + Con người chấm lịch sự, an toàn)" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#ffffff;strokeColor=#10b981;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1284" y="434" width="336" height="134" as="geometry" />
+        </mxCell>
+        <mxCell id="box_35" value="&lt;b style='color:#047857'&gt;Bài 08 · Ảo giác AI &amp; Hướng đi tiếp theo&lt;/b&gt;&lt;br&gt;Hiểu &lt;b&gt;Hallucination&lt;/b&gt; (AI đoán xác suất, không tra sự thật) → Dùng &lt;b&gt;RAG&lt;/b&gt; (đính tài liệu) &amp;amp; &lt;b&gt;LoRA / Hugging Face&lt;/b&gt;." style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#ffffff;strokeColor=#10b981;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1284" y="590" width="336" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="box_36" value="&lt;div style='text-align:center'&gt;&lt;b&gt;💬 ĐẦU RA CHẶNG 4&lt;/b&gt;&lt;br&gt;Trợ lý &lt;b&gt;ChatKiều-Mini&lt;/b&gt; &amp;amp; Hiểu trọn vẹn ChatGPT!&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#d1fae5;strokeColor=#059669;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1284" y="738" width="336" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_37" value="gpt_mini_kieu.pt" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#059669;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="box_26" target="box_32">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_38" value="" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#059669;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;" edge="1" parent="1" source="box_32" target="box_33">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_39" value="" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#059669;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;" edge="1" parent="1" source="box_33" target="box_34">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_40" value="" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#059669;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;" edge="1" parent="1" source="box_34" target="box_35">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_41" value="" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#059669;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;" edge="1" parent="1" source="box_35" target="box_36">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="grp_42" value="📈 ĐƯỜNG TIẾN HÓA THỰC NGHIỆM: ĐIỂM PHẠT (VAL LOSS) GIẢM DẦN TỪ ĐOÁN MÒ → THƠ LỤC BÁT &amp; CHAT" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;verticalAlign=top;align=center;spacingTop=10;fontStyle=1;fontSize=15;fillColor=#f8fafc;strokeColor=#334155;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="40" y="860" width="1600" height="232" as="geometry" />
+        </mxCell>
+        <mxCell id="box_43" value="&lt;div style='text-align:center'&gt;&lt;b style='color:#991b1b;font-size:13px'&gt;0️⃣ Đoán mò (1/126)&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:15px;font-weight:800;color:#0f172a'&gt;Loss ≈ 4.84&lt;/span&gt;&lt;br&gt;&lt;code style='font-size:11px;color:#334155'&gt;&quot;x?9ẠăpL,ộ!&quot;&lt;/code&gt;&lt;br&gt;&lt;span style='font-size:11.5px;color:#475569'&gt;126 ký tự ngẫu nhiên&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#fee2e2;strokeColor=#ef4444;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="68" y="912" width="236" height="148" as="geometry" />
+        </mxCell>
+        <mxCell id="box_44" value="&lt;div style='text-align:center'&gt;&lt;b style='color:#3730a3;font-size:13px'&gt;1️⃣ Bigram (Bài 03–04)&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:15px;font-weight:800;color:#0f172a'&gt;Loss ≈ 2.27–2.30&lt;/span&gt;&lt;br&gt;&lt;code style='font-size:11px;color:#334155'&gt;&quot;Thương nơng trơng&quot;&lt;/code&gt;&lt;br&gt;&lt;span style='font-size:11.5px;color:#475569'&gt;Nhìn 1 chữ: đúng vần đơn&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#e0e7ff;strokeColor=#6366f1;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="326" y="912" width="236" height="148" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_45" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;" edge="1" parent="1" source="box_43" target="box_44">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="box_46" value="&lt;div style='text-align:center'&gt;&lt;b style='color:#0e7490;font-size:13px'&gt;2️⃣ MLPLM (Bài 05)&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:15px;font-weight:800;color:#0f172a'&gt;Loss ≈ 1.98&lt;/span&gt;&lt;br&gt;&lt;code style='font-size:11px;color:#334155'&gt;&quot;Trăm năm cõi người&quot;&lt;/code&gt;&lt;br&gt;&lt;span style='font-size:11.5px;color:#475569'&gt;Nhìn 8 chữ + Emb 24d&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#cffafe;strokeColor=#06b6d4;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="584" y="912" width="236" height="148" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_47" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;" edge="1" parent="1" source="box_44" target="box_46">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="box_48" value="&lt;div style='text-align:center'&gt;&lt;b style='color:#b45309;font-size:13px'&gt;3️⃣ Attention (Bài 06)&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:15px;font-weight:800;color:#0f172a'&gt;Loss ≈ 1.85&lt;/span&gt;&lt;br&gt;&lt;code style='font-size:11px;color:#334155'&gt;&quot;Lòng chàng những...&quot;&lt;/code&gt;&lt;br&gt;&lt;span style='font-size:11.5px;color:#475569'&gt;Nhìn 32 chữ + 4 Heads&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#fef3c7;strokeColor=#f59e0b;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="842" y="912" width="236" height="148" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_49" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;" edge="1" parent="1" source="box_46" target="box_48">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="box_50" value="&lt;div style='text-align:center'&gt;&lt;b style='color:#92400e;font-size:13px'&gt;4️⃣ GPTMini (Bài 07)&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:15px;font-weight:800;color:#0f172a'&gt;Loss ≈ 1.48&lt;/span&gt;&lt;br&gt;&lt;code style='font-size:11px;color:#334155'&gt;&quot;Lòng đâu sẵn mối thương&quot;&lt;/code&gt;&lt;br&gt;&lt;span style='font-size:11.5px;color:#475569'&gt;4 Block · 128 chữ · Lục bát!&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#fde68a;strokeColor=#d97706;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="912" width="236" height="148" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_51" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;" edge="1" parent="1" source="box_48" target="box_50">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="box_52" value="&lt;div style='text-align:center'&gt;&lt;b style='color:#047857;font-size:13px'&gt;5️⃣ SFT Chat (Bài 08)&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:15px;font-weight:800;color:#0f172a'&gt;SFT Loss ≈ 0.35&lt;/span&gt;&lt;br&gt;&lt;code style='font-size:11px;color:#334155'&gt;&quot;Hỏi: Kiều? → Đáp: Làn thu...&quot;&lt;/code&gt;&lt;br&gt;&lt;span style='font-size:11.5px;color:#475569'&gt;Hiểu khuôn Hỏi–Đáp trợ lý!&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#d1fae5;strokeColor=#10b981;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1358" y="912" width="236" height="148" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_53" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;" edge="1" parent="1" source="box_50" target="box_52">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page_architecture" name="2. Chi tiết Kiến trúc GPTMini &amp; Vòng lặp Train/Chat">
+    <mxGraphModel dx="1420" dy="860" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1680" pageHeight="1120" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="box_2" value="&lt;div style='text-align:center'&gt;&lt;b style='font-size:18px;color:#ffffff'&gt;🏛️ GIẢI PHẪU CHI TIẾT BÊN TRONG GPT MINI (1.850.622 THAM SỐ) &amp;amp; QUY TRÌNH TRAIN / INFERENCE / SFT&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12.5px;color:#e0e7ff'&gt;Siêu tham số chuẩn Bài 07: vocab_size = 126 · block_size = 128 · n_embd = 192 · n_head = 6 (head_size = 32) · n_layer = 4 · dropout = 0.2&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#0f172a;strokeColor=#06b6d4;strokeWidth=3;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1600" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="grp_3" value="1. DỮ LIỆU &amp; NHÚNG TỌA ĐỘ (BÀI 02, 05, 06)" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;verticalAlign=top;align=center;spacingTop=10;fontStyle=1;fontSize=15;fillColor=#f0f9ff;strokeColor=#0284c7;strokeWidth=2;fontColor=#0369a1;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="40" y="114" width="340" height="960" as="geometry" />
+        </mxCell>
+        <mxCell id="box_4" value="&lt;b&gt;📜 Truyện Kiều (&lt;code&gt;truyen_kieu.txt&lt;/code&gt;)&lt;/b&gt;&lt;br&gt;• &lt;code&gt;103.920&lt;/code&gt; ký tự UTF-8 NFC (3.254 dòng)&lt;br&gt;• Từ điển &lt;code&gt;chars&lt;/code&gt;: &lt;b&gt;126 ký tự&lt;/b&gt; (&lt;code&gt;stoi&lt;/code&gt; / &lt;code&gt;itos&lt;/code&gt;)" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#ffffff;strokeColor=#0284c7;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="62" y="166" width="296" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="box_5" value="&lt;b&gt;✂️ Chia dữ liệu 90% / 10%&lt;/b&gt;&lt;br&gt;• &lt;code&gt;train_data&lt;/code&gt;: &lt;b&gt;93.528&lt;/b&gt; token (Ôn thi)&lt;br&gt;• &lt;code&gt;val_data&lt;/code&gt;: &lt;b&gt;10.392&lt;/b&gt; token (Thi thử)" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#ffffff;strokeColor=#0284c7;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="62" y="276" width="296" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="box_6" value="&lt;b&gt;📦 Hàm &lt;code&gt;get_batch(split)&lt;/code&gt;&lt;/b&gt;&lt;br&gt;• Bốc ngẫu nhiên &lt;code&gt;B = 64&lt;/code&gt; đoạn, dài &lt;code&gt;T = 128&lt;/code&gt;:&lt;br&gt;  – Đề bài &lt;b&gt;&lt;code&gt;xb&lt;/code&gt;&lt;/b&gt;: shape &lt;b&gt;&lt;code&gt;(64, 128)&lt;/code&gt;&lt;/b&gt;&lt;br&gt;  – Đáp án &lt;b&gt;&lt;code&gt;yb&lt;/code&gt;&lt;/b&gt;: shape &lt;b&gt;&lt;code&gt;(64, 128)&lt;/code&gt;&lt;/b&gt; (dịch +1)" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#e0f2fe;strokeColor=#0284c7;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="62" y="384" width="296" height="108" as="geometry" />
+        </mxCell>
+        <mxCell id="box_7" value="&lt;b&gt;🗺️ Token Embedding&lt;/b&gt;&lt;br&gt;&lt;code&gt;nn.Embedding(126, 192)&lt;/code&gt;&lt;br&gt;Số hiệu chữ → Véc-tơ &lt;b&gt;192&lt;/b&gt; chiều&lt;br&gt;&lt;i&gt;(24.192 tham số)&lt;/i&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#eef2ff;strokeColor=#6366f1;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="62" y="528" width="296" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="box_8" value="&lt;b&gt;💺 Position Embedding&lt;/b&gt;&lt;br&gt;&lt;code&gt;nn.Embedding(128, 192)&lt;/code&gt;&lt;br&gt;Số thứ tự ghế &lt;code&gt;0..T-1&lt;/code&gt; → Véc-tơ &lt;b&gt;192&lt;/b&gt; chiều&lt;br&gt;&lt;i&gt;(24.576 tham số)&lt;/i&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#eef2ff;strokeColor=#6366f1;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="62" y="650" width="296" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="box_9" value="&lt;div style='text-align:center'&gt;&lt;b&gt;➕ Cộng: &lt;code&gt;tok_emb + pos_emb&lt;/code&gt;&lt;/b&gt;&lt;br&gt;→ qua &lt;code&gt;Dropout(0.2)&lt;/code&gt;&lt;br&gt;Đầu vào tháp &lt;b&gt;&lt;code&gt;x: (B, T, 192)&lt;/code&gt;&lt;/b&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#e0e7ff;strokeColor=#4338ca;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="62" y="782" width="296" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="box_10" value="&lt;b&gt;💡 Tại sao cộng được?&lt;/b&gt;&lt;br&gt;Véc-tơ 192 chiều sau phép cộng mang đồng thời hai thông tin: &lt;b&gt;&quot;Chữ gì?&quot;&lt;/b&gt; (Token) + &lt;b&gt;&quot;Đứng ở đâu?&quot;&lt;/b&gt; (Position)." style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#ffffff;strokeColor=#94a3b8;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="62" y="898" width="296" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_11" value="" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0284c7;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;" edge="1" parent="1" source="box_4" target="box_5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_12" value="" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0284c7;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;" edge="1" parent="1" source="box_5" target="box_6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_13" value="xb (64,128)" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4f46e5;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;" edge="1" parent="1" source="box_6" target="box_7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_14" value="" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4f46e5;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;" edge="1" parent="1" source="box_8" target="box_9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_15" value="" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4f46e5;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="box_7" target="box_9">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="46" y="577" />
+              <mxPoint x="46" y="825" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="grp_16" value="2. LÕI KIẾN TRÚC GPT MINI: 4 × TRANSFORMER BLOCK + ĐẦU RA (BÀI 06–07)" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;verticalAlign=top;align=center;spacingTop=10;fontStyle=1;fontSize=15;fillColor=#fffbeb;strokeColor=#d97706;strokeWidth=2;fontColor=#b45309;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="408" y="114" width="650" height="960" as="geometry" />
+        </mxCell>
+        <mxCell id="grp_17" value="🔁 LẶP 4 TẦNG: 1 TẦNG TRANSFORMER BLOCK (n_layer = 4 · 444.288 tham số / tầng)" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;verticalAlign=top;align=center;spacingTop=10;fontStyle=1;fontSize=13.5;fillColor=#ffffff;strokeColor=#f59e0b;strokeWidth=2;fontColor=#92400e;fontFamily=Segoe UI;dashed=1;dashPattern=6 4;" vertex="1" parent="1">
+          <mxGeometry x="432" y="344" width="602" height="580" as="geometry" />
+        </mxCell>
+        <mxCell id="box_18" value="&lt;div style='text-align:center'&gt;&lt;b&gt;🎯 Đầu ra &lt;code&gt;logits&lt;/code&gt;: shape &lt;code&gt;(B, T, 126)&lt;/code&gt;&lt;/b&gt;&lt;br&gt;126 điểm thô dự đoán chữ kế tiếp tại mỗi vị trí &lt;code&gt;t&lt;/code&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#fef08a;strokeColor=#ca8a04;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="472" y="160" width="522" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="box_19" value="&lt;div style='text-align:center'&gt;&lt;b&gt;🏁 Sân thượng: &lt;code&gt;ln_f = LayerNorm(192)&lt;/code&gt; → &lt;code&gt;lm_head = Linear(192 → 126)&lt;/code&gt;&lt;/b&gt;&lt;br&gt;Chiếu véc-tơ suy luận 192 chiều thành 126 điểm số từ điển &lt;i&gt;(24.702 tham số)&lt;/i&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#fef3c7;strokeColor=#d97706;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="472" y="244" width="522" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="box_20" value="&lt;div style='text-align:center'&gt;&lt;b&gt;Đầu vào tầng Block: &lt;code&gt;x (B, T, 192)&lt;/code&gt;&lt;/b&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#f1f5f9;strokeColor=#64748b;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="460" y="862" width="546" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="box_21" value="&lt;div style='text-align:center'&gt;&lt;b&gt;⚡ Ổn áp &lt;code&gt;ln1&lt;/code&gt;&lt;/b&gt;&lt;br&gt;&lt;code&gt;LayerNorm(192)&lt;/code&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#f8fafc;strokeColor=#64748b;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="460" y="766" width="148" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="box_22" value="&lt;b&gt;🗣️ Họp bàn: &lt;code&gt;MultiHeadAttention&lt;/code&gt; (6 Thám tử × 32d = 192d)&lt;/b&gt;&lt;br&gt;1. Chiếu &lt;b&gt;Q, K, V&lt;/b&gt; (mỗi thám tử 32 chiều) · &lt;i&gt;(147.648 tham số / tầng)&lt;/i&gt;&lt;br&gt;2. &lt;code&gt;wei = (Q @ Kᵀ) / √32&lt;/code&gt; → &lt;b&gt;Causal Mask (&lt;code&gt;-inf&lt;/code&gt; tam giác trên)&lt;/b&gt;&lt;br&gt;3. &lt;code&gt;Softmax&lt;/code&gt; → &lt;code&gt;@ V&lt;/code&gt; → Nối 6 Heads → &lt;code&gt;Linear Proj + Dropout(0.2)&lt;/code&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#e0e7ff;strokeColor=#4f46e5;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="626" y="708" width="380" height="124" as="geometry" />
+        </mxCell>
+        <mxCell id="box_23" value="&lt;div style='text-align:center'&gt;&lt;b&gt;🛣️ Cao tốc tắt Residual 1: &lt;code&gt;x = x + self.sa(self.ln1(x))&lt;/code&gt;&lt;/b&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#dcfce7;strokeColor=#16a34a;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="460" y="628" width="546" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="box_24" value="&lt;div style='text-align:center'&gt;&lt;b&gt;⚡ Ổn áp &lt;code&gt;ln2&lt;/code&gt;&lt;/b&gt;&lt;br&gt;&lt;code&gt;LayerNorm(192)&lt;/code&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#f8fafc;strokeColor=#64748b;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="460" y="522" width="148" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="box_25" value="&lt;b&gt;🤔 Suy ngẫm riêng: &lt;code&gt;FeedForward&lt;/code&gt; (Position-wise MLP)&lt;/b&gt;&lt;br&gt;• &lt;code&gt;Linear(192 → 768)&lt;/code&gt; phóng nháp ×4 → Hàm mượt &lt;b&gt;&lt;code&gt;GELU()&lt;/code&gt;&lt;/b&gt;&lt;br&gt;• &lt;code&gt;Linear(768 → 192)&lt;/code&gt; nén gọn + &lt;code&gt;Dropout(0.2)&lt;/code&gt; · &lt;i&gt;(295.872 tham số)&lt;/i&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#ecfeff;strokeColor=#0891b2;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="626" y="494" width="380" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="box_26" value="&lt;div style='text-align:center'&gt;&lt;b&gt;🛣️ Cao tốc tắt Residual 2: &lt;code&gt;x = x + self.ffwd(self.ln2(x))&lt;/code&gt;&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:11px;color:#166534'&gt;Đầu ra khối (B, T, 192) đi tiếp lên Block 2 → 3 → 4!&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#dcfce7;strokeColor=#16a34a;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="460" y="396" width="546" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="box_27" value="&lt;div style='text-align:center'&gt;&lt;b&gt;🧮 Tổng tham số &lt;code&gt;GPTMini&lt;/code&gt;: &lt;code&gt;1.850.622&lt;/code&gt; núm vặn&lt;/b&gt; (Emb: 48.768 + 4×Block: 1.777.152 + Top: 24.702)&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#fef3c7;strokeColor=#b45309;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="432" y="950" width="602" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_28" value="x (B,T,192)" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b45309;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="box_9" target="box_20">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="395" y="825" />
+              <mxPoint x="395" y="884" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge_29" value="" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;exitX=0.14;exitY=0.0;exitDx=0;exitDy=0;entryX=0.5;entryY=1.0;entryDx=0;entryDy=0;" edge="1" parent="1" source="box_20" target="box_21">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_30" value="" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4f46e5;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;" edge="1" parent="1" source="box_21" target="box_22">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_31" value="sa_out" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4f46e5;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;exitX=0.5;exitY=0.0;exitDx=0;exitDy=0;entryX=0.65;entryY=1.0;entryDx=0;entryDy=0;" edge="1" parent="1" source="box_22" target="box_23">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_32" value="+x tắt" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#16a34a;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;dashed=1;dashPattern=5 4;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="box_20" target="box_23">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="444" y="884" />
+              <mxPoint x="444" y="652" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge_33" value="" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;exitX=0.14;exitY=0.0;exitDx=0;exitDy=0;entryX=0.5;entryY=1.0;entryDx=0;entryDy=0;" edge="1" parent="1" source="box_23" target="box_24">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_34" value="" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0891b2;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;" edge="1" parent="1" source="box_24" target="box_25">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_35" value="ffwd_out" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0891b2;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;exitX=0.5;exitY=0.0;exitDx=0;exitDy=0;entryX=0.65;entryY=1.0;entryDx=0;entryDy=0;" edge="1" parent="1" source="box_25" target="box_26">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_36" value="+x tắt" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#16a34a;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;dashed=1;dashPattern=5 4;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="box_23" target="box_26">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="444" y="652" />
+              <mxPoint x="444" y="427" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge_37" value="× 4 tầng Block" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#d97706;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;" edge="1" parent="1" source="box_26" target="box_19">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_38" value="" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ca8a04;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;" edge="1" parent="1" source="box_19" target="box_18">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="grp_39" value="3A. CHẾ ĐỘ HUẤN LUYỆN (BÀI 04, 07) &amp; SFT (BÀI 08)" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;verticalAlign=top;align=center;spacingTop=10;fontStyle=1;fontSize=15;fillColor=#fef2f2;strokeColor=#dc2626;strokeWidth=2;fontColor=#b91c1c;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1086" y="114" width="554" height="456" as="geometry" />
+        </mxCell>
+        <mxCell id="box_40" value="&lt;b&gt;① Chấm điểm phạt: &lt;code&gt;F.cross_entropy(logits, yb)&lt;/code&gt;&lt;/b&gt;&lt;br&gt;Duỗi &lt;code&gt;(B×T, 126)&lt;/code&gt; so với đáp án &lt;b&gt;&lt;code&gt;yb&lt;/code&gt;&lt;/b&gt; · Đo mức bất ngờ &lt;code&gt;Loss = -ln(p)&lt;/code&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#ffffff;strokeColor=#ef4444;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1110" y="162" width="506" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="box_41" value="&lt;b&gt;② &quot;5 Dòng Vàng&quot; Tự học (3.000 bước GPU T4 · &lt;code&gt;lr = 1e-3&lt;/code&gt;)&lt;/b&gt;&lt;br&gt;• &lt;code&gt;optimizer.zero_grad(set_to_none=True)&lt;/code&gt; (Xóa đạo hàm cũ)&lt;br&gt;• &lt;code&gt;loss.backward()&lt;/code&gt; (Truyền ngược đo độ dốc qua 1,85M núm)&lt;br&gt;• &lt;code&gt;optimizer.step()&lt;/code&gt; (AdamW vặn núm) → 📉 &lt;b&gt;Loss: 4.84 → 1.48!&lt;/b&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#fee2e2;strokeColor=#dc2626;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1110" y="250" width="506" height="108" as="geometry" />
+        </mxCell>
+        <mxCell id="box_42" value="&lt;b&gt;③ Đóng gói &lt;code&gt;gpt_mini_kieu.pt&lt;/code&gt; (~7.4 MB)&lt;/b&gt;&lt;br&gt;Lưu &lt;code&gt;model.state_dict()&lt;/code&gt; + &lt;code&gt;config&lt;/code&gt; + &lt;code&gt;chars (126)&lt;/code&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#fef3c7;strokeColor=#f59e0b;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1110" y="380" width="506" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="box_43" value="&lt;b&gt;④ Hậu huấn luyện SFT (Bài 08 → &lt;code&gt;ChatKiều-Mini&lt;/code&gt;)&lt;/b&gt;&lt;br&gt;Giữ nguyên kiến trúc &amp;amp; Cross-Entropy, hạ &lt;code&gt;lr = 1e-4&lt;/code&gt;, train 400 bước trên mẫu &lt;code&gt;&quot;Hỏi: ...\nĐáp: ...&quot;&lt;/code&gt; → Thành &lt;b&gt;Trợ lý đối thoại thơ!&lt;/b&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#d1fae5;strokeColor=#059669;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1110" y="466" width="506" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_44" value="Logits" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#dc2626;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="box_18" target="box_40">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_45" value="Đáp án yb" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#991b1b;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;dashed=1;dashPattern=5 4;exitX=0.5;exitY=0.0;exitDx=0;exitDy=0;entryX=0.35;entryY=0.0;entryDx=0;entryDy=0;" edge="1" parent="1" source="box_6" target="box_40">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="210" y="104" />
+              <mxPoint x="1288" y="104" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge_46" value="" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#dc2626;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;" edge="1" parent="1" source="box_40" target="box_41">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_47" value="Sau 3.000 bước" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#d97706;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;" edge="1" parent="1" source="box_41" target="box_42">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_48" value="Fine-tune SFT" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#059669;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;" edge="1" parent="1" source="box_42" target="box_43">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="grp_49" value="3B. CHẾ ĐỘ TỰ HỒI QUY SINH THƠ &amp; CHAT (generate_pro)" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;verticalAlign=top;align=center;spacingTop=10;fontStyle=1;fontSize=15;fillColor=#ecfdf5;strokeColor=#10b981;strokeWidth=2;fontColor=#047857;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1086" y="594" width="554" height="480" as="geometry" />
+        </mxCell>
+        <mxCell id="box_50" value="&lt;b&gt;① Cắt đuôi &amp;amp; Lấy chữ cuối cùng&lt;/b&gt;&lt;br&gt;&lt;code&gt;idx_cond = idx[:, -128:]&lt;/code&gt; → Đưa qua tháp GPTMini&lt;br&gt;Chỉ trích vị trí mới nhất: &lt;b&gt;&lt;code&gt;logits = logits[:, -1, :]&lt;/code&gt;&lt;/b&gt; &lt;i&gt;(shape 1, 126)&lt;/i&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#ffffff;strokeColor=#10b981;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1110" y="646" width="506" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="box_51" value="&lt;b&gt;② Chia Nhiệt độ (&lt;code&gt;/ Temperature&lt;/code&gt;) &amp;amp; Lọc &lt;code&gt;Top-k&lt;/code&gt;&lt;/b&gt;&lt;br&gt;• &lt;code&gt;T = 0.8&lt;/code&gt;: mượt và chắc · &lt;code&gt;T &amp;gt; 1&lt;/code&gt;: bay bổng · &lt;code&gt;T &amp;lt; 0.5&lt;/code&gt;: an toàn.&lt;br&gt;• &lt;b&gt;Top-k (k=10)&lt;/b&gt;: giữ 10 chữ điểm cao nhất, gán 116 chữ rác = &lt;b&gt;&lt;code&gt;-inf&lt;/code&gt;&lt;/b&gt;." style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#ffffff;strokeColor=#0891b2;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1110" y="750" width="506" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="box_52" value="&lt;b&gt;③ Quay vòng quay may mắn &amp;amp; Nối đuôi (Autoregressive)&lt;/b&gt;&lt;br&gt;&lt;code&gt;probs = F.softmax(logits)&lt;/code&gt; → &lt;code&gt;idx_next = torch.multinomial(probs, 1)&lt;/code&gt;&lt;br&gt;→ &lt;code&gt;idx = torch.cat((idx, idx_next), dim=1)&lt;/code&gt; ➔ &lt;b&gt;Lặp lại đến hết câu!&lt;/b&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#d1fae5;strokeColor=#059669;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1110" y="864" width="506" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="box_53" value="&lt;div style='text-align:center'&gt;&lt;b&gt;🖥️ Kết quả:&lt;/b&gt; &lt;code&gt;decode(idx)&lt;/code&gt; → &lt;i&gt;&quot;Làn thu thủy nét xuân sơn, Hoa ghen thua thắm liễu hờn kém xanh.&quot;&lt;/i&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;spacingLeft=10;spacingRight=10;spacingTop=6;spacingBottom=6;fontSize=12;fillColor=#ffffff;strokeColor=#047857;strokeWidth=2;fontColor=#0f172a;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1110" y="974" width="506" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_54" value="Chỉ lấy bước cuối [-1]" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#059669;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;exitX=1.0;exitY=0.75;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="box_18" target="box_50">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1072" y="206" />
+              <mxPoint x="1072" y="687" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge_55" value="" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#059669;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;" edge="1" parent="1" source="box_50" target="box_51">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_56" value="" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#059669;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;" edge="1" parent="1" source="box_51" target="box_52">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_57" value="" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#047857;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;" edge="1" parent="1" source="box_52" target="box_53">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge_58" value="Vòng lặp sinh từng chữ" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#047857;strokeWidth=2;fontSize=11;fontColor=#0f172a;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;fontStyle=1;endArrow=block;endFill=1;dashed=1;dashPattern=5 4;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=1.0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="box_52" target="box_50">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1630" y="907" />
+              <mxPoint x="1630" y="687" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page_lesson_00" name="Bài 00 · Tư duy LLM &amp; Colab">
+    <mxGraphModel dx="1240" dy="720" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="620" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="l00_hdr" value="&lt;div style='text-align:center'&gt;&lt;b style='font-size:17px;color:#ffffff'&gt;BÀI 00 · TƯ DUY ĐOÁN CHỮ TIẾP THEO &amp; PHÒNG THÍ NGHIỆM COLAB (CHẶNG 1)&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px;color:#e0e7ff'&gt;ChatGPT dự đoán từng token kế tiếp lặp lại | Toàn khóa dùng Truyện Kiều (103.920 ký tự NFC) trên Colab T4&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#0f172a;strokeColor=#0891b2;strokeWidth=2.5;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="40" y="24" width="1320" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="l00_b0" value="&lt;div style='padding:4px'&gt;&lt;b style='font-size:14px;color:#0891b2'&gt;1. Văn bản mồi (Context)&lt;/b&gt;&lt;hr style='border:none;border-top:1px solid #cbd5e1;margin:8px 0'/&gt;&lt;span style='font-size:12.5px;color:#1e293b'&gt;&quot;Trăm năm trong...&quot;&lt;br&gt;• Đưa vào làm ngữ cảnh đầu vào.&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingRight=12;spacingTop=12;fillColor=#ecfeff;strokeColor=#0891b2;strokeWidth=2.2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="40" y="140" width="285" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="l00_b1" value="&lt;div style='padding:4px'&gt;&lt;b style='font-size:14px;color:#0891b2'&gt;2. Mô hình chấm điểm&lt;/b&gt;&lt;hr style='border:none;border-top:1px solid #cbd5e1;margin:8px 0'/&gt;&lt;span style='font-size:12.5px;color:#1e293b'&gt;Chấm điểm 126 ứng viên:&lt;br&gt;&lt;b&gt;P('cõi') cao nhất&lt;/b&gt;&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingRight=12;spacingTop=12;fillColor=#ecfeff;strokeColor=#0891b2;strokeWidth=2.2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="385" y="140" width="285" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="l00_e1" value="Đưa vào" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;html=1;strokeColor=#0891b2;strokeWidth=2.4;fontSize=11;fontStyle=1;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" edge="1" parent="1" source="l00_b0" target="l00_b1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l00_b2" value="&lt;div style='padding:4px'&gt;&lt;b style='font-size:14px;color:#0891b2'&gt;3. Vòng lặp nối đuôi&lt;/b&gt;&lt;hr style='border:none;border-top:1px solid #cbd5e1;margin:8px 0'/&gt;&lt;span style='font-size:12.5px;color:#1e293b'&gt;Ghép 'cõi' vào đuôi câu:&lt;br&gt;&lt;i&gt;'Trăm năm trong cõi'&lt;/i&gt; → lặp lại!&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingRight=12;spacingTop=12;fillColor=#ecfeff;strokeColor=#0891b2;strokeWidth=2.2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="730" y="140" width="285" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="l00_e2" value="Chọn 1" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;html=1;strokeColor=#0891b2;strokeWidth=2.4;fontSize=11;fontStyle=1;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" edge="1" parent="1" source="l00_b1" target="l00_b2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l00_b3" value="&lt;div style='padding:4px'&gt;&lt;b style='font-size:14px;color:#0891b2'&gt;4. Colab + GPU T4&lt;/b&gt;&lt;hr style='border:none;border-top:1px solid #cbd5e1;margin:8px 0'/&gt;&lt;span style='font-size:12.5px;color:#1e293b'&gt;Kiểm tra: &lt;code&gt;torch.cuda.is_available()&lt;/code&gt;&lt;br&gt;Gõ print(), biến &amp;amp; f-string.&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingRight=12;spacingTop=12;fillColor=#ecfeff;strokeColor=#0891b2;strokeWidth=2.2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1075" y="140" width="285" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="l00_e3" value="Thực hành" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;html=1;strokeColor=#0891b2;strokeWidth=2.4;fontSize=11;fontStyle=1;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" edge="1" parent="1" source="l00_b2" target="l00_b3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l00_note" value="&lt;span style='font-size:13px;color:#78350f'&gt;📝 NOTE BÀI 00: ML tự học quy luật từ dữ liệu (khác if/else truyền thống). 4 Chặng: B00–02 Dữ liệu &amp; Token → B03–05 Bigram, Autograd, MLP → B06–07 Attention &amp; GPTMini (1,85M) → B08 Temp/Top-k &amp; SFT.&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=16;spacingRight=16;fillColor=#fffbeb;strokeColor=#f59e0b;strokeWidth=2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="40" y="405" width="1320" height="88" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page_lesson_01" name="Bài 01 · 6 Viên gạch Python">
+    <mxGraphModel dx="1240" dy="720" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="620" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="l01_hdr" value="&lt;div style='text-align:center'&gt;&lt;b style='font-size:17px;color:#ffffff'&gt;BÀI 01 · 6 VIÊN GẠCH PYTHON VỪA ĐỦ DÙNG CHO CODE LLM&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px;color:#e0e7ff'&gt;Chỉ cần 6 khối nền tảng + nhận diện 3 lỗi đỏ cơ bản là đọc hiểu toàn bộ mã nguồn GPTMini&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#0f172a;strokeColor=#0284c7;strokeWidth=2.5;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="40" y="24" width="1320" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="l01_b0" value="&lt;div style='padding:4px'&gt;&lt;b style='font-size:14px;color:#0284c7'&gt;1. Biến &amp;amp; Chuỗi str&lt;/b&gt;&lt;hr style='border:none;border-top:1px solid #cbd5e1;margin:8px 0'/&gt;&lt;span style='font-size:12.5px;color:#1e293b'&gt;&lt;code&gt;lr = 0.001&lt;/code&gt;, f-string&lt;br&gt;Đoàn tàu &lt;code&gt;s[0:4]&lt;/code&gt;, &lt;code&gt;len(s)&lt;/code&gt;&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingRight=12;spacingTop=12;fillColor=#f0f9ff;strokeColor=#0284c7;strokeWidth=2.2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="40" y="140" width="285" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="l01_b1" value="&lt;div style='padding:4px'&gt;&lt;b style='font-size:14px;color:#0284c7'&gt;2. List [] &amp;amp; Dict {}&lt;/b&gt;&lt;hr style='border:none;border-top:1px solid #cbd5e1;margin:8px 0'/&gt;&lt;span style='font-size:12.5px;color:#1e293b'&gt;&lt;code&gt;list&lt;/code&gt; lưu ID &lt;code&gt;[24,44,75]&lt;/code&gt;&lt;br&gt;&lt;code&gt;dict&lt;/code&gt; tra siêu tốc &lt;code&gt;{'ă': 112}&lt;/code&gt;&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingRight=12;spacingTop=12;fillColor=#f0f9ff;strokeColor=#0284c7;strokeWidth=2.2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="385" y="140" width="285" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="l01_e1" value="Ghép" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;html=1;strokeColor=#0284c7;strokeWidth=2.4;fontSize=11;fontStyle=1;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" edge="1" parent="1" source="l01_b0" target="l01_b1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l01_b2" value="&lt;div style='padding:4px'&gt;&lt;b style='font-size:14px;color:#0284c7'&gt;3. Vòng lặp for &amp;amp; if&lt;/b&gt;&lt;hr style='border:none;border-top:1px solid #cbd5e1;margin:8px 0'/&gt;&lt;span style='font-size:12.5px;color:#1e293b'&gt;&lt;code&gt;[stoi[c] for c in s if ...]&lt;/code&gt;&lt;br&gt;Xử lý hàng loạt ký tự Kiều&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingRight=12;spacingTop=12;fillColor=#f0f9ff;strokeColor=#0284c7;strokeWidth=2.2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="730" y="140" width="285" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="l01_e2" value="Lặp" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;html=1;strokeColor=#0284c7;strokeWidth=2.4;fontSize=11;fontStyle=1;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" edge="1" parent="1" source="l01_b1" target="l01_b2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l01_b3" value="&lt;div style='padding:4px'&gt;&lt;b style='font-size:14px;color:#0284c7'&gt;4. Hàm def &amp;amp; Bắt lỗi&lt;/b&gt;&lt;hr style='border:none;border-top:1px solid #cbd5e1;margin:8px 0'/&gt;&lt;span style='font-size:12.5px;color:#1e293b'&gt;&lt;code&gt;def encode(s): return ids&lt;/code&gt;&lt;br&gt;Tránh SyntaxError, NameError, KeyError&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingRight=12;spacingTop=12;fillColor=#f0f9ff;strokeColor=#0284c7;strokeWidth=2.2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1075" y="140" width="285" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="l01_e3" value="Đóng gói" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;html=1;strokeColor=#0284c7;strokeWidth=2.4;fontSize=11;fontStyle=1;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" edge="1" parent="1" source="l01_b2" target="l01_b3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l01_note" value="&lt;span style='font-size:13px;color:#78350f'&gt;📝 NOTE BÀI 01: Chỉ số Python bắt đầu từ 0. Dict tra cứu O(1) tạo thành bộ đôi stoi/itos. Thụt lề sai hoặc thiếu dấu ':' gây IndentationError / SyntaxError.&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=16;spacingRight=16;fillColor=#fffbeb;strokeColor=#f59e0b;strokeWidth=2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="40" y="405" width="1320" height="88" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page_lesson_02" name="Bài 02 · Tokenization NFC → Tensor">
+    <mxGraphModel dx="1240" dy="720" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="620" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="l02_hdr" value="&lt;div style='text-align:center'&gt;&lt;b style='font-size:17px;color:#ffffff'&gt;BÀI 02 · TOKENIZATION: CHUẨN HÓA TIẾNG VIỆT NFC → TENSOR (x, y)&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px;color:#e0e7ff'&gt;Đầu vào: data/truyen_kieu.txt → Đầu ra: train_data (93.528), val_data (10.392) &amp;amp; vocab_size = 126&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#0f172a;strokeColor=#0891b2;strokeWidth=2.5;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="40" y="24" width="1320" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="l02_b0" value="&lt;div style='padding:4px'&gt;&lt;b style='font-size:14px;color:#0891b2'&gt;1. Ép chuẩn Unicode NFC&lt;/b&gt;&lt;hr style='border:none;border-top:1px solid #cbd5e1;margin:8px 0'/&gt;&lt;span style='font-size:12.5px;color:#1e293b'&gt;&lt;code&gt;unicodedata.normalize('NFC')&lt;/code&gt;&lt;br&gt;Gộp dấu rời → &lt;b&gt;103.920 ký tự&lt;/b&gt;&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingRight=12;spacingTop=12;fillColor=#ecfeff;strokeColor=#0891b2;strokeWidth=2.2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="40" y="140" width="285" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="l02_b1" value="&lt;div style='padding:4px'&gt;&lt;b style='font-size:14px;color:#0891b2'&gt;2. Sổ stoi &amp;amp; itos (126)&lt;/b&gt;&lt;hr style='border:none;border-top:1px solid #cbd5e1;margin:8px 0'/&gt;&lt;span style='font-size:12.5px;color:#1e293b'&gt;&lt;code&gt;sorted(set(text))&lt;/code&gt; → 126 mã&lt;br&gt;&lt;code&gt;'Trăm năm' ↔ [24,44,75,39,1,40,75,39]&lt;/code&gt;&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingRight=12;spacingTop=12;fillColor=#ecfeff;strokeColor=#0891b2;strokeWidth=2.2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="385" y="140" width="285" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="l02_e1" value="set()" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;html=1;strokeColor=#0891b2;strokeWidth=2.4;fontSize=11;fontStyle=1;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" edge="1" parent="1" source="l02_b0" target="l02_b1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l02_b2" value="&lt;div style='padding:4px'&gt;&lt;b style='font-size:14px;color:#0891b2'&gt;3. Tensor &amp;amp; Chia 90/10&lt;/b&gt;&lt;hr style='border:none;border-top:1px solid #cbd5e1;margin:8px 0'/&gt;&lt;span style='font-size:12.5px;color:#1e293b'&gt;&lt;code&gt;torch.tensor(..., long)&lt;/code&gt;&lt;br&gt;Train: &lt;b&gt;93.528&lt;/b&gt; | Val: &lt;b&gt;10.392&lt;/b&gt;&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingRight=12;spacingTop=12;fillColor=#ecfeff;strokeColor=#0891b2;strokeWidth=2.2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="730" y="140" width="285" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="l02_e2" value="torch" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;html=1;strokeColor=#0891b2;strokeWidth=2.4;fontSize=11;fontStyle=1;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" edge="1" parent="1" source="l02_b1" target="l02_b2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l02_b3" value="&lt;div style='padding:4px'&gt;&lt;b style='font-size:14px;color:#0891b2'&gt;4. Cắt cặp đề (x, y)&lt;/b&gt;&lt;hr style='border:none;border-top:1px solid #cbd5e1;margin:8px 0'/&gt;&lt;span style='font-size:12.5px;color:#1e293b'&gt;&lt;code&gt;x = data[i:i+T]&lt;/code&gt;&lt;br&gt;&lt;code&gt;y = data[i+1:i+T+1]&lt;/code&gt; (dịch phải 1)&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingRight=12;spacingTop=12;fillColor=#ecfeff;strokeColor=#0891b2;strokeWidth=2.2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1075" y="140" width="285" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="l02_e3" value="Dịch 1" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;html=1;strokeColor=#0891b2;strokeWidth=2.4;fontSize=11;fontStyle=1;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" edge="1" parent="1" source="l02_b2" target="l02_b3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l02_note" value="&lt;span style='font-size:13px;color:#78350f'&gt;📝 NOTE BÀI 02: Val 10% giấu kín để kiểm tra chống học vẹt. 1 cửa sổ dài T=8 đẻ ra 8 bài toán dự đoán gối đầu. ChatGPT thực tế dùng Subword BPE (~100k token).&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=16;spacingRight=16;fillColor=#fffbeb;strokeColor=#f59e0b;strokeWidth=2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="40" y="405" width="1320" height="88" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page_lesson_03" name="Bài 03 · Bigram &amp; NLL Loss">
+    <mxGraphModel dx="1240" dy="720" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="620" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="l03_hdr" value="&lt;div style='text-align:center'&gt;&lt;b style='font-size:17px;color:#ffffff'&gt;BÀI 03 · MÔ HÌNH BIGRAM THỐNG KÊ: ĐẾM CẶP → XÁC SUẤT P → LOSS&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px;color:#e0e7ff'&gt;Mô hình nền tảng chỉ nhớ đúng 1 chữ đứng trước | Chạm giới hạn nổ số chiều 126^8&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#0f172a;strokeColor=#4f46e5;strokeWidth=2.5;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="40" y="24" width="1320" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="l03_b0" value="&lt;div style='padding:4px'&gt;&lt;b style='font-size:14px;color:#4f46e5'&gt;1. Bảng đếm N (126×126)&lt;/b&gt;&lt;hr style='border:none;border-top:1px solid #cbd5e1;margin:8px 0'/&gt;&lt;span style='font-size:12.5px;color:#1e293b'&gt;Đếm cặp &lt;code&gt;(c1, c2)&lt;/code&gt;&lt;br&gt;'t ' = 1.175 (30%), 'th' = 1.060 (27%)&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingRight=12;spacingTop=12;fillColor=#eef2ff;strokeColor=#4f46e5;strokeWidth=2.2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="40" y="140" width="285" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="l03_b1" value="&lt;div style='padding:4px'&gt;&lt;b style='font-size:14px;color:#4f46e5'&gt;2. Xác suất P (Laplace)&lt;/b&gt;&lt;hr style='border:none;border-top:1px solid #cbd5e1;margin:8px 0'/&gt;&lt;span style='font-size:12.5px;color:#1e293b'&gt;&lt;code&gt;P = (N+1) / (N+1).sum(1)&lt;/code&gt;&lt;br&gt;Tránh xác suất 0% gây ln(0)&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingRight=12;spacingTop=12;fillColor=#eef2ff;strokeColor=#4f46e5;strokeWidth=2.2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="385" y="140" width="285" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="l03_e1" value="+1 Smooth" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;html=1;strokeColor=#4f46e5;strokeWidth=2.4;fontSize=11;fontStyle=1;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" edge="1" parent="1" source="l03_b0" target="l03_b1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l03_b2" value="&lt;div style='padding:4px'&gt;&lt;b style='font-size:14px;color:#4f46e5'&gt;3. Sinh chữ multinomial&lt;/b&gt;&lt;hr style='border:none;border-top:1px solid #cbd5e1;margin:8px 0'/&gt;&lt;span style='font-size:12.5px;color:#1e293b'&gt;&lt;code&gt;torch.multinomial(P[ix], 1)&lt;/code&gt;&lt;br&gt;Quay vòng may mắn ghép thơ&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingRight=12;spacingTop=12;fillColor=#eef2ff;strokeColor=#4f46e5;strokeWidth=2.2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="730" y="140" width="285" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="l03_e2" value="Quay số" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;html=1;strokeColor=#4f46e5;strokeWidth=2.4;fontSize=11;fontStyle=1;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" edge="1" parent="1" source="l03_b1" target="l03_b2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l03_b3" value="&lt;div style='padding:4px'&gt;&lt;b style='font-size:14px;color:#4f46e5'&gt;4. Chấm điểm &amp;amp; Giới hạn&lt;/b&gt;&lt;hr style='border:none;border-top:1px solid #cbd5e1;margin:8px 0'/&gt;&lt;span style='font-size:12.5px;color:#1e293b'&gt;Val Bigram Loss: &lt;b&gt;2.27&lt;/b&gt; (mò: 4.84)&lt;br&gt;Tường chặn: &lt;code&gt;126^8&lt;/code&gt; quá lớn!&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingRight=12;spacingTop=12;fillColor=#eef2ff;strokeColor=#4f46e5;strokeWidth=2.2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1075" y="140" width="285" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="l03_e3" value="-ln(p)" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;html=1;strokeColor=#4f46e5;strokeWidth=2.4;fontSize=11;fontStyle=1;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" edge="1" parent="1" source="l03_b2" target="l03_b3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l03_note" value="&lt;span style='font-size:13px;color:#78350f'&gt;📝 NOTE BÀI 03: Loss = -ln(p_đúng) phạt cực nặng nếu đoán sai tự tin. Vì không thể lập bảng đếm cho ngữ cảnh dài 8–128 chữ, Bài 04 chuyển sang Mạng Nơ-ron tự học.&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=16;spacingRight=16;fillColor=#fffbeb;strokeColor=#f59e0b;strokeWidth=2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="40" y="405" width="1320" height="88" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page_lesson_04" name="Bài 04 · Gradient &amp; 5 Dòng Vàng">
+    <mxGraphModel dx="1240" dy="720" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="620" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="l04_hdr" value="&lt;div style='text-align:center'&gt;&lt;b style='font-size:17px;color:#ffffff'&gt;BÀI 04 · GRADIENT DESCENT &amp;amp; 5 DÒNG VÀNG CỦA PYTORCH AUTOGRAD&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px;color:#e0e7ff'&gt;Thay bảng đếm tay bằng 15.876 trọng số tự vặn núm qua đạo hàm ngược trong 3.000 bước&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#0f172a;strokeColor=#4338ca;strokeWidth=2.5;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="40" y="24" width="1320" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="l04_b0" value="&lt;div style='padding:4px'&gt;&lt;b style='font-size:14px;color:#4338ca'&gt;1. Forward C[x]&lt;/b&gt;&lt;hr style='border:none;border-top:1px solid #cbd5e1;margin:8px 0'/&gt;&lt;span style='font-size:12.5px;color:#1e293b'&gt;&lt;code&gt;logits = tok_emb(xb)&lt;/code&gt;&lt;br&gt;Bốc hàng 126 điểm số ứng viên&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingRight=12;spacingTop=12;fillColor=#eef2ff;strokeColor=#4338ca;strokeWidth=2.2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="40" y="140" width="285" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="l04_b1" value="&lt;div style='padding:4px'&gt;&lt;b style='font-size:14px;color:#4338ca'&gt;2. Cross-Entropy Loss&lt;/b&gt;&lt;hr style='border:none;border-top:1px solid #cbd5e1;margin:8px 0'/&gt;&lt;span style='font-size:12.5px;color:#1e293b'&gt;&lt;code&gt;F.cross_entropy(logits, yb)&lt;/code&gt;&lt;br&gt;Gộp Softmax + NLL Loss&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingRight=12;spacingTop=12;fillColor=#eef2ff;strokeColor=#4338ca;strokeWidth=2.2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="385" y="140" width="285" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="l04_e1" value="Loss" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;html=1;strokeColor=#4338ca;strokeWidth=2.4;fontSize=11;fontStyle=1;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" edge="1" parent="1" source="l04_b0" target="l04_b1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l04_b2" value="&lt;div style='padding:4px'&gt;&lt;b style='font-size:14px;color:#4338ca'&gt;3. zero_grad() &amp;amp; backward()&lt;/b&gt;&lt;hr style='border:none;border-top:1px solid #cbd5e1;margin:8px 0'/&gt;&lt;span style='font-size:12.5px;color:#1e293b'&gt;&lt;code&gt;opt.zero_grad()&lt;/code&gt; xóa nháp&lt;br&gt;&lt;code&gt;loss.backward()&lt;/code&gt; tính độ dốc&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingRight=12;spacingTop=12;fillColor=#eef2ff;strokeColor=#4338ca;strokeWidth=2.2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="730" y="140" width="285" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="l04_e2" value="Zero" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;html=1;strokeColor=#4338ca;strokeWidth=2.4;fontSize=11;fontStyle=1;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" edge="1" parent="1" source="l04_b1" target="l04_b2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l04_b3" value="&lt;div style='padding:4px'&gt;&lt;b style='font-size:14px;color:#4338ca'&gt;4. Cập nhật w = w - lr*grad&lt;/b&gt;&lt;hr style='border:none;border-top:1px solid #cbd5e1;margin:8px 0'/&gt;&lt;span style='font-size:12.5px;color:#1e293b'&gt;&lt;code&gt;AdamW.step()&lt;/code&gt; lăn xuống đáy&lt;br&gt;Tự học chạm sát đích &lt;b&gt;Loss ≈ 2.27&lt;/b&gt;!&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingRight=12;spacingTop=12;fillColor=#eef2ff;strokeColor=#4338ca;strokeWidth=2.2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1075" y="140" width="285" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="l04_e3" value="Step" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;html=1;strokeColor=#4338ca;strokeWidth=2.4;fontSize=11;fontStyle=1;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" edge="1" parent="1" source="l04_b2" target="l04_b3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l04_note" value="&lt;span style='font-size:13px;color:#78350f'&gt;📝 NOTE BÀI 04: 5 dòng vàng (Forward → CrossEntropy → zero_grad → backward → step) giữ nguyên cho tới GPTMini &amp; GPT-4. Quên zero_grad làm đạo hàm cộng dồn sai bét.&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=16;spacingRight=16;fillColor=#fffbeb;strokeColor=#f59e0b;strokeWidth=2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="40" y="405" width="1320" height="88" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page_lesson_05" name="Bài 05 · Embedding &amp; MLP 8 chữ">
+    <mxGraphModel dx="1240" dy="720" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="620" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="l05_hdr" value="&lt;div style='text-align:center'&gt;&lt;b style='font-size:17px;color:#ffffff'&gt;BÀI 05 · EMBEDDING TỌA ĐỘ &amp;amp; MẠNG NGÔN NGỮ MLP (NHÌN 8 CHỮ)&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px;color:#e0e7ff'&gt;Mỗi chữ mang tọa độ vector 32 chiều trên bản đồ nghĩa | Batch (32, 8) → Val Loss tụt còn ~1.98&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#0f172a;strokeColor=#0e7490;strokeWidth=2.5;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="40" y="24" width="1320" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="l05_b0" value="&lt;div style='padding:4px'&gt;&lt;b style='font-size:14px;color:#0e7490'&gt;1. get_batch(32, 8)&lt;/b&gt;&lt;hr style='border:none;border-top:1px solid #cbd5e1;margin:8px 0'/&gt;&lt;span style='font-size:12.5px;color:#1e293b'&gt;Lấy ngẫu nhiên 32 đề × 8 chữ&lt;br&gt;&lt;code&gt;xb, yb shape = (32, 8)&lt;/code&gt;&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingRight=12;spacingTop=12;fillColor=#f0f9ff;strokeColor=#0e7490;strokeWidth=2.2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="40" y="140" width="285" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="l05_b1" value="&lt;div style='padding:4px'&gt;&lt;b style='font-size:14px;color:#0e7490'&gt;2. Embedding (126, 32)&lt;/b&gt;&lt;hr style='border:none;border-top:1px solid #cbd5e1;margin:8px 0'/&gt;&lt;span style='font-size:12.5px;color:#1e293b'&gt;Biến ID thành vector 32 chiều&lt;br&gt;Từ đồng loại tự tụm thành cụm&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingRight=12;spacingTop=12;fillColor=#f0f9ff;strokeColor=#0e7490;strokeWidth=2.2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="385" y="140" width="285" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="l05_e1" value="Tra C" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;html=1;strokeColor=#0e7490;strokeWidth=2.4;fontSize=11;fontStyle=1;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" edge="1" parent="1" source="l05_b0" target="l05_b1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l05_b2" value="&lt;div style='padding:4px'&gt;&lt;b style='font-size:14px;color:#0e7490'&gt;3. Duỗi &amp;amp; Linear+Tanh&lt;/b&gt;&lt;hr style='border:none;border-top:1px solid #cbd5e1;margin:8px 0'/&gt;&lt;span style='font-size:12.5px;color:#1e293b'&gt;&lt;code&gt;emb.view(B, -1)&lt;/code&gt; → 256 số&lt;br&gt;&lt;code&gt;Linear(256,128) → Tanh()&lt;/code&gt;&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingRight=12;spacingTop=12;fillColor=#f0f9ff;strokeColor=#0e7490;strokeWidth=2.2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="730" y="140" width="285" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="l05_e2" value=".view()" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;html=1;strokeColor=#0e7490;strokeWidth=2.4;fontSize=11;fontStyle=1;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" edge="1" parent="1" source="l05_b1" target="l05_b2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l05_b3" value="&lt;div style='padding:4px'&gt;&lt;b style='font-size:14px;color:#0e7490'&gt;4. Dự đoán &amp;amp; Kịch trần&lt;/b&gt;&lt;hr style='border:none;border-top:1px solid #cbd5e1;margin:8px 0'/&gt;&lt;span style='font-size:12.5px;color:#1e293b'&gt;&lt;code&gt;Linear(128,126)&lt;/code&gt; → &lt;b&gt;Loss ~1.98&lt;/b&gt;&lt;br&gt;Trộn cứng vị trí → Cần Attention!&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingRight=12;spacingTop=12;fillColor=#f0f9ff;strokeColor=#0e7490;strokeWidth=2.2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1075" y="140" width="285" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="l05_e3" value="Đầu ra" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;html=1;strokeColor=#0e7490;strokeWidth=2.4;fontSize=11;fontStyle=1;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" edge="1" parent="1" source="l05_b2" target="l05_b3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l05_note" value="&lt;span style='font-size:13px;color:#78350f'&gt;📝 NOTE BÀI 05: Tanh() uốn cong giúp 2 tầng Linear không bị suy biến tuyến tính. Theo dõi Train Loss vs Val Loss để phát hiện Overfitting (học vẹt).&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=16;spacingRight=16;fillColor=#fffbeb;strokeColor=#f59e0b;strokeWidth=2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="40" y="405" width="1320" height="88" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page_lesson_06" name="Bài 06 · Self-Attention Q-K-V">
+    <mxGraphModel dx="1240" dy="720" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="620" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="l06_hdr" value="&lt;div style='text-align:center'&gt;&lt;b style='font-size:17px;color:#ffffff'&gt;BÀI 06 · TRÁI TIM TRANSFORMER: POS EMB + Q–K–V + MASK + MULTI-HEAD&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px;color:#e0e7ff'&gt;Chiếu đèn pin linh hoạt theo ngữ cảnh (chữ 'buồn' tìm 'Kiều') · Hỗ trợ độ dài ngữ cảnh lớn&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#0f172a;strokeColor=#d97706;strokeWidth=2.5;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="40" y="24" width="1320" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="l06_b0" value="&lt;div style='padding:4px'&gt;&lt;b style='font-size:14px;color:#d97706'&gt;1. TokEmb + PosEmb&lt;/b&gt;&lt;hr style='border:none;border-top:1px solid #cbd5e1;margin:8px 0'/&gt;&lt;span style='font-size:12.5px;color:#1e293b'&gt;Cộng tọa độ ghế ngồi &lt;code&gt;0..T-1&lt;/code&gt;&lt;br&gt;giúp chữ biết thứ tự trước–sau&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingRight=12;spacingTop=12;fillColor=#fffbeb;strokeColor=#d97706;strokeWidth=2.2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="40" y="140" width="285" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="l06_b1" value="&lt;div style='padding:4px'&gt;&lt;b style='font-size:14px;color:#d97706'&gt;2. Chiếu Q, K, V&lt;/b&gt;&lt;hr style='border:none;border-top:1px solid #cbd5e1;margin:8px 0'/&gt;&lt;span style='font-size:12.5px;color:#1e293b'&gt;&lt;b&gt;Query&lt;/b&gt; hỏi · &lt;b&gt;Key&lt;/b&gt; nhãn&lt;br&gt;&lt;b&gt;Value&lt;/b&gt; nội dung thực rút về&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingRight=12;spacingTop=12;fillColor=#fffbeb;strokeColor=#d97706;strokeWidth=2.2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="385" y="140" width="285" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="l06_e1" value="3 nhánh" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;html=1;strokeColor=#d97706;strokeWidth=2.4;fontSize=11;fontStyle=1;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" edge="1" parent="1" source="l06_b0" target="l06_b1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l06_b2" value="&lt;div style='padding:4px'&gt;&lt;b style='font-size:14px;color:#d97706'&gt;3. Causal Mask (-inf)&lt;/b&gt;&lt;hr style='border:none;border-top:1px solid #cbd5e1;margin:8px 0'/&gt;&lt;span style='font-size:12.5px;color:#1e293b'&gt;&lt;code&gt;tril == 0 → -inf&lt;/code&gt;&lt;br&gt;&lt;code&gt;Softmax(-inf) = 0&lt;/code&gt; (cấm nhìn trộm)&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingRight=12;spacingTop=12;fillColor=#fffbeb;strokeColor=#d97706;strokeWidth=2.2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="730" y="140" width="285" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="l06_e2" value="Q@K.T/√d" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;html=1;strokeColor=#d97706;strokeWidth=2.4;fontSize=11;fontStyle=1;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" edge="1" parent="1" source="l06_b1" target="l06_b2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l06_b3" value="&lt;div style='padding:4px'&gt;&lt;b style='font-size:14px;color:#d97706'&gt;4. Multi-Head (6×32)&lt;/b&gt;&lt;hr style='border:none;border-top:1px solid #cbd5e1;margin:8px 0'/&gt;&lt;span style='font-size:12.5px;color:#1e293b'&gt;6 thám tử đọc song song 6 góc&lt;br&gt;&lt;code&gt;torch.cat → proj(192)&lt;/code&gt; (Loss ~1.85)&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingRight=12;spacingTop=12;fillColor=#fffbeb;strokeColor=#d97706;strokeWidth=2.2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1075" y="140" width="285" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="l06_e3" value="wei @ V" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;html=1;strokeColor=#d97706;strokeWidth=2.4;fontSize=11;fontStyle=1;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" edge="1" parent="1" source="l06_b2" target="l06_b3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l06_note" value="&lt;span style='font-size:13px;color:#78350f'&gt;📝 NOTE BÀI 06: Chia √d_k kìm tích vô hướng tránh bão hòa Softmax. Mỗi Head vẽ được Heatmap giải thích chữ nào đang chú ý tới chữ nào trong câu thơ Kiều.&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=16;spacingRight=16;fillColor=#fffbeb;strokeColor=#f59e0b;strokeWidth=2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="40" y="405" width="1320" height="88" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page_lesson_07" name="Bài 07 · GPTMini 1,85M &amp; GPU Train">
+    <mxGraphModel dx="1240" dy="720" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="620" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="l07_hdr" value="&lt;div style='text-align:center'&gt;&lt;b style='font-size:17px;color:#ffffff'&gt;BÀI 07 · LẮP RÁP TÒA THÁP GPTMINI (4 BLOCK) &amp;amp; TRAIN 3.000 BƯỚC GPU&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px;color:#e0e7ff'&gt;Cấu hình: n_layer=4, n_head=6, n_embd=192, block_size=128 → 1.850.622 tham số → Val Loss 1.48&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#0f172a;strokeColor=#b45309;strokeWidth=2.5;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="40" y="24" width="1320" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="l07_b0" value="&lt;div style='padding:4px'&gt;&lt;b style='font-size:14px;color:#b45309'&gt;1. Đáy: Tok + Pos Emb&lt;/b&gt;&lt;hr style='border:none;border-top:1px solid #cbd5e1;margin:8px 0'/&gt;&lt;span style='font-size:12.5px;color:#1e293b'&gt;&lt;code&gt;(64, 128) → (64, 128, 192)&lt;/code&gt;&lt;br&gt;Nhìn ngữ cảnh 128 ký tự (~25 chữ)&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingRight=12;spacingTop=12;fillColor=#fef3c7;strokeColor=#b45309;strokeWidth=2.2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="40" y="140" width="285" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="l07_b1" value="&lt;div style='padding:4px'&gt;&lt;b style='font-size:14px;color:#b45309'&gt;2. Block: MHA + FFN&lt;/b&gt;&lt;hr style='border:none;border-top:1px solid #cbd5e1;margin:8px 0'/&gt;&lt;span style='font-size:12.5px;color:#1e293b'&gt;&lt;code&gt;x + sa(ln1(x))&lt;/code&gt; (Họp bàn)&lt;br&gt;&lt;code&gt;x + ffwd(ln2(x))&lt;/code&gt; (Suy ngẫm ×4 GELU)&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingRight=12;spacingTop=12;fillColor=#fef3c7;strokeColor=#b45309;strokeWidth=2.2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="385" y="140" width="285" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="l07_e1" value="×4 tầng" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;html=1;strokeColor=#b45309;strokeWidth=2.4;fontSize=11;fontStyle=1;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" edge="1" parent="1" source="l07_b0" target="l07_b1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l07_b2" value="&lt;div style='padding:4px'&gt;&lt;b style='font-size:14px;color:#b45309'&gt;3. Đường tắt + Norm&lt;/b&gt;&lt;hr style='border:none;border-top:1px solid #cbd5e1;margin:8px 0'/&gt;&lt;span style='font-size:12.5px;color:#1e293b'&gt;&lt;code&gt;x + sublayer(x)&lt;/code&gt; cứu đạo hàm&lt;br&gt;&lt;code&gt;Pre-LN&lt;/code&gt; + &lt;code&gt;Dropout 0.2&lt;/code&gt;&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingRight=12;spacingTop=12;fillColor=#fef3c7;strokeColor=#b45309;strokeWidth=2.2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="730" y="140" width="285" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="l07_e2" value="Residual" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;html=1;strokeColor=#b45309;strokeWidth=2.4;fontSize=11;fontStyle=1;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" edge="1" parent="1" source="l07_b1" target="l07_b2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l07_b3" value="&lt;div style='padding:4px'&gt;&lt;b style='font-size:14px;color:#b45309'&gt;4. Train T4 &amp;amp; generate()&lt;/b&gt;&lt;hr style='border:none;border-top:1px solid #cbd5e1;margin:8px 0'/&gt;&lt;span style='font-size:12.5px;color:#1e293b'&gt;3.000 bước → &lt;b&gt;Loss 1.48&lt;/b&gt;&lt;br&gt;Lưu &lt;code&gt;gpt_mini_kieu.pt&lt;/code&gt;, viết lục bát!&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingRight=12;spacingTop=12;fillColor=#fef3c7;strokeColor=#b45309;strokeWidth=2.2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1075" y="140" width="285" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="l07_e3" value="lm_head" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;html=1;strokeColor=#b45309;strokeWidth=2.4;fontSize=11;fontStyle=1;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" edge="1" parent="1" source="l07_b2" target="l07_b3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l07_note" value="&lt;span style='font-size:13px;color:#78350f'&gt;📝 NOTE BÀI 07: Attention cho chữ giao tiếp; FeedForward (192→768 GELU→192) cho từng chữ tự suy ngẫm. Hàm generate() lặp autoregression nối từng chữ ra bài thơ hoàn chỉnh.&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=16;spacingRight=16;fillColor=#fffbeb;strokeColor=#f59e0b;strokeWidth=2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="40" y="405" width="1320" height="88" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page_lesson_08" name="Bài 08 · Temp, Top-k &amp; SFT ChatGPT">
+    <mxGraphModel dx="1240" dy="720" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="620" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="l08_hdr" value="&lt;div style='text-align:center'&gt;&lt;b style='font-size:17px;color:#ffffff'&gt;BÀI 08 · TỪ GPTMINI ĐẾN CHATGPT: TEMP, TOP-K, SCALING LAWS, SFT &amp;amp; RLHF&lt;/b&gt;&lt;br&gt;&lt;span style='font-size:12px;color:#e0e7ff'&gt;Đổi khuôn dữ liệu Hỏi–Đáp (giữ nguyên hàm toán học!) để biến máy nối chữ thành trợ lý ChatKiều-Mini&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#0f172a;strokeColor=#059669;strokeWidth=2.5;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="40" y="24" width="1320" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="l08_b0" value="&lt;div style='padding:4px'&gt;&lt;b style='font-size:14px;color:#059669'&gt;1. Temperature &amp;amp; Top-k&lt;/b&gt;&lt;hr style='border:none;border-top:1px solid #cbd5e1;margin:8px 0'/&gt;&lt;span style='font-size:12.5px;color:#1e293b'&gt;&lt;code&gt;logits / T&lt;/code&gt; chỉnh sáng tạo&lt;br&gt;Top-k cắt bỏ token rác xác suất thấp&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingRight=12;spacingTop=12;fillColor=#ecfdf5;strokeColor=#059669;strokeWidth=2.2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="40" y="140" width="285" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="l08_b1" value="&lt;div style='padding:4px'&gt;&lt;b style='font-size:14px;color:#059669'&gt;2. BPE &amp;amp; Scaling Laws&lt;/b&gt;&lt;hr style='border:none;border-top:1px solid #cbd5e1;margin:8px 0'/&gt;&lt;span style='font-size:12.5px;color:#1e293b'&gt;Subword BPE (~100k token)&lt;br&gt;Tăng đồng bộ &lt;b&gt;N, D, C&lt;/b&gt; → trí tuệ&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingRight=12;spacingTop=12;fillColor=#ecfdf5;strokeColor=#059669;strokeWidth=2.2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="385" y="140" width="285" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="l08_e1" value="Pretrain" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;html=1;strokeColor=#059669;strokeWidth=2.4;fontSize=11;fontStyle=1;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" edge="1" parent="1" source="l08_b0" target="l08_b1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l08_b2" value="&lt;div style='padding:4px'&gt;&lt;b style='font-size:14px;color:#059669'&gt;3. Fine-tune SFT (400 bước)&lt;/b&gt;&lt;hr style='border:none;border-top:1px solid #cbd5e1;margin:8px 0'/&gt;&lt;span style='font-size:12.5px;color:#1e293b'&gt;Load &lt;code&gt;gpt_mini_kieu.pt&lt;/code&gt;&lt;br&gt;Train khuôn &lt;code&gt;Hỏi:\nĐáp:&lt;/code&gt; (lr=1e-4)&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingRight=12;spacingTop=12;fillColor=#ecfdf5;strokeColor=#059669;strokeWidth=2.2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="730" y="140" width="285" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="l08_e2" value="Stage 2" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;html=1;strokeColor=#059669;strokeWidth=2.4;fontSize=11;fontStyle=1;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" edge="1" parent="1" source="l08_b1" target="l08_b2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l08_b3" value="&lt;div style='padding:4px'&gt;&lt;b style='font-size:14px;color:#059669'&gt;4. RLHF &amp;amp; Chống Ảo giác&lt;/b&gt;&lt;hr style='border:none;border-top:1px solid #cbd5e1;margin:8px 0'/&gt;&lt;span style='font-size:12.5px;color:#1e293b'&gt;Chấm thưởng người dùng (DPO/PPO)&lt;br&gt;Dùng &lt;b&gt;RAG + T thấp (0.1–0.3)&lt;/b&gt;&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingRight=12;spacingTop=12;fillColor=#ecfdf5;strokeColor=#059669;strokeWidth=2.2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="1075" y="140" width="285" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="l08_e3" value="Stage 3" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=1;html=1;strokeColor=#059669;strokeWidth=2.4;fontSize=11;fontStyle=1;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" edge="1" parent="1" source="l08_b2" target="l08_b3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l08_note" value="&lt;span style='font-size:13px;color:#78350f'&gt;📝 NOTE BÀI 08: ChatGPT qua 3 bước: Pre-training (học đọc) → SFT (học vâng lời Hỏi–Đáp) → RLHF (an toàn &amp; tinh tế). AI không có DB kiểm chứng → cần RAG chống Hallucination.&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;spacingLeft=16;spacingRight=16;fillColor=#fffbeb;strokeColor=#f59e0b;strokeWidth=2;fontFamily=Segoe UI;" vertex="1" parent="1">
+          <mxGeometry x="40" y="405" width="1320" height="88" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bài 00 – Chào mừng! AI, ChatGPT &amp; Google Colab</title>
-  <link rel="stylesheet" href="assets/engine.css?v=5">
+  <link rel="stylesheet" href="assets/engine.css?v=6">
 </head>
 <body>
   <div class="deck" data-lesson="00">
@@ -61,30 +61,14 @@
     <!-- Slide 4: Lập trình truyền thống vs Học máy -->
     <section class="slide">
       <h2>Máy "học" khác gì lập trình truyền thống?</h2>
-      <div class="two-col">
-        <div class="card">
-          <h3>📏 Lập trình truyền thống</h3>
-          <p>Con người phải tự nghĩ và viết ra <b>từng luật lệ cứng nhắc</b>.</p>
-          <p class="muted">Bất khả thi khi muốn viết luật "làm sao để câu thơ lục bát có hồn"!</p>
-        </div>
-        <div class="card">
-          <h3>🧠 Học máy (Machine Learning)</h3>
-          <p>Đưa cho máy đọc <b>hàng nghìn câu thơ mẫu</b>.</p>
-          <p class="muted">Máy tự thống kê và tìm ra quy luật vần điệu ẩn bên trong.</p>
-        </div>
-      </div>
+      <div class="anim-stage" data-scene="L00_04"></div>
       <div class="analogy">Giống hệt trẻ nhỏ tập nói: nghe ông bà bố mẹ nói chuyện hàng ngày rồi tự ngấm ngữ pháp!</div>
     </section>
 
     <!-- Slide 5: Bí mật của ChatGPT: Đoán chữ tiếp theo -->
     <section class="slide">
       <h2>Bí mật cốt lõi đằng sau ChatGPT</h2>
-      <p class="center">Mọi khả năng kỳ diệu của AI ngôn ngữ đều quy về <b>một trò chơi duy nhất</b>:</p>
-      <div class="flow">
-        <div class="step">1. Đọc cụm từ đang dở<br><code>"Trăm năm trong cõi"</code></div>
-        <div class="step">2. Chấm điểm xác suất<br>mọi chữ trong từ điển</div>
-        <div class="step">3. Bốc chữ hợp lý nhất<br><span class="token green">người</span></div>
-      </div>
+      <div class="anim-stage" data-scene="L00_05"></div>
       <div class="analogy">ChatGPT thực chất là <b>bàn phím gợi ý từ trên điện thoại</b> nhưng được nâng cấp lên quy mô khổng lồ!</div>
     </section>
 
@@ -136,12 +120,8 @@
     <!-- Slide 7: Sinh văn bản từng bước (Autoregressive) -->
     <section class="slide">
       <h2>Vòng lặp nối đuôi: Ghép từng chữ thành bài thơ</h2>
-      <div class="flow vertical">
-        <div class="step"><span class="token">Trăm</span> <span class="token">năm</span> <span class="token">trong</span> → máy đoán ra <span class="token alt">cõi</span></div>
-        <div class="step"><span class="token">Trăm</span> <span class="token">năm</span> <span class="token">trong</span> <span class="token alt">cõi</span> → máy đoán ra <span class="token amber">người</span></div>
-        <div class="step"><span class="token">Trăm</span> <span class="token">năm</span> <span class="token">trong</span> <span class="token alt">cõi</span> <span class="token amber">người</span> → máy đoán ra <span class="token green">ta</span></div>
-      </div>
-      <p class="center muted">Kỹ thuật lấy chữ vừa sinh ra nối vào đuôi đầu vào để đoán tiếp gọi là <b>Autoregressive</b> (Tự hồi quy).</p>
+      <div class="anim-stage" data-scene="L00_07"></div>
+      <p class="center muted" style="margin-top:8px;">Kỹ thuật lấy chữ vừa sinh ra nối vào đuôi đầu vào để đoán tiếp gọi là <b>Autoregressive</b> (Tự hồi quy).</p>
     </section>
 
     <!-- Slide 8: Vì sao chọn Truyện Kiều -->
@@ -151,7 +131,7 @@
         <div>
           <ul class="bullets">
             <li><b>3.254 câu thơ</b> lục bát (6–8 chữ) giàu nhạc điệu</li>
-            <li>Tổng cộng <b>~104.000 ký tự</b>, bộ chữ chỉ <b>126 ký tự</b></li>
+            <li>Tổng cộng <b>103.920 ký tự</b>, bộ chữ chỉ <b>126 ký tự</b></li>
             <li>Đủ nhỏ gọn để huấn luyện xong chỉ trong <b>vài phút</b></li>
           </ul>
         </div>
@@ -164,21 +144,9 @@
 
     <!-- Slide 9: Lộ trình 9 bài học -->
     <section class="slide">
-      <h2>Lộ trình 9 bài: Từ con số 0 đến GPT mini</h2>
-      <div class="cards">
-        <div class="card">
-          <h3>Chặng 1 · Nền tảng</h3>
-          <p><b>Bài 00–02:</b> Làm chủ Colab, 6 viên gạch Python, cắt chữ thành mã số (Tokenization).</p>
-        </div>
-        <div class="card">
-          <h3>Chặng 2 · Máy tập học</h3>
-          <p><b>Bài 03–05:</b> Mô hình đếm Bigram, hàm phạt Loss &amp; đạo hàm, tọa độ từ vựng Embedding.</p>
-        </div>
-        <div class="card">
-          <h3>Chặng 3 · Xây dựng GPT</h3>
-          <p><b>Bài 06–08:</b> Cơ chế Attention, lắp ráp hoàn chỉnh GPT mini, tiến lên ChatGPT.</p>
-        </div>
-      </div>
+      <h2>Quy trình 4 chặng tạo ra GPT mini (9 bài học)</h2>
+      <div class="anim-stage" data-scene="L00_09"></div>
+      <div class="analogy">Bốn chặng nối tiếp: <b>Dữ liệu NFC (00–02)</b> → <b>Bigram &amp; MLP (03–05)</b> → <b>Attention &amp; GPTMini (06–07)</b> → <b>ChatKiều-Mini (08)</b>.</div>
     </section>
 
     <!-- Slide 10: Google Colab là gì -->
@@ -217,7 +185,7 @@
       <div class="code-walk" data-analogy="Hãy hình dung ô code này giống như bạn đang trò chuyện với một chiếc máy tính bỏ túi biết nói: dòng nào có dấu # là tờ giấy nháp dán bên ngoài nên máy lướt qua; dòng nào có chữ print(...) là bạn bấm nút bảo máy đọc to kết quả lên màn hình!" data-intro="Bây giờ, chúng ta hãy cùng giải phẫu từng dòng trong ô code đầu tiên để xem máy tính đọc và chạy lệnh từ trên xuống dưới như thế nào nhé!" data-intro-spoken="Bây giờ, chúng ta hãy cùng giải phẫu từng dòng trong ô cốt đầu tiên để xem máy tính đọc và chạy lệnh từ trên xuống dưới như thế nào nhé!">
         <pre class="code"><span class="code-line" data-exp="Ở dòng số 1: Dấu thăng (#) ở đầu dòng báo cho Python biết đây chỉ là lời ghi chú dành cho con người đọc hiểu, nên máy tính sẽ lướt qua mà không thực thi dòng này." data-spoken="Ở dòng số một: Dấu thăng ở đầu dòng báo cho Pai-thơn biết đây chỉ là lời ghi chú dành cho con người đọc hiểu, nên máy tính sẽ lướt qua mà không thực thi dòng này." data-sim-in="📝 Dòng có dấu # ở đầu" data-sim-op="🤖 Máy nhận diện: 'Đây là ghi chú cho người đọc' ➔ Bỏ qua" data-sim-out="⚡ Không tốn bộ nhớ, chuyển ngay xuống Dòng 2" data-vars="(Máy bỏ qua dòng ghi chú)"><span class="ln-num">1</span># Dòng code Python đầu tiên của bạn</span>
 <span class="code-line" data-exp="Sang dòng số 2: Lệnh print(...) nghĩa là 'in ra màn hình'. Khi bạn đặt câu chữ nằm giữa cặp dấu nháy kép, máy sẽ chép nguyên vẹn câu chào đó hiển thị lên màn hình kết quả." data-spoken="Sang dòng số hai: Lệnh pờ-rin nghĩa là in ra màn hình. Khi bạn đặt câu chữ nằm giữa cặp dấu nháy kép, máy sẽ chép nguyên vẹn câu chào đó hiển thị lên màn hình kết quả." data-sim-in="📥 Chuỗi chữ &quot;Xin chào GPT mini!&quot;" data-sim-op="🖨️ Lệnh print() bê nguyên nội dung giữa 2 dấu nháy kép" data-sim-out="🖥️ Màn hình hiện: Xin chào GPT mini!" data-vars="Màn hình in ra:&#10;Xin chào GPT mini!"><span class="ln-num">2</span>print("Xin chào GPT mini!")</span>
-<span class="code-line" data-exp="Ở dòng số 3: Dấu sao (*) là phép nhân trong lập trình. Máy tự động lấy 3254 câu thơ nhân với 14 chữ mỗi cặp lục bát (6 cộng 8 bằng 14) để tính ra ngay 45556 chữ rồi in lên màn hình." data-spoken="Ở dòng số ba: Dấu sao là phép nhân trong lập trình. Máy tự động lấy ba nghìn hai trăm năm mươi tư câu thơ nhân với mười bốn chữ mỗi cặp lục bát, sáu cộng tám bằng mười bốn, để tính ra ngay bốn mươi lăm nghìn năm trăm năm mươi sáu chữ rồi in lên màn hình." data-sim-in="📥 Phép tính 3254 * 14" data-sim-op="🧮 Máy tính nhẩm: 3254 × 14 = 45556 rồi ghép sau câu chữ" data-sim-out="🖥️ Tổng số chữ ước tính: 45556" data-vars="Màn hình in ra:&#10;Tổng số chữ ước tính: 45556"><span class="ln-num">3</span>print("Tổng số chữ ước tính:", 3254 * 14)</span>
+<span class="code-line" data-exp="Ở dòng số 3: Dấu sao (*) là phép nhân trong lập trình. Truyện Kiều có 3.254 câu thơ, tương ứng 1.627 cặp lục bát (6 + 8 = 14 chữ/cặp), nên máy lấy 1627 * 14 để tính ra ngay 22.778 chữ rồi in lên màn hình." data-spoken="Ở dòng số ba: Dấu sao là phép nhân trong lập trình. Truyện Kiều có ba nghìn hai trăm năm mươi tư câu thơ, tương ứng một nghìn sáu trăm hai mươi bảy cặp lục bát mười bốn chữ, nên máy lấy một nghìn sáu trăm hai mươi bảy nhân mười bốn để tính ra ngay hai mươi hai nghìn bảy trăm bảy mươi tám chữ rồi in lên màn hình." data-sim-in="📥 Phép tính 1627 * 14 (1.627 cặp lục bát)" data-sim-op="🧮 Máy tính nhẩm: 1627 × 14 = 22778 rồi ghép sau câu chữ" data-sim-out="🖥️ Tổng số chữ ước tính: 22778" data-vars="Màn hình in ra:&#10;Tổng số chữ ước tính: 22778"><span class="ln-num">3</span>print("Tổng số chữ ước tính:", 1627 * 14)</span>
 <span class="code-line" data-exp="Và ở dòng số 4: Dấu gạch chéo (/) là phép chia. Máy lấy 72 lần chữ 'người' xuất hiện chia cho tổng 100 lần rồi nhân 100 để báo cáo xác suất dự đoán là 72.0%!" data-spoken="Và ở dòng số bốn: Dấu gạch chéo là phép chia. Máy lấy bảy mươi hai lần chữ người xuất hiện chia cho tổng một trăm lần rồi nhân một trăm để báo cáo xác suất dự đoán là bảy mươi hai phần trăm!" data-sim-in="📥 Biểu thức (72 / 100) * 100" data-sim-op="🧮 Tính trong ngoặc trước: 72 ÷ 100 = 0.72 ➔ × 100 = 72.0" data-sim-out="🖥️ Xác suất chữ người: 72.0 %" data-vars="Màn hình in ra:&#10;Xác suất chữ người: 72.0 %"><span class="ln-num">4</span>print("Xác suất chữ người:", (72 / 100) * 100, "%")</span></pre>
         <div class="trace-panel">
           <div class="trace-header"><span>🔍 Giải phẫu từng dòng code</span><button type="button" class="trace-step-btn">▶ Bước tiếp</button></div>
@@ -317,7 +285,11 @@
     </section>
 
   </div>
-  <script src="../narration/lesson00.js?v=5"></script>
-  <script src="assets/engine.js?v=5"></script>
+  <script src="../narration/lesson00.js?v=6"></script>
+  <script src="assets/code_examples_part1.js?v=6"></script>
+  <script src="assets/lesson_diagrams.js?v=6"></script>
+  <script src="assets/anim_studio.js?v=6"></script>
+  <script src="assets/anim_part1.js?v=6"></script>
+  <script src="assets/engine.js?v=6"></script>
 </body>
 </html>

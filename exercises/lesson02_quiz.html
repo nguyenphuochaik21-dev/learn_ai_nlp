@@ -51,7 +51,6 @@
       <div class="q-card" data-q="1" data-correct="B">
         <div class="q-title"><span class="q-badge">Câu 1</span> Tại sao chúng ta bắt buộc phải thực hiện bước **Tokenization (biến chữ thành số)** trước khi đưa văn bản vào mô hình AI?</div>
         <div class="q-opts">
-          
             <button type="button" class="q-opt" data-opt="A">
               <span class="opt-let">A</span>
               <span>Để giấu nội dung văn bản không cho người khác đọc trộm.</span>
@@ -71,14 +70,12 @@
               <span class="opt-let">D</span>
               <span>Để xóa hết các dấu câu trong Truyện Kiều.</span>
             </button>
-          
-        </div>
+          </div>
         <div class="q-feedback"></div>
       </div>
       <div class="q-card" data-q="2" data-correct="C">
         <div class="q-title"><span class="q-badge">Câu 2</span> Trong phương pháp Tokenization theo ký tự (**Character-level**) mà ta dùng cho Truyện Kiều, mỗi **token** tương ứng với đơn vị nào?</div>
         <div class="q-opts">
-          
             <button type="button" class="q-opt" data-opt="A">
               <span class="opt-let">A</span>
               <span>Cả một câu thơ lục bát (6 chữ hoặc 8 chữ).</span>
@@ -98,14 +95,12 @@
               <span class="opt-let">D</span>
               <span>Cả một trang thơ gồm 20 câu.</span>
             </button>
-          
-        </div>
+          </div>
         <div class="q-feedback"></div>
       </div>
       <div class="q-card" data-q="3" data-correct="A">
         <div class="q-title"><span class="q-badge">Câu 3</span> Cặp từ điển `stoi` và `itos` cùng hai hàm `encode(s)` và `decode(ids)` đóng vai trò gì?</div>
         <div class="q-opts">
-          
             <button type="button" class="q-opt" data-opt="A">
               <span class="opt-let">A</span>
               <span>`encode` dùng `stoi` để dịch **chuỗi chữ → dãy số**, còn `decode` dùng `itos` để dịch ngược **dãy số → chuỗi chữ** ban đầu.</span>
@@ -125,14 +120,12 @@
               <span class="opt-let">D</span>
               <span>Dùng để kiểm tra chính tả của Nguyễn Du.</span>
             </button>
-          
-        </div>
+          </div>
         <div class="q-feedback"></div>
       </div>
       <div class="q-card" data-q="4" data-correct="C">
         <div class="q-title"><span class="q-badge">Câu 4</span> Tại sao ta lại chia dữ liệu Truyện Kiều thành **90% `train_data` (tập huấn luyện)** và **10% `val_data` (tập kiểm tra)** thay vì cho máy học hết 100%?</div>
         <div class="q-opts">
-          
             <button type="button" class="q-opt" data-opt="A">
               <span class="opt-let">A</span>
               <span>Vì máy tính không đủ bộ nhớ để đọc 100% Truyện Kiều.</span>
@@ -152,14 +145,12 @@
               <span class="opt-let">D</span>
               <span>Để giảm kích thước bộ từ vựng `vocab_size`.</span>
             </button>
-          
-        </div>
+          </div>
         <div class="q-feedback"></div>
       </div>
       <div class="q-card" data-q="5" data-correct="A">
         <div class="q-title"><span class="q-badge">Câu 5</span> Khi lấy một đoạn dữ liệu đầu vào `x = train_data[:block_size]`, tại sao nhãn mục tiêu `y` (đáp án đúng cần đoán) lại được tạo bằng `y = train_data[1 : block_size + 1]`?</div>
         <div class="q-opts">
-          
             <button type="button" class="q-opt" data-opt="A">
               <span class="opt-let">A</span>
               <span>Vì dịch sang phải 1 vị trí giúp tại mọi bước `t`, phần tử `y[t]` chính là **ký tự kế tiếp ngay sau** chuỗi ngữ cảnh `x[:t+1]`.</span>
@@ -179,8 +170,7 @@
               <span class="opt-let">D</span>
               <span>Chỉ là chọn ngẫu nhiên, dịch sang phải bao nhiêu vị trí cũng được.</span>
             </button>
-          
-        </div>
+          </div>
         <div class="q-feedback"></div>
       </div>
       <div class="q-card essay">

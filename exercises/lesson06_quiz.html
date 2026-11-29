@@ -51,7 +51,6 @@
       <div class="q-card" data-q="1" data-correct="B">
         <div class="q-title"><span class="q-badge">Câu 1</span> Trong ẩn dụ "thư viện" của cơ chế Self-Attention, bộ ba Query (Q), Key (K), Value (V) tương ứng với những gì?</div>
         <div class="q-opts">
-          
             <button type="button" class="q-opt" data-opt="A">
               <span class="opt-let">A</span>
               <span>Query = Nội dung sách, Key = Câu hỏi tìm kiếm, Value = Nhãn dán trên gáy sách.</span>
@@ -71,14 +70,12 @@
               <span class="opt-let">D</span>
               <span>Query = Điểm phạt (loss), Key = Độ dài bước chân (learning rate), Value = Tọa độ chữ.</span>
             </button>
-          
-        </div>
+          </div>
         <div class="q-feedback"></div>
       </div>
       <div class="q-card" data-q="2" data-correct="B">
         <div class="q-title"><span class="q-badge">Câu 2</span> Tại sao trong mô hình GPT, chúng ta phải dùng "mặt nạ tam giác dưới" (`torch.tril` kết hợp gán `-inf` vào nửa trên bên phải trước khi qua `softmax`)?</div>
         <div class="q-opts">
-          
             <button type="button" class="q-opt" data-opt="A">
               <span class="opt-let">A</span>
               <span>Để xóa bớt một nửa dữ liệu giúp máy tính chạy nhanh gấp đôi.</span>
@@ -98,14 +95,12 @@
               <span class="opt-let">D</span>
               <span>Để biến mọi trọng số chú ý thành số âm.</span>
             </button>
-          
-        </div>
+          </div>
         <div class="q-feedback"></div>
       </div>
       <div class="q-card" data-q="3" data-correct="B">
         <div class="q-title"><span class="q-badge">Câu 3</span> Sau khi gán giá trị âm vô cùng (`-inf`) vào các vị trí tương lai rồi đưa qua hàm `softmax`, trọng số chú ý tại các vị trí tương lai đó sẽ bằng bao nhiêu?</div>
         <div class="q-opts">
-          
             <button type="button" class="q-opt" data-opt="A">
               <span class="opt-let">A</span>
               <span>Bằng `0.0` (0% – hoàn toàn không lấy thông tin nào từ tương lai).</span>
@@ -125,14 +120,12 @@
               <span class="opt-let">D</span>
               <span>Bằng `-1.0`.</span>
             </button>
-          
-        </div>
+          </div>
         <div class="q-feedback"></div>
       </div>
       <div class="q-card" data-q="4" data-correct="B">
         <div class="q-title"><span class="q-badge">Câu 4</span> Tại sao ngoài Token Embedding (tọa độ ý nghĩa của chữ), mô hình dùng Attention bắt buộc phải cộng thêm Positional Embedding (thẻ số thứ tự vị trí ghế ngồi)?</div>
         <div class="q-opts">
-          
             <button type="button" class="q-opt" data-opt="A">
               <span class="opt-let">A</span>
               <span>Vì Token Embedding chỉ chứa các số nguyên, còn Positional Embedding chứa số thập phân.</span>
@@ -152,14 +145,12 @@
               <span class="opt-let">D</span>
               <span>Để thay thế hoàn toàn cho mặt nạ tam giác.</span>
             </button>
-          
-        </div>
+          </div>
         <div class="q-feedback"></div>
       </div>
       <div class="q-card" data-q="5" data-correct="B">
         <div class="q-title"><span class="q-badge">Câu 5</span> Lợi ích chính của `MultiHeadAttention` (nhiều thám tử `Head` hoạt động song song) so với việc chỉ dùng 1 `Head` duy nhất là gì?</div>
         <div class="q-opts">
-          
             <button type="button" class="q-opt" data-opt="A">
               <span class="opt-let">A</span>
               <span>Giúp mô hình không cần dùng hàm `softmax` nữa.</span>
@@ -179,8 +170,7 @@
               <span class="opt-let">D</span>
               <span>Cho phép mô hình nhìn trộm cả những chữ ở tương lai.</span>
             </button>
-          
-        </div>
+          </div>
         <div class="q-feedback"></div>
       </div>
       <div class="q-card essay">

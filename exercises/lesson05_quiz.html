@@ -51,7 +51,6 @@
       <div class="q-card" data-q="1" data-correct="B">
         <div class="q-title"><span class="q-badge">Câu 1</span> Trong mô hình ngôn ngữ, "Embedding (véc-tơ nhúng)" của một ký tự hoặc từ có thể được hiểu theo ẩn dụ nào sau đây?</div>
         <div class="q-opts">
-          
             <button type="button" class="q-opt" data-opt="A">
               <span class="opt-let">A</span>
               <span>Số thứ tự xuất hiện của chữ đó trong câu thơ.</span>
@@ -71,14 +70,12 @@
               <span class="opt-let">D</span>
               <span>Điểm phạt khi mô hình đoán sai chữ đó.</span>
             </button>
-          
-        </div>
+          </div>
         <div class="q-feedback"></div>
       </div>
       <div class="q-card" data-q="2" data-correct="B">
         <div class="q-title"><span class="q-badge">Câu 2</span> Sau khi huấn luyện mô hình có Embedding 2 chiều trên Truyện Kiều, hiện tượng gì xảy ra trên bản đồ chữ cái?</div>
         <div class="q-opts">
-          
             <button type="button" class="q-opt" data-opt="A">
               <span class="opt-let">A</span>
               <span>Các chữ cái vẫn nằm ngẫu nhiên lộn xộn như lúc chưa học.</span>
@@ -98,14 +95,12 @@
               <span class="opt-let">D</span>
               <span>Các chữ được xếp thành một hàng thẳng theo thứ tự bảng chữ cái A, Ă, Â, B, C…</span>
             </button>
-          
-        </div>
+          </div>
         <div class="q-feedback"></div>
       </div>
       <div class="q-card" data-q="3" data-correct="B">
         <div class="q-title"><span class="q-badge">Câu 3</span> Tham số `block_size = 8` (độ dài ngữ cảnh / context window) có ý nghĩa gì?</div>
         <div class="q-opts">
-          
             <button type="button" class="q-opt" data-opt="A">
               <span class="opt-let">A</span>
               <span>Mô hình chỉ được phép học tối đa 8 câu thơ trong Truyện Kiều.</span>
@@ -125,14 +120,12 @@
               <span class="opt-let">D</span>
               <span>Mô hình sẽ sinh ra đúng 8 chữ rồi dừng lại.</span>
             </button>
-          
-        </div>
+          </div>
         <div class="q-feedback"></div>
       </div>
       <div class="q-card" data-q="4" data-correct="B">
         <div class="q-title"><span class="q-badge">Câu 4</span> Từ một đoạn văn bản dài 9 ký tự liên tiếp (với `block_size = 8`), hàm cắt dữ liệu tạo ra được bao nhiêu câu đố `(ngữ cảnh → chữ tiếp theo)` cho mô hình học?</div>
         <div class="q-opts">
-          
             <button type="button" class="q-opt" data-opt="A">
               <span class="opt-let">A</span>
               <span>1 câu đố duy nhất (nhìn 8 chữ đầu, đoán chữ thứ 9).</span>
@@ -152,14 +145,12 @@
               <span class="opt-let">D</span>
               <span>9 câu đố.</span>
             </button>
-          
-        </div>
+          </div>
         <div class="q-feedback"></div>
       </div>
       <div class="q-card" data-q="5" data-correct="B">
         <div class="q-title"><span class="q-badge">Câu 5</span> Tại sao mô hình MLP (nối cứng các embedding trong cửa sổ `block_size` rồi đưa qua mạng nơ-ron) lại gặp giới hạn khi ta muốn nhìn ngữ cảnh thật dài (ví dụ 128 chữ)?</div>
         <div class="q-opts">
-          
             <button type="button" class="q-opt" data-opt="A">
               <span class="opt-let">A</span>
               <span>Vì số tham số ở lớp đầu tiên phình to theo `block_size`, và mô hình xử lý từng vị trí một cách cứng nhắc, không biết linh hoạt chọn lọc chữ quan trọng ở xa.</span>
@@ -179,8 +170,7 @@
               <span class="opt-let">D</span>
               <span>Vì hàm `softmax` chỉ tính được tối đa 8 chữ.</span>
             </button>
-          
-        </div>
+          </div>
         <div class="q-feedback"></div>
       </div>
       <div class="q-card essay">

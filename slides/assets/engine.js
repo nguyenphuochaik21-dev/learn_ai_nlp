@@ -17,6 +17,42 @@
     document.documentElement.classList.add("render");
   }
 
+  function escapeHtml(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function highlightPythonHtml(lineStr) {
+    var tokens = [];
+    var s = String(lineStr || "");
+    var re = /(#.*$)|("""[\s\S]*?"""|'''[\s\S]*?'''|f?"(?:\\.|[^"\\])*"|f?'(?:\\.|[^'\\])*')|\b(def|class|return|import|from|as|for|in|if|elif|else|with|try|except|raise|while|break|continue|pass|True|False|None|and|or|not|is|lambda|yield|async|await)\b|\b(print|len|range|enumerate|zip|sorted|set|list|dict|tuple|int|float|str|bool|open|max|min|sum|round|abs|isinstance|super|type)\b|\b(\d+(?:\.\d+)?)\b/gm;
+    var out = "";
+    var last = 0;
+    var m;
+    while ((m = re.exec(s)) !== null) {
+      if (m.index > last) out += escapeHtml(s.slice(last, m.index));
+      if (m[1]) out += '<span class="py-com">' + escapeHtml(m[1]) + "</span>";
+      else if (m[2]) out += '<span class="py-str">' + escapeHtml(m[2]) + "</span>";
+      else if (m[3]) out += '<span class="py-kw">' + escapeHtml(m[3]) + "</span>";
+      else if (m[4]) out += '<span class="py-fn">' + escapeHtml(m[4]) + "</span>";
+      else if (m[5]) out += '<span class="py-num">' + escapeHtml(m[5]) + "</span>";
+      last = m.index + m[0].length;
+    }
+    if (last < s.length) out += escapeHtml(s.slice(last));
+    return out;
+  }
+
+  function getRealExampleForLine(slideIdx, lineIdx) {
+    var store = window.CODE_REAL_EXAMPLES;
+    if (!store) return null;
+    var key = (lesson || "00") + "_" + (slideIdx + 1);
+    var arr = store[key];
+    return (arr && arr[lineIdx]) ? arr[lineIdx] : null;
+  }
+
   // Callout icon check & footer injection
   var emojiRe = /^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
   slides.forEach(function (sl, i) {
@@ -130,38 +166,43 @@
     return '<div class="kw-decoder"><span class="kw-lbl">🔑 Giải nghĩa ký hiệu:</span>' + matched.join("") + '</div>';
   }
 
-  // Hàm tạo Sơ đồ Hình ảnh sống động 3 bước (Đầu vào -> Máy thao tác -> Kết quả) cho từng dòng code
-  function buildVisualStageHtml(activeEl, codeText, varsText, lineIdx) {
+  // Hàm tạo Sơ đồ Hình ảnh sống động 3 bước (Đầu vào -> Máy thao tác -> Kết quả) + Micro-Visualizer
+  function buildVisualStageHtml(activeEl, codeText, varsText, lineIdx, extraEx) {
     var simIn = activeEl ? activeEl.getAttribute("data-sim-in") : "";
     var simOp = activeEl ? activeEl.getAttribute("data-sim-op") : "";
     var simOut = activeEl ? activeEl.getAttribute("data-sim-out") : "";
+    var microHtml = "";
+    if (extraEx && extraEx.micro) {
+      microHtml = '<div class="tv-micro">' + extraEx.micro + "</div>";
+    }
+    var conn = '<span class="tv-connector" aria-hidden="true"><span class="tv-pkt"></span></span>';
 
     if (simIn && simOp && simOut) {
-      return '<div class="tv-title">🎬 Ví dụ sống động: Máy tính chạy Dòng ' + (lineIdx + 1) + ' như thế nào?</div>' +
+      return '<div class="tv-title">🎬 Mô phỏng Dòng ' + (lineIdx + 1) + ' đang chạy trong RAM</div>' +
              '<div class="tv-stage">' +
-               '<div class="tv-box in"><span class="tv-step-tag">1. Nguyên liệu đầu vào</span>' + simIn + '</div>' +
-               '<span class="tv-arrow">➔</span>' +
-               '<div class="tv-box op"><span class="tv-step-tag">2. Máy tính thao tác</span>' + simOp + '</div>' +
-               '<span class="tv-arrow">➔</span>' +
-               '<div class="tv-box out"><span class="tv-step-tag">3. Kết quả tạo ra</span>' + simOut + '</div>' +
-             '</div>';
+               '<div class="tv-box in"><span class="tv-step-tag">1. Đầu vào</span>' + simIn + '</div>' +
+               conn +
+               '<div class="tv-box op"><span class="tv-step-tag">2. Máy xử lý</span>' + simOp + '</div>' +
+               conn +
+               '<div class="tv-box out"><span class="tv-step-tag">3. Kết quả</span>' + simOut + '</div>' +
+             '</div>' + microHtml;
     }
 
     var rawCode = (codeText || "").replace(/^\d+/, "").trim();
     var vLines = (varsText || "").split(/\n/).filter(Boolean);
     var firstVar = vLines[0] || "Hoàn tất bước " + (lineIdx + 1);
     var lastVar = vLines[vLines.length - 1] || firstVar;
-    return '<div class="tv-title">🎬 Ví dụ sống động: Máy tính chạy Dòng ' + (lineIdx + 1) + ' như thế nào?</div>' +
+    return '<div class="tv-title">🎬 Mô phỏng Dòng ' + (lineIdx + 1) + ' đang chạy trong RAM</div>' +
            '<div class="tv-stage">' +
-             '<div class="tv-box in"><span class="tv-step-tag">1. Lệnh đưa vào</span><code>' + rawCode.slice(0, 28).replace(/</g, "&lt;") + '</code></div>' +
-             '<span class="tv-arrow">➔</span>' +
-             '<div class="tv-box op"><span class="tv-step-tag">2. Máy tính xử lý</span>Thực thi câu lệnh Python</div>' +
-             '<span class="tv-arrow">➔</span>' +
+             '<div class="tv-box in"><span class="tv-step-tag">1. Lệnh đưa vào</span><code>' + escapeHtml(rawCode.slice(0, 28)) + '</code></div>' +
+             conn +
+             '<div class="tv-box op"><span class="tv-step-tag">2. Máy xử lý</span>Thực thi lệnh Python</div>' +
+             conn +
              '<div class="tv-box out"><span class="tv-step-tag">3. Kết quả</span>' + lastVar + '</div>' +
-           '</div>';
+           '</div>' + microHtml;
   }
 
-  // Khởi tạo tương tác Code Stepper (.code-walk) trên từng slide
+  // Khởi tạo tương tác Code Stepper v2 (.code-walk) trên từng slide
   slides.forEach(function (sl, slideIdx) {
     sl.querySelectorAll(".code-walk").forEach(function (cw) {
       var lines = Array.prototype.slice.call(cw.querySelectorAll(".code-line"));
@@ -171,7 +212,34 @@
       var varEl = cw.querySelector(".trace-vars");
       if (!lines.length || !panel) return;
 
-      // Tạo khung Visual Stage sống động chèn giữa Giải thích và Bộ nhớ
+      // Tô màu cú pháp Python cho từng dòng code và lưu nguyên bản text để Deep Dive đọc sạch
+      lines.forEach(function (ln, idxLn) {
+        var lnNumEl = ln.querySelector(".ln-num");
+        var clone = ln.cloneNode(true);
+        var rmNum = clone.querySelector(".ln-num");
+        if (rmNum) rmNum.remove();
+        var rawOnly = (clone.textContent || "").replace(/^\s*\n/, "");
+        if (!ln.getAttribute("data-raw-code")) {
+          ln.setAttribute("data-raw-code", rawOnly.trim());
+        }
+        var numTxt = lnNumEl ? lnNumEl.textContent : String(idxLn + 1);
+        ln.innerHTML = '<span class="ln-num">' + escapeHtml(numTxt) + "</span>" + highlightPythonHtml(rawOnly);
+      });
+
+      // Tạo khung Ví dụ Đời Thực song song dòng code (ngay dưới Giải thích)
+      var rwEl = cw.querySelector(".trace-realworld");
+      if (!rwEl) {
+        rwEl = document.createElement("div");
+        rwEl.className = "trace-realworld";
+        rwEl.style.display = "none";
+        if (expEl && expEl.nextSibling) {
+          panel.insertBefore(rwEl, expEl.nextSibling);
+        } else {
+          panel.appendChild(rwEl);
+        }
+      }
+
+      // Tạo khung Visual Stage sống động chèn trước Bộ nhớ
       var visEl = cw.querySelector(".trace-visual");
       if (!visEl) {
         visEl = document.createElement("div");
@@ -242,22 +310,42 @@
         curLine = ((k % lines.length) + lines.length) % lines.length;
         lines.forEach(function (ln, idxLn) {
           ln.classList.toggle("active-line", idxLn === curLine);
+          ln.classList.toggle("executed-line", idxLn < curLine);
         });
         var active = lines[curLine];
         var expTxt = active.getAttribute("data-exp") || "";
         var varsTxt = active.getAttribute("data-vars") || "";
-        var codeTxt = active.textContent || "";
+        var codeTxt = active.getAttribute("data-raw-code") || active.textContent || "";
+        var extraEx = getRealExampleForLine(slideIdx, curLine);
 
         if (expEl) {
           expEl.innerHTML =
             "<div>👉 <b>Bài giảng Dòng " + (curLine + 1) + " / " + lines.length + ":</b> " + expTxt + "</div>" +
             decodeKeywordsForNonIT(codeTxt);
         }
+        if (rwEl) {
+          if (extraEx && extraEx.realLife) {
+            rwEl.style.display = "block";
+            rwEl.innerHTML = '<span class="rw-tag">🌍 Ví dụ đời thực song song Dòng ' + (curLine + 1) + "</span>" + extraEx.realLife;
+          } else {
+            rwEl.style.display = "none";
+            rwEl.innerHTML = "";
+          }
+        }
         if (visEl) {
-          visEl.innerHTML = buildVisualStageHtml(active, codeTxt, varsTxt, curLine);
+          visEl.innerHTML = buildVisualStageHtml(active, codeTxt, varsTxt, curLine, extraEx);
         }
         if (varEl) {
-          varEl.innerHTML = '<span class="v-label">📦 Bộ nhớ RAM / Màn hình Colab sau Dòng ' + (curLine + 1) + ':</span>' + varsTxt;
+          var liveHtml = (extraEx && extraEx.liveRun)
+            ? '<div class="trace-live-run">▶ <b>Chạy thật với Truyện Kiều:</b> ' + extraEx.liveRun + "</div>"
+            : "";
+          varEl.innerHTML =
+            '<span class="v-label">📦 Bộ nhớ RAM / Màn hình Colab sau Dòng ' + (curLine + 1) + ":</span>" +
+            varsTxt +
+            liveHtml;
+          varEl.classList.remove("var-flash");
+          void varEl.offsetWidth;
+          varEl.classList.add("var-flash");
         }
 
         // Nếu người dùng chủ động bấm vào dòng code khi đang bật Đọc thuyết minh, đồng bộ giọng đọc nhảy ngay tới dòng đó!
@@ -334,9 +422,17 @@
       btnWrap.style.cssText = "margin-top:12px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;";
       btnWrap.innerHTML =
         '<button type="button" class="sl-dl-btn" style="padding:10px 18px;border-radius:10px;border:none;background:#4f46e5;color:#fff;font-size:20px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(79,70,229,.3);">⬇️ Tải file ' + nbName + '</button>' +
+        '<button type="button" class="sl-diag-btn" style="padding:10px 16px;border-radius:10px;border:2px solid #d97706;background:#fffbeb;color:#b45309;font-size:19px;font-weight:700;cursor:pointer;">🗺️ Sơ đồ &amp; Note Bài ' + lessonNum + '</button>' +
         '<a href="../exercises/lesson' + lessonNum + '_quiz.html" style="padding:10px 18px;border-radius:10px;border:2px solid #0e7490;background:#ecfeff;color:#0e7490;font-size:20px;font-weight:700;text-decoration:none;">📝 Làm Bài tập Quiz Bài ' + lessonNum + '</a>' +
         '<a href="../index.html" style="padding:10px 16px;border-radius:10px;border:2px solid #cbd5e1;background:#fff;color:#334155;font-size:19px;font-weight:600;text-decoration:none;">🏠 Trang chủ</a>';
       box.appendChild(btnWrap);
+      var diagQuickBtn = btnWrap.querySelector(".sl-diag-btn");
+      if (diagQuickBtn) {
+        diagQuickBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          openLessonDiagram();
+        });
+      }
       var dlBtn = btnWrap.querySelector(".sl-dl-btn");
       dlBtn.addEventListener("click", function (e) {
         e.stopPropagation();
@@ -402,7 +498,29 @@
   edgeNext.textContent = "›";
   uiRoot.appendChild(edgeNext);
 
-  // UI elements outside deck
+  // UI elements outside deck: Thanh Video Chapter Timeline (18 chương) + Toolbar
+  var timelineEl = document.createElement("div");
+  timelineEl.className = "eng-timeline";
+  timelineEl.setAttribute("aria-label", "Thanh tiến trình video bài học");
+  var chapterEls = [];
+  for (var ci = 0; ci < count; ci++) {
+    (function (chapIdx) {
+      var seg = document.createElement("button");
+      seg.type = "button";
+      seg.className = "eng-chap";
+      seg.innerHTML = "<i></i>";
+      var narItem = (window.NARRATION && window.NARRATION[chapIdx]) || null;
+      seg.title = "Chương " + (chapIdx + 1) + (narItem && narItem.title ? ": " + narItem.title : "");
+      seg.addEventListener("click", function () {
+        goTo(chapIdx, true);
+        if (playing) speakCurrentSlide();
+      });
+      timelineEl.appendChild(seg);
+      chapterEls.push(seg);
+    })(ci);
+  }
+  uiRoot.appendChild(timelineEl);
+
   var toolbar = document.createElement("div");
   toolbar.className = "eng-toolbar";
   toolbar.innerHTML =
@@ -410,9 +528,11 @@
     '<span class="counter" data-role="counter">1 / ' + count + '</span>' +
     '<button class="nav" data-act="next" title="Slide tiếp (→)">›</button>' +
     '<span class="sep"></span>' +
-    '<button class="play" data-act="play" title="Đọc thuyết minh tự động">▶ Đọc thuyết minh</button>' +
+    '<button class="play" data-act="play" title="Phát toàn bài giảng như Video tự động">▶ Xem như Video</button>' +
     '<button class="ctl-video" data-act="pause" title="Tạm dừng / Tiếp tục">⏸ Tạm dừng</button>' +
-    '<button class="ctl-video" data-act="stop" title="Dừng đọc">⏹ Dừng</button>' +
+    '<button class="ctl-video" data-act="stop" title="Dừng phát video">⏹ Dừng</button>' +
+    '<button data-act="replay" title="Chạy lại hoạt cảnh slide hiện tại">↻ Phát lại cảnh</button>' +
+    '<span class="eng-wave" data-role="wave" title="Nhịp giảng AI"><span></span><span></span><span></span><span></span><span></span></span>' +
     '<select class="ctl-video" data-act="rate" title="Tốc độ đọc">' +
       '<option value="0.85">0.85×</option>' +
       '<option value="1" selected>1.0×</option>' +
@@ -422,6 +542,7 @@
     '<select class="ctl-video" data-act="voice" title="Chọn giọng đọc"></select>' +
     '<button class="ctl-video on" data-act="cc" title="Bật/tắt phụ đề (CC)">💬 Phụ đề</button>' +
     '<span class="sep"></span>' +
+    '<button data-act="diagram" title="Mở Sơ đồ Quy trình cô đọng & Bản Note của bài học">🗺️ Sơ đồ bài</button>' +
     '<button data-act="deep" title="Xem giải thích chuyên sâu, ví dụ con số & liên hệ ChatGPT thực tế">🔬 Đào sâu</button>' +
     '<button data-act="notes" title="Bật/tắt ghi chú thuyết minh">📝 Ghi chú</button>' +
     '<button data-act="rotate" title="Xoay ngang / dọc màn hình cho điện thoại">🔄 Xoay ngang</button>';
@@ -445,6 +566,107 @@
     }
   });
 
+  var diagModal = document.createElement("div");
+  diagModal.className = "eng-diag-modal";
+  diagModal.innerHTML =
+    '<div class="eng-diag-card">' +
+      '<div class="eng-diag-head">' +
+        '<div><span class="eng-diag-badge" data-role="diag-stage"></span><h3 style="display:inline;" data-role="diag-title">🗺️ Sơ đồ quy trình bài học</h3></div>' +
+        '<button type="button" class="close-diag">✕ Đóng (Esc)</button>' +
+      '</div>' +
+      '<div data-role="diag-body"></div>' +
+    '</div>';
+  uiRoot.appendChild(diagModal);
+  diagModal.addEventListener("click", function (e) {
+    if (e.target === diagModal || e.target.classList.contains("close-diag")) {
+      diagModal.classList.remove("show");
+    }
+  });
+
+  function copyTextSafe(txt, okMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () {
+        showToast(okMsg, 3200);
+      }, function () {
+        fallbackCopy(txt, okMsg);
+      });
+    } else {
+      fallbackCopy(txt, okMsg);
+    }
+  }
+
+  function fallbackCopy(txt, okMsg) {
+    var ta = document.createElement("textarea");
+    ta.value = txt;
+    ta.style.cssText = "position:fixed;left:-9999px;top:0;";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); showToast(okMsg, 3200); } catch (e) {}
+    ta.remove();
+  }
+
+  function openLessonDiagram() {
+    var key = (lesson || "00").padStart ? (lesson || "00").padStart(2, "0") : (lesson || "00");
+    var data = window.LESSON_DIAGRAMS && (window.LESSON_DIAGRAMS[key] || window.LESSON_DIAGRAMS[lesson]);
+    if (!data) {
+      showToast("Đang nạp sơ đồ quy trình Bài " + key + "...", 2500);
+      return;
+    }
+    diagModal.querySelector('[data-role="diag-stage"]').textContent = data.stage || ("Bài " + key);
+    diagModal.querySelector('[data-role="diag-title"]').textContent = data.title;
+    var stepsHtml = (data.steps || []).map(function (st) {
+      return (
+        '<div class="diag-step-card">' +
+          '<div class="ds-num">Bước ' + escapeHtml(st.num) + '</div>' +
+          '<div class="ds-title">' + escapeHtml(st.title) + '</div>' +
+          '<code>' + escapeHtml(st.formula) + '</code>' +
+          '<div>' + escapeHtml(st.note) + '</div>' +
+        '</div>'
+      );
+    }).join("");
+
+    var body = diagModal.querySelector('[data-role="diag-body"]');
+    body.innerHTML =
+      '<p style="margin:0 0 10px;color:#475569;font-size:14.5px;"><b>Tóm gọn 1 câu:</b> ' + escapeHtml(data.summary) + '</p>' +
+      '<div class="diag-svg-box">' + data.svg + '</div>' +
+      '<div class="diag-steps-grid">' + stepsHtml + '</div>' +
+      '<div class="diag-note-actions">' +
+        '<span>📝 Muốn chép lại để ôn nhanh vào Notion / Obsidian / Vở?</span>' +
+        '<div class="diag-btns">' +
+          '<button type="button" class="diag-copy-btn" data-act="copy-md">📋 Copy ghi chú (Markdown)</button>' +
+          '<button type="button" class="diag-dl-btn" data-act="dl-drawio">⬇️ Tải toàn bộ 11 sơ đồ (.drawio)</button>' +
+        '</div>' +
+      '</div>';
+
+    var copyBtn = body.querySelector('[data-act="copy-md"]');
+    if (copyBtn) {
+      copyBtn.addEventListener("click", function () {
+        copyTextSafe(data.markdownNote || "", "✅ Đã copy bản Note Markdown của Bài " + key + "!");
+      });
+    }
+    var dlDrawio = body.querySelector('[data-act="dl-drawio"]');
+    if (dlDrawio) {
+      dlDrawio.addEventListener("click", function () {
+        ensureBundle(function () {
+          var d = window.COURSE_BUNDLE && window.COURSE_BUNDLE.diagrams;
+          var xml = d && d["gpt_mini_quy_trinh_tong_the.drawio"];
+          if (xml) {
+            var blob = new Blob([xml], { type: "application/xml;charset=utf-8" });
+            var a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "gpt_mini_quy_trinh_tong_the.drawio";
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 300);
+          } else {
+            window.location.href = "../diagrams/gpt_mini_quy_trinh_tong_the.drawio";
+          }
+        });
+      });
+    }
+    diagModal.classList.add("show");
+  }
+
   var toastEl = document.createElement("div");
   toastEl.className = "eng-toast";
   uiRoot.appendChild(toastEl);
@@ -454,9 +676,12 @@
   var btnPlay = toolbar.querySelector('[data-act="play"]');
   var btnPause = toolbar.querySelector('[data-act="pause"]');
   var btnStop = toolbar.querySelector('[data-act="stop"]');
+  var btnReplay = toolbar.querySelector('[data-act="replay"]');
+  var waveEl = toolbar.querySelector('[data-role="wave"]');
   var selRate = toolbar.querySelector('[data-act="rate"]');
   var selVoice = toolbar.querySelector('[data-act="voice"]');
   var btnCC = toolbar.querySelector('[data-act="cc"]');
+  var btnDiag = toolbar.querySelector('[data-act="diagram"]');
   var btnDeep = toolbar.querySelector('[data-act="deep"]');
   var btnNotes = toolbar.querySelector('[data-act="notes"]');
   var btnRotate = toolbar.querySelector('[data-act="rotate"]');
@@ -645,7 +870,7 @@
     },
     "03": {
       why: "Bigram là mô hình Markov bậc 1: giả định chữ tiếp theo chỉ phụ thuộc vào đúng 1 chữ liền trước <code>P(x_t | x_{t-1})</code>. Đây là cột mốc nền tảng để đo đạc bất kỳ mô hình phức tạp nào sau này.",
-      example: "Nếu chữ trước là <code>'t'</code> xuất hiện 5.000 lần trong Truyện Kiều, trong đó cặp <code>'th'</code> xuất hiện 2.150 lần, thì xác suất <code>P('h' | 't') = 2150 / 5000 = 43%</code>. Điểm phạt (Loss) cho dự đoán này là <code>-ln(0.43) = 0.84</code>.",
+      example: "Nếu chữ trước là <code>'t'</code> xuất hiện 3.919 lần trong tập huấn luyện Truyện Kiều, trong đó cặp <code>'th'</code> xuất hiện 1.060 lần (và cặp <code>'t '</code> dấu cách 1.175 lần), thì xác suất <code>P('h' | 't') ≈ 27%</code>. Điểm phạt (Loss) cho dự đoán này là <code>-ln(0.27) = 1.31</code>, và trung bình toàn tập kiểm tra đạt <code>Loss ≈ 2.27</code>.",
       real: "Tại sao không mở rộng bảng đếm lên 10 chữ (10-gram)? Vì với 126 ký tự, bảng đếm cần <code>126^10 ≈ 10^21</code> ô nhớ (lớn hơn mọi ổ cứng trên Trái Đất) — gọi là 'Lời nguyền số chiều' (Curse of Dimensionality)."
     },
     "04": {
@@ -713,6 +938,7 @@
         var simOp = ln.getAttribute("data-sim-op") || "";
         var simOut = ln.getAttribute("data-sim-out") || "";
         var kwHtml = decodeKeywordsForNonIT(cRaw);
+        var extraEx = getRealExampleForLine(slideIdx, idxLn);
 
         codeLectureHtml +=
           '<div class="lec-step-card">' +
@@ -721,6 +947,9 @@
               '<button type="button" class="lec-speak-line" data-line-idx="' + idxLn + '">🔊 Nghe giảng dòng ' + (idxLn + 1) + '</button>' +
             '</div>' +
             '<div style="color:#f8fafc;margin-bottom:6px;line-height:1.55;">' + exp + '</div>' +
+            (extraEx && extraEx.realLife
+              ? '<div style="margin-bottom:6px;padding:6px 10px;background:rgba(245,158,11,0.14);border-left:3px solid #fbbf24;border-radius:6px;color:#fde68a;font-size:13.5px;"><b>🌍 Ví dụ đời thực:</b> ' + extraEx.realLife + '</div>'
+              : '') +
             (kwHtml ? '<div class="kw-decoder" style="margin-bottom:8px;">' + kwHtml + '</div>' : '') +
             (simIn || simOp || simOut
               ? '<div class="lec-flow-row">' +
@@ -728,6 +957,9 @@
                   '<div class="lec-flow-box"><b>⚙️ 2. Máy tính thao tác</b>' + simOp + '</div>' +
                   '<div class="lec-flow-box"><b>📤 3. Kết quả tạo ra</b>' + simOut + '</div>' +
                 '</div>'
+              : '') +
+            (extraEx && extraEx.liveRun
+              ? '<div style="margin-top:6px;font-family:monospace;font-size:12.5px;color:#fde68a;background:#0f172a;padding:5px 10px;border-radius:6px;">▶ Chạy thật Truyện Kiều: ' + extraEx.liveRun + '</div>'
               : '') +
             (vars ? '<div style="margin-top:6px;font-family:monospace;font-size:12.5px;color:#6ee7b7;background:#090d16;padding:6px 10px;border-radius:6px;">📦 Bộ nhớ RAM sau bước ' + (idxLn + 1) + ': ' + escapeHtml(vars.replace(/\n+/g, "  |  ")) + '</div>' : '') +
           '</div>';
@@ -778,12 +1010,31 @@
       (text ? "<p>" + text + "</p>" : '<p class="n-empty">Chưa có thuyết minh cho slide này.</p>');
   }
 
+  function syncTimelineProgress(activeSlideIdx, pctWithinSlide) {
+    chapterEls.forEach(function (seg, i) {
+      seg.classList.toggle("done", i < activeSlideIdx);
+      seg.classList.toggle("active", i === activeSlideIdx);
+      var fill = seg.querySelector("i");
+      if (fill) {
+        if (i < activeSlideIdx) fill.style.width = "100%";
+        else if (i === activeSlideIdx) fill.style.width = Math.max(8, Math.min(100, pctWithinSlide || 12)) + "%";
+        else fill.style.width = "0%";
+      }
+    });
+  }
+
   function goTo(newIdx, revealAll) {
+    var prevSlide = slides[idx];
     var target = Math.max(0, Math.min(count - 1, newIdx));
+    if (prevSlide && prevSlide !== slides[target]) {
+      prevSlide.classList.remove("video-playing", "has-beat-focus");
+      if (window.ANIM_STUDIO) window.ANIM_STUDIO.onSlideLeave(prevSlide);
+    }
     idx = target;
     slides.forEach(function (sl, i) {
       sl.classList.toggle("active", i === idx);
       sl.classList.toggle("before", i < idx);
+      sl.classList.toggle("video-playing", i === idx && playing && !paused);
       if (i === idx && (revealAll || isRender || playing)) {
         sl.querySelectorAll(".reveal > .rv-hide").forEach(function (el) {
           el.classList.remove("rv-hide");
@@ -796,7 +1047,12 @@
     if (edgePrev) edgePrev.disabled = btnPrev.disabled;
     if (edgeNext) edgeNext.disabled = btnNext.disabled;
     progBar.style.width = (((idx + 1) / count) * 100).toFixed(2) + "%";
+    syncTimelineProgress(idx, playing ? 10 : 100);
     updateNotes();
+    if (window.ANIM_STUDIO) {
+      window.ANIM_STUDIO.onSlideEnter(slides[idx], { isRender: isRender });
+      window.ANIM_STUDIO.setPaused(playing ? paused : false);
+    }
     if (!isRender) {
       try {
         history.replaceState(null, "", "#" + (idx + 1));
@@ -918,6 +1174,7 @@
     [/\bRLHF\b/g, "A-Eo-Hát-Ép"],
     [/\bSFT\b/g, "Ét-Ép-Tê"],
     [/\bMLP\b/g, "Em-Eo-Pi"],
+    [/\bGELU\b/gi, "Gi-Eo-Diu"],
     [/\bBPE\b/g, "Bi-Pi-I"],
     [/\bPCA\b/g, "Pi-Xi-Ây"],
     [/\bGPU\b/g, "Gờ-Pê-U"],
@@ -1158,6 +1415,9 @@
     document.querySelectorAll(".speaking-focus").forEach(function (el) {
       el.classList.remove("speaking-focus");
     });
+    document.querySelectorAll(".has-beat-focus").forEach(function (el) {
+      el.classList.remove("has-beat-focus");
+    });
   }
 
   var VI_WORD_NUM_MAP = {
@@ -1194,7 +1454,7 @@
     }
 
     var rawTargets = Array.prototype.slice.call(
-      sl.querySelectorAll(".flow > .step, .cards > .card, .hc-step, ul.bullets > li, ol.bullets > li, .quiz ol > li, table tbody tr, .two-col > div, .analogy, .tip, .warning, .curious, .hand-calc")
+      sl.querySelectorAll(".flow > .step, .cards > .card, .hc-step, .hand-calc > p, ul.bullets > li, ol.bullets > li, .quiz ol > li, table tbody tr, .two-col > div, .analogy, .tip, .warning, .curious, .hand-calc")
     );
     // Chỉ giữ các phần tử lá (không chứa phần tử con khác trong danh sách) để tránh highlight cả khung lớn làm lệch nhịp câu đọc
     var targets = rawTargets.filter(function (el) {
@@ -1224,6 +1484,8 @@
     }
     if (matchedTarget) {
       matchedTarget.classList.add("speaking-focus");
+      var parentGroup = matchedTarget.closest(".cards, .flow");
+      if (parentGroup) parentGroup.classList.add("has-beat-focus");
     }
   }
 
@@ -1417,6 +1679,10 @@
     var pair = utterQueue[utterIdx++];
     var sentence = typeof pair === "object" ? pair.display : pair;
     setSubtitle(sentence);
+    syncTimelineProgress(idx, Math.round(((curSentIdx + 1) / Math.max(1, utterQueue.length)) * 100));
+    if (window.ANIM_STUDIO && slides[idx]) {
+      window.ANIM_STUDIO.onBeat(slides[idx], curSentIdx, utterQueue.length);
+    }
     if (typeof pair === "object" && typeof pair.lineIdx === "number") {
       var cwF = slides[idx] && slides[idx].querySelector(".code-walk");
       if (cwF && cwF._activateLine) cwF._activateLine(pair.lineIdx, false);
@@ -1442,6 +1708,10 @@
     var sentence = typeof pair === "object" ? pair.display : pair;
     var rawSpoken = typeof pair === "object" ? pair.spoken : pair;
     setSubtitle(sentence);
+    syncTimelineProgress(idx, Math.round(((curSentIdx + 1) / Math.max(1, utterQueue.length)) * 100));
+    if (window.ANIM_STUDIO && slides[idx]) {
+      window.ANIM_STUDIO.onBeat(slides[idx], curSentIdx, utterQueue.length);
+    }
     if (typeof pair === "object" && typeof pair.lineIdx === "number") {
       var cwS = slides[idx] && slides[idx].querySelector(".code-walk");
       if (cwS && cwS._activateLine) cwS._activateLine(pair.lineIdx, false);
@@ -1496,6 +1766,8 @@
     playing = true;
     paused = false;
     document.body.classList.add("playing");
+    if (waveEl) waveEl.classList.add("live");
+    if (window.ANIM_STUDIO) window.ANIM_STUDIO.setPaused(false);
     layout();
     btnPause.textContent = "⏸ Tạm dừng";
     goTo(idx, true);
@@ -1506,6 +1778,9 @@
     if (!playing) return;
     paused = !paused;
     btnPause.textContent = paused ? "▶ Tiếp tục" : "⏸ Tạm dừng";
+    if (waveEl) waveEl.classList.toggle("live", !paused);
+    if (slides[idx]) slides[idx].classList.toggle("video-playing", !paused);
+    if (window.ANIM_STUDIO) window.ANIM_STUDIO.setPaused(paused);
     if (paused) {
       clearTimeout(fallbackTimer);
       if ("speechSynthesis" in window) {
@@ -1533,6 +1808,10 @@
     paused = false;
     cancelTimersAndSpeech();
     setSubtitle("");
+    if (waveEl) waveEl.classList.remove("live");
+    if (slides[idx]) slides[idx].classList.remove("video-playing");
+    if (window.ANIM_STUDIO) window.ANIM_STUDIO.setPaused(false);
+    syncTimelineProgress(idx, 100);
     document.body.classList.remove("playing");
     layout();
   }
@@ -1545,6 +1824,17 @@
   btnPlay.addEventListener("click", startSpeech);
   btnPause.addEventListener("click", togglePause);
   btnStop.addEventListener("click", stopSpeech);
+  if (btnReplay) {
+    btnReplay.addEventListener("click", function () {
+      if (window.ANIM_STUDIO && slides[idx]) {
+        window.ANIM_STUDIO.replay(slides[idx]);
+      }
+      if (playing) {
+        goTo(idx, true);
+        speakCurrentSlide();
+      }
+    });
+  }
   selRate.addEventListener("change", function () {
     if (playing) speakCurrentSlide();
   });
@@ -1556,6 +1846,11 @@
       var off = document.body.classList.toggle("sub-off");
       btnCC.classList.toggle("on", !off);
       layout();
+    });
+  }
+  if (btnDiag) {
+    btnDiag.addEventListener("click", function () {
+      openLessonDiagram();
     });
   }
   if (btnDeep) {
@@ -1588,6 +1883,10 @@
   // Keyboard navigation
   window.addEventListener("keydown", function (e) {
     if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.target.tagName === "TEXTAREA")) return;
+    if (e.key === "Escape" && diagModal.classList.contains("show")) {
+      diagModal.classList.remove("show");
+      return;
+    }
     if (e.key === "Escape" && deepModal.classList.contains("show")) {
       deepModal.classList.remove("show");
       return;
@@ -1661,6 +1960,9 @@
   }
 
   deck.classList.add("ready");
+  if (window.ANIM_STUDIO) {
+    window.ANIM_STUDIO.mountAll(deck);
+  }
   layout();
   goTo(startSlide, isRender);
 

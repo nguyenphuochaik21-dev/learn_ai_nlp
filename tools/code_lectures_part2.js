@@ -3,14 +3,14 @@ module.exports = {
   "05_6": {
     introText: "Chúng ta cùng bấm qua từng dòng để giải phẫu hàm bốc đề thi get_batch(split) — cỗ máy tự động rút hàng chục câu thơ ngẫu nhiên cùng lúc để dạy GPU học theo lô nhé!",
     introSpoken: "Chúng ta cùng bấm qua từng dòng để giải phẫu hàm bốc đề thi gét bát, cỗ máy tự động rút hàng chục câu thơ ngẫu nhiên cùng lúc để dạy Gờ-Pê-U học theo lô nhé!",
-    analogy: "Hãy tưởng tượng cuốn Truyện Kiều dài 93.916 chữ là một cuộn băng giấy dài. Mỗi lần gọi get_batch('train'), máy nhắm mắt chấm ngẫu nhiên 4 vị trí trên cuộn băng, tại mỗi vị trí cắt ra đúng 8 chữ liên tiếp làm đề bài x, và lấy chữ thứ 9 đứng ngay sau đó làm đáp án y!",
+    analogy: "Hãy tưởng tượng tập huấn luyện Truyện Kiều dài 93.528 chữ là một cuộn băng giấy dài. Mỗi lần gọi get_batch('train'), máy nhắm mắt chấm ngẫu nhiên 4 vị trí trên cuộn băng, tại mỗi vị trí cắt ra đúng 8 chữ liên tiếp làm đề bài x, và lấy chữ đứng sau làm đáp án y!",
     lines: [
       {
         exp: "Ở dòng số 1: Hàm get_batch nhận tham số split: nếu truyền vào 'train' thì máy mở cuốn sách ôn luyện train_data (90% đầu), còn nếu khác thì mở đề thi thử val_data (10% cuối).",
         spoken: "Ở dòng số một: Hàm gét bát nhận tham số sờ-pờ-lít: nếu truyền vào trên thì máy mở cuốn sách ôn luyện trên đa-ta chín mươi phần trăm đầu, còn nếu khác thì mở đề thi thử van đa-ta mười phần trăm cuối.",
         simIn: "📥 Tham số split = 'train'",
         simOp: "⚖️ Kiểm tra split == 'train' (Đúng) ➔ chọn kho dữ liệu train_data",
-        simOut: "💾 data trỏ vào 93.916 mã số huấn luyện"
+        simOut: "💾 data trỏ vào 93.528 mã số huấn luyện"
       },
       {
         exp: "Ở dòng số 2: Hàm torch.randint(...) gieo xúc xắc rút ngẫu nhiên batch_size (ví dụ 4) vị trí bắt đầu bất kỳ trong văn bản (trừ hao block_size chữ cuối để cắt không bị hụt).",
@@ -27,8 +27,8 @@ module.exports = {
         simOut: "💾 x có kích thước (4 câu, 8 chữ đề bài)"
       },
       {
-        exp: "Ở dòng số 4: Tương tự, máy lấy ký tự đứng ngay sau mỗi đoạn là data[i + block_size] rồi xếp lại thành cột đáp án mục tiêu y cho 4 câu.",
-        spoken: "Ở dòng số bốn: Tương tự, máy lấy ký tự đứng ngay sau mỗi đoạn là đa-ta tại i cộng bờ-lốc sai rồi xếp lại thành cột đáp án mục tiêu y cho bốn câu.",
+        exp: "Ở dòng số 4: Tương tự, máy lấy ký tự đứng ngay sau mỗi đoạn là data[i + block_size] rồi xếp lại thành cột đáp án y (trong Colab ta còn trượt cả đoạn i+1..i+block_size+1 để tận dụng đủ 8 câu đố song song!).",
+        spoken: "Ở dòng số bốn: Tương tự, máy lấy ký tự đứng ngay sau mỗi đoạn là đa-ta tại i cộng bờ-lốc sai rồi xếp lại thành cột đáp án y, và trong Cô-láp ta còn trượt cả đoạn để tận dụng đủ tám câu đố song song!",
         simIn: "📥 Vị trí ngay sau đoạn đề bài (i + 8)",
         simOp: "🎯 Nhặt chữ thứ 9 của mỗi câu làm đáp án đúng cần đoán",
         simOut: "💾 y có kích thước (4,) — 4 đáp án cho 4 câu"
@@ -120,8 +120,8 @@ module.exports = {
         simOut: "💾 logits có kích thước (32, 126)"
       },
       {
-        exp: "Và ở dòng số 6: Nếu có truyền vào đáp án thật y, máy gọi hàm F.cross_entropy(logits, y) để chấm điểm phạt loss — nhờ nhìn được 8 chữ, Loss giảm sâu xuống 1.98 (thắng xa mức 2.45 của Bigram)!",
-        spoken: "Và ở dòng số sáu: Nếu có truyền vào đáp án thật y, máy gọi hàm cờ-rót en-trô-pi để chấm điểm phạt lót; nhờ nhìn được tám chữ, Lót giảm sâu xuống một phẩy chín mươi tám, thắng xa mức hai phẩy bốn mươi lăm của Bai-gờ-ram!",
+        exp: "Và ở dòng số 6: Nếu có truyền vào đáp án thật y, máy gọi hàm F.cross_entropy(logits, y) để chấm điểm phạt loss — nhờ nhìn được 8 chữ, Loss giảm sâu xuống ~1.98 (thắng xa mức 2.27 của Bigram)!",
+        spoken: "Và ở dòng số sáu: Nếu có truyền vào đáp án thật y, máy gọi hàm cờ-rót en-trô-pi để chấm điểm phạt lót; nhờ nhìn được tám chữ, Lót giảm sâu xuống một phẩy chín mươi tám, thắng xa mức hai phẩy hai mươi bảy của Bai-gờ-ram!",
         simIn: "📥 Điểm dự đoán logits (32, 126) và đáp án y (32,)",
         simOp: "📏 Chấm điểm phạt Cross-Entropy và trả về kết quả",
         simOut: "🎉 Trả về (logits, loss ≈ 1.98 sau khi học)"
@@ -357,10 +357,10 @@ module.exports = {
         simOut: "💾 Chuẩn bị lắp các tầng vào bên trong self.net"
       },
       {
-        exp: "Ở dòng số 3: Tầng đầu tiên nn.Linear(n_embd, 4 * n_embd) phóng rộng véc-tơ từ 192 chiều lên gấp 4 lần (768 chiều), đi kèm hàm phi tuyến nn.ReLU() (giữ số dương, biến số âm thành 0) để học quy luật phức tạp.",
-        spoken: "Ở dòng số ba: Tầng đầu tiên en-en chấm Li-ni-ơ phóng rộng véc-tơ từ một trăm chín mươi hai chiều lên gấp bốn lần, tức bảy trăm sáu mươi tám chiều, đi kèm hàm phi tuyến Rê-Lu, giữ số dương biến số âm thành không, để học quy luật phức tạp.",
+        exp: "Ở dòng số 3: Tầng đầu tiên nn.Linear(n_embd, 4 * n_embd) phóng rộng véc-tơ từ 192 chiều lên gấp 4 lần (768 chiều), đi kèm hàm phi tuyến nn.GELU() (đường cong mượt chuẩn GPT) để học quy luật phức tạp.",
+        spoken: "Ở dòng số ba: Tầng đầu tiên en-en chấm Li-ni-ơ phóng rộng véc-tơ từ một trăm chín mươi hai chiều lên gấp bốn lần, tức bảy trăm sáu mươi tám chiều, đi kèm hàm phi tuyến Gi-Eo-Diu mượt chuẩn Gờ-Pê-Tê để học quy luật phức tạp.",
         simIn: "📥 Véc-tơ 192 chiều của mỗi chữ",
-        simOp: "🔍 Phóng rộng gấp 4 lần: 192 ➔ 768 chiều ➔ lọc qua ReLU()",
+        simOp: "🔍 Phóng rộng gấp 4 lần: 192 ➔ 768 chiều ➔ lọc qua GELU()",
         simOut: "💾 Không gian suy ngẫm mở rộng lên 768 chiều"
       },
       {
@@ -374,7 +374,7 @@ module.exports = {
         exp: "Và ở dòng số 5: Hàm forward(self, x) chỉ cần gọi return self.net(x) để đưa dữ liệu x chạy xuyên qua toàn bộ dây chuyền phóng rộng và nén gọn vừa lắp!",
         spoken: "Và ở dòng số năm: Hàm pho-guốt chỉ cần gọi ri-tơn seo chấm nét của ích để đưa dữ liệu ích chạy xuyên qua toàn bộ dây chuyền phóng rộng và nén gọn vừa lắp!",
         simIn: "📥 Đầu vào x kích thước (B, T, 192)",
-        simOp: "⚡ Chạy qua self.net: (B,T,192) ➔ (B,T,768) ➔ ReLU ➔ (B,T,192)",
+        simOp: "⚡ Chạy qua self.net: (B,T,192) ➔ (B,T,768) ➔ GELU ➔ (B,T,192)",
         simOut: "📤 Trả về Tensor (B, T, 192) đã suy ngẫm sâu!"
       }
     ]
@@ -479,9 +479,9 @@ module.exports = {
         simOut: "📤 Trả về {'train': điểm_TB_học, 'val': điểm_TB_thi}"
       },
       {
-        exp: "Ở dòng số 3: Ta khởi tạo chuyên gia vặn núm AdamW quản lý toàn bộ 1.850.622 tham số của GPTMini với tốc độ học chuẩn vàng cho Transformer là lr = 3e-4 (tức 0.0003).",
-        spoken: "Ở dòng số ba: Ta khởi tạo chuyên gia vặn núm A-đam đắp-bồ-diu quản lý toàn bộ một triệu tám trăm năm mươi nghìn sáu trăm hai mươi hai tham số của Gờ-Pê-Tê mi-ni với tốc độ học chuẩn vàng là không phẩy không không không ba.",
-        simIn: "📥 1.850.622 tham số mô hình và lr = 0.0003",
+        exp: "Ở dòng số 3: Ta khởi tạo chuyên gia vặn núm AdamW quản lý toàn bộ 1.850.622 tham số của GPTMini với tốc độ học chuẩn cho mô hình nhỏ là lr = 1e-3 (tức 0.001).",
+        spoken: "Ở dòng số ba: Ta khởi tạo chuyên gia vặn núm A-đam đắp-bồ-diu quản lý toàn bộ một triệu tám trăm năm mươi nghìn sáu trăm hai mươi hai tham số của Gờ-Pê-Tê mi-ni với tốc độ học chuẩn cho mô hình nhỏ là một phần nghìn, tức không phẩy không không một.",
+        simIn: "📥 1.850.622 tham số mô hình và lr = 0.001",
         simOp: "🎛️ Gắn bộ tối ưu AdamW vào toàn bộ 1.85 triệu núm vặn",
         simOut: "💾 optimizer sẵn sàng điều phối quá trình học"
       },
@@ -680,10 +680,10 @@ module.exports = {
         simOut: "💾 sft_optimizer sẵn sàng tinh chỉnh nhẹ nhàng"
       },
       {
-        exp: "Ở dòng số 2: Vòng lặp chỉ cần chạy 400 bước (khoảng 30 giây trên GPU): bốc lô Hỏi - Đáp, tính điểm phạt loss bằng đúng hàm Cross-Entropy cũ, rồi xóa dốc, đo dốc và vặn núm!",
-        spoken: "Ở dòng số hai: Vòng lặp chỉ cần chạy bốn trăm bước, khoảng ba mươi giây trên Gờ-Pê-U: bốc lô Hỏi Đáp, tính điểm phạt lót bằng đúng hàm Cờ-rót En-trô-pi cũ, rồi xóa dốc, đo dốc và vặn núm!",
+        exp: "Ở dòng số 2: Vòng lặp chạy 400 bước (~30 giây trên GPU): bốc lô (xb, yb) ngay trên sft_data, tính loss bằng Cross-Entropy rồi zero_grad, backward và step!",
+        spoken: "Ở dòng số hai: Vòng lặp chạy bốn trăm bước, khoảng ba mươi giây trên Gờ-Pê-U: bốc lô ích-bê y-bê ngay trên ét-ép-tê đa-ta, tính lót bằng Cờ-rót En-trô-pi rồi xóa dốc, đo dốc và vặn núm!",
         simIn: "📥 Lô dữ liệu Hỏi - Đáp từ sft_data",
-        simOp: "🔁 Chạy 400 bước: đoán chữ ➔ chấm Loss ➔ backward ➔ step",
+        simOp: "🔁 Chạy 400 bước: cắt lô ngẫu nhiên ➔ đoán chữ ➔ chấm Loss ➔ vặn núm",
         simOut: "📉 Loss hội thoại giảm nhanh xuống ~0.35 — máy nắm vững khuôn Hỏi-Đáp!"
       },
       {
@@ -694,10 +694,10 @@ module.exports = {
         simOut: "💾 idx chứa chuỗi mồi dừng ngay sau chữ 'Đáp: '"
       },
       {
-        exp: "Và ở dòng số 4: Máy gọi generate_pro viết tiếp phần trả lời ngay sau chữ 'Đáp: ', sau đó giải mã ra chữ tiếng Việt và cắt lấy đúng phần câu trả lời lục bát để hiển thị cho bạn!",
-        spoken: "Và ở dòng số bốn: Máy gọi gien-nơ-rết pờ-rô viết tiếp phần trả lời ngay sau chữ Đáp hai chấm, sau đó giải mã ra chữ tiếng Việt và cắt lấy đúng phần câu trả lời lục bát để hiển thị cho bạn!",
+        exp: "Và ở dòng số 4: Máy gọi generate_pro viết tiếp phần trả lời ngay sau chữ 'Đáp: ', sau đó giải mã ra chữ tiếng Việt và cắt an toàn lấy phần trả lời lục bát để hiển thị cho bạn!",
+        spoken: "Và ở dòng số bốn: Máy gọi gien-nơ-rết pờ-rô viết tiếp phần trả lời ngay sau chữ Đáp hai chấm, sau đó giải mã ra chữ tiếng Việt và cắt an toàn lấy phần trả lời lục bát để hiển thị cho bạn!",
         simIn: "📥 Chuỗi mồi kết thúc bằng 'Đáp: '",
-        simOp: "🤖 Mô hình tự động viết tiếp câu thơ trả lời ➔ cắt phần sau chữ 'Đáp: '",
+        simOp: "🤖 Mô hình tự động viết tiếp câu thơ trả lời ➔ cắt an toàn sau 'Đáp: '",
         simOut: "🖥️ \"Làn thu thủy nét xuân sơn, Hoa ghen thua thắm liễu hờn kém xanh.\""
       }
     ]
